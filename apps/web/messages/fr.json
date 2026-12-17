@@ -1,0 +1,101 @@
+{
+  "common": {
+    "appName": "Street-Fut",
+    "tagline": "Plateforme de gestion de tournois et ligues — Sport & E-sport",
+    "phaseBadge": "Phase 1 · Socle & Contrats",
+    "nav": {
+      "home": "Accueil",
+      "dashboard": "Tableau de bord",
+      "login": "Connexion",
+      "apiDocs": "Docs API"
+    },
+    "localeSwitcher": {
+      "label": "Langue",
+      "fr": "FR",
+      "en": "EN"
+    },
+    "status": {
+      "apiOnline": "API en ligne",
+      "apiOffline": "API hors ligne",
+      "checking": "Vérification API…",
+      "postgresqlOnly": "100 % PostgreSQL · Zéro Redis"
+    },
+    "actions": {
+      "openDashboard": "Ouvrir le tableau de bord",
+      "signIn": "Se connecter",
+      "signOut": "Se déconnecter",
+      "previewTournament": "Aperçu portail public",
+      "previewReferee": "Aperçu mode arbitre",
+      "backHome": "Retour à l'accueil"
+    },
+    "home": {
+      "heroTitle": "Organisez vos tournois et ligues avec une fiabilité terrain.",
+      "heroDescription": "Architecture monorepo TypeScript de bout en bout, authentification Better Auth sur NestJS, files transactionnelles PostgreSQL pg-boss et interface multilingue.",
+      "cards": {
+        "sessionTitle": "Contexte de session SSR",
+        "sessionAnonymous": "Aucune session active. Connectez-vous pour tester les cookies HttpOnly via le proxy /api/*.",
+        "sessionAuthenticated": "Connecté en tant que {name} ({email})",
+        "sessionRole": "Rôle plateforme : {role}",
+        "sessionLocale": "Locale transmise à l'API : {locale}",
+        "contractsTitle": "Contrat OpenAPI & API",
+        "contractsDescription": "Client openapi-fetch typé automatiquement depuis @nestjs/swagger et Scalar.",
+        "mvpRoutesTitle": "Écrans MVP localisés",
+        "mvpRoutesDescription": "Routes prêtes pour les Phases 2 à 4 : portail public SEO, arbitrage PWA hors-ligne et back-office organisateur."
+      }
+    }
+  },
+  "auth": {
+    "pageTitle": "Connexion — Street-Fut",
+    "heading": "Accéder à Street-Fut",
+    "subtitle": "Connectez-vous par mot de passe ou demandez un lien magique pour l'arbitrage sur mobile.",
+    "tabs": {
+      "password": "Mot de passe",
+      "register": "Créer un compte",
+      "magicLink": "Lien magique"
+    },
+    "fields": {
+      "name": "Nom complet",
+      "namePlaceholder": "Alex Martin",
+      "email": "Adresse e-mail",
+      "emailPlaceholder": "arbitre@street-fut.local",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "••••••••"
+    },
+    "actions": {
+      "signIn": "Se connecter",
+      "signUp": "Créer mon compte",
+      "sendMagicLink": "Envoyer le lien magique",
+      "submitting": "Envoi en cours…"
+    },
+    "feedback": {
+      "magicLinkSent": "Lien magique envoyé ! Consultez votre boîte e-mail (ou Mailpit sur http://localhost:8025 en local).",
+      "signedIn": "Connexion réussie. Redirection vers le tableau de bord…",
+      "accountCreated": "Compte créé avec succès. Redirection…"
+    }
+  },
+  "tournaments": {
+    "metaTitle": "Tournoi {slug} — Street-Fut",
+    "metaDescription": "Classement, calendrier, arbre de tournoi et statistiques officielles.",
+    "heading": "Portail tournoi : {slug}",
+    "phaseNotice": "Le classement SQL (Window Functions), le calendrier Round-Robin et l'arbre éliminatoire seront activés en Phases 2 et 4."
+  },
+  "referee": {
+    "metaTitle": "Arbitrage match {id} — Street-Fut",
+    "heading": "Feuille d'arbitrage terrain",
+    "matchLabel": "Match #{id}",
+    "phaseNotice": "L'interface mobile-first en 2 actions, le mode hors-ligne Serwist et les mutations optimistes TanStack Query seront activés en Phase 3."
+  },
+  "dashboard": {
+    "metaTitle": "Tableau de bord organisateur — Street-Fut",
+    "heading": "Back-office organisateur",
+    "subtitle": "Gestion des ligues, inscriptions, calendriers, arbitres et exports PDF.",
+    "authRequired": "Connectez-vous pour accéder au tableau de bord organisateur.",
+    "welcome": "Bienvenue, {name}",
+    "phaseNotice": "Les tableaux TanStack Table, la gestion des équipes/arbitres et les téléchargements PDF seront activés en Phases 2 à 4."
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundDescription": "La ressource demandée n'existe pas ou a été déplacée.",
+    "genericAuth": "Échec de l'authentification. Vérifiez vos identifiants ou la disponibilité de l'API."
+  }
+}

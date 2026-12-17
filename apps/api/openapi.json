@@ -1,0 +1,350 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/auth-context/me": {
+      "get": {
+        "operationId": "getAuthContext",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthContextResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Return current authenticated user, active organization and locale",
+        "tags": [
+          "auth-context"
+        ]
+      }
+    },
+    "/api/auth-context/admin-check": {
+      "get": {
+        "operationId": "checkPlatformAdminAccess",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleCheckResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Platform admin role required"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Verify platform-level super-admin role (isolated from org roles)",
+        "tags": [
+          "auth-context"
+        ]
+      }
+    },
+    "/api/auth-context/organizer-check": {
+      "get": {
+        "operationId": "checkOrganizerAccess",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleCheckResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Organization organizer role required"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Verify organizer role within the active organization",
+        "tags": [
+          "auth-context"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe (does not query external dependencies)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Readiness probe checking PostgreSQL and pg-boss status",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Street-Fut API",
+    "description": "Multilingual Sports & E-Sports Tournament and League Management API (100% PostgreSQL).",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "health",
+      "description": "Liveness and readiness probes"
+    },
+    {
+      "name": "auth-context",
+      "description": "Authenticated session and RBAC checks"
+    },
+    {
+      "name": "tournaments",
+      "description": "Tournaments, teams and schedules"
+    },
+    {
+      "name": "matches",
+      "description": "Match officiating, events and audit logs"
+    },
+    {
+      "name": "standings",
+      "description": "PostgreSQL Window Function rankings and ELO"
+    },
+    {
+      "name": "documents",
+      "description": "Multilingual PDF match sheets and brackets"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "better-auth.session_token"
+      }
+    },
+    "schemas": {
+      "AuthContextUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "usr_01J..."
+          },
+          "email": {
+            "type": "string",
+            "example": "referee@street-fut.local"
+          },
+          "name": {
+            "type": "string",
+            "example": "Alex Martin"
+          },
+          "role": {
+            "type": "string",
+            "example": "user",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "role"
+        ]
+      },
+      "AuthContextSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ses_01J..."
+          },
+          "activeOrganizationId": {
+            "type": "string",
+            "example": "org_01J...",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "activeOrganizationId"
+        ]
+      },
+      "AuthContextResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/AuthContextUserDto"
+          },
+          "session": {
+            "$ref": "#/components/schemas/AuthContextSessionDto"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "example": "fr"
+          }
+        },
+        "required": [
+          "user",
+          "session",
+          "locale"
+        ]
+      },
+      "RoleCheckResponseDto": {
+        "type": "object",
+        "properties": {
+          "authorized": {
+            "type": "boolean",
+            "example": true
+          },
+          "scope": {
+            "type": "string",
+            "example": "admin"
+          }
+        },
+        "required": [
+          "authorized",
+          "scope"
+        ]
+      },
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ],
+            "example": "ok"
+          },
+          "service": {
+            "type": "string",
+            "example": "street-fut-api"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-16T16:30:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "timestamp"
+        ]
+      },
+      "ReadyResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "example": "ok"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "example": "up"
+          },
+          "pgBoss": {
+            "type": "string",
+            "enum": [
+              "up",
+              "disabled",
+              "down"
+            ],
+            "example": "up"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-16T16:30:00.000Z"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "pgBoss",
+          "timestamp"
+        ]
+      }
+    }
+  }
+}

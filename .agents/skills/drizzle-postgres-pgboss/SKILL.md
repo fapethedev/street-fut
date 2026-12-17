@@ -1,0 +1,90 @@
+---
+name: drizzle-postgres-pgboss
+description: Conventions PostgreSQL 18, Drizzle ORM et isolation du schéma pg-boss dans apps/api. À lire obligatoirement avant toute création ou modification de table, contrainte CHECK, index, migration Drizzle ou requête SQL à Window Functions (classements, buteurs, ELO).
+---
+
+# Drizzle ORM, PostgreSQL 18 & Isolation `pgboss`
+
+## Règles de schéma (`apps/api/src/database/schema/`)
+
+1. **Isolation stricte du schéma `public`**
+   - `apps/api/drizzle.config.ts` doit impérativement déclarer `schemaFilter: ['public']`.
+   - `pg-boss` gère seul le schéma `pgboss`. Ne jamais déclarer de tables `pgboss` dans Drizzle, et ne jamais utiliser `drizzle-kit push` en production.
+2. **Types PostgreSQL 18 obligatoires**
+   - Clés primaires métier : `uuid('id').primaryKey().default(sql\`uuidv7()\`)` (natif PostgreSQL 18, tri chronologique sans fragmentation B-tree).
+   - Clés primaires Better Auth (`user`, `session`, `account`, `verification`, `organization`, `member`, `invitation`) : conserver `text('id').primaryKey()` pour rester 100 % compatible avec l'adaptateur Better Auth ; les FK métier vers `user.id` ou `organization.id` utilisent donc `text(...)`.
+   - Horodatages : toujours `timestamp('...', { withTimezone: true, mode: 'date' })` (`TIMESTAMPTZ` UTC), jamais `timestamp` sans fuseau.
+   - Chaînes : `text(...)`, jamais `varchar(n)` arbitraire (utiliser `CHECK (length(col) <= n)` si une limite est requise).
+   - Identifiants SQL en `snake_case` ; propriétés TypeScript Drizzle en `camelCase`.
+3. **Indexation manuelle des clés étrangères**
+   - PostgreSQL n'indexe pas automatiquement les colonnes FK. Ajouter un `index('<table>_<col>_idx').on(t.col)` pour chaque FK interrogée, ainsi que les index composites `(tournamentId, status)` ou `(matchId, occurredAt)` correspondant aux requêtes réelles.
+4. **Contraintes `CHECK` natives & Enums stricts**
+   - Utiliser `pgEnum` pour les cycles de vie stables : `match_status` (`SCHEDULED`, `LIVE`, `FINISHED`, `DISPUTED`), `tournament_format` (`LEAGUE`, `KNOCKOUT`), `tournament_status`, `match_event_type`, `app_locale`.
+   - Garantir l'intégrité directement dans PostgreSQL via `check(...)` dans le 3e argument de `pgTable` :
+     - `sql\`${t.homeTeamId} <> ${t.awayTeamId}\``
+     - `sql\`${t.homeScore} >= 0 AND ${t.awayScore} >= 0\``
+     - `sql\`${t.minute} IS NULL OR ${t.minute} >= 0\``
+   - Toujours combiner `CHECK` avec `NOT NULL` quand `NULL` n'est pas souhaité (en SQL, `NULL` passe les `CHECK`).
+5. **Traçabilité & Audit**
+   - Chaque action arbitrale est insérée dans `match_events` avec `refereeUserId` et `occurredAt`.
+   - Le score officiel d'un match découle de l'agrégation transactionnelle de ses `match_events` actifs.
+   - Toute modification post-clôture (`FINISHED` / `DISPUTED`) écrit impérativement une entrée dans `audit_logs` dans la même transaction Drizzle (`db.transaction(async (tx) => ...)`).
+
+## Patterns SQL *Window Functions* (classements & stats)
+
+Calculer classements, différences de buts, confrontations directes, meilleurs buteurs/passeurs et ELO directement dans PostgreSQL via CTE + *Window Functions* (`RANK()`, `DENSE_RANK()`, `SUM() OVER`) avec `db.execute(sql\`...\`)` ou vues matérialisées/requêtes typées :
+
+```sql
+WITH team_matches AS (
+  SELECT
+    m.tournament_id,
+    m.home_team_id AS team_id,
+    m.home_score AS goals_for,
+    m.away_score AS goals_against,
+    CASE WHEN m.home_score > m.away_score THEN 3
+         WHEN m.home_score = m.away_score THEN 1 ELSE 0 END AS points
+  FROM matches m
+  WHERE m.tournament_id = $1 AND m.status = 'FINISHED'
+  UNION ALL
+  SELECT
+    m.tournament_id,
+    m.away_team_id AS team_id,
+    m.away_score AS goals_for,
+    m.home_score AS goals_against,
+    CASE WHEN m.away_score > m.home_score THEN 3
+         WHEN m.away_score = m.home_score THEN 1 ELSE 0 END AS points
+  FROM matches m
+  WHERE m.tournament_id = $1 AND m.status = 'FINISHED'
+),
+aggregated AS (
+  SELECT
+    t.id AS team_id,
+    t.name AS team_name,
+    COUNT(tm.team_id)::int AS played,
+    COALESCE(SUM(tm.points), 0)::int AS points,
+    COALESCE(SUM(tm.goals_for), 0)::int AS goals_for,
+    COALESCE(SUM(tm.goals_against), 0)::int AS goals_against,
+    COALESCE(SUM(tm.goals_for - tm.goals_against), 0)::int AS goal_difference
+  FROM teams t
+  LEFT JOIN team_matches tm ON tm.team_id = t.id
+  WHERE t.tournament_id = $1
+  GROUP BY t.id, t.name
+)
+SELECT
+  *,
+  RANK() OVER (ORDER BY points DESC, goal_difference DESC, goals_for DESC, team_name ASC)::int AS position,
+  DENSE_RANK() OVER (ORDER BY points DESC, goal_difference DESC)::int AS dense_rank
+FROM aggregated
+ORDER BY position ASC, team_name ASC;
+```
+
+## Workflow de migrations & pièges à éviter
+
+- Après chaque changement dans `apps/api/src/database/schema/` :
+  1. Lancer `pnpm db:generate` et relire le SQL généré dans `apps/api/drizzle/`.
+  2. Vérifier qu'aucune instruction ne touche le schéma `pgboss`.
+  3. Appliquer avec `pnpm db:migrate` (et tester dans Vitest + Testcontainers).
+- **Erreur `23505` / `23514` (unique / CHECK)** : ne pas pré-vérifier par un `SELECT` avant `INSERT` (race condition). Exécuter l'écriture, parcourir `error.cause` pour détecter le code PostgreSQL (`23505` -> `409 Conflict`, `23514` / `23503` -> `400 Bad Request` / `422`), puis mapper proprement.
+- **Transactions courtes** : ne jamais appeler un service externe ou un envoi SMTP dans une transaction Drizzle ; utiliser `pg-boss` après commit (ou via le client SQL transactionnel de `pg-boss`).
+- **Compatibilité `drizzle-kit` (CJS) avec `@street-fut/shared` (ESM)** : `drizzle-kit` charge les schémas via CommonJS ; conserver la condition `"default"` dans les `exports` de `packages/shared/package.json` afin que Node 24 résolve `@street-fut/shared` via `require(esm)` sans `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- Consulter aussi les skills complémentaires `postgresql-table-design`, `supabase-postgres-best-practices` et `nestjs-data`.

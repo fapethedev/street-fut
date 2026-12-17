@@ -1,0 +1,101 @@
+{
+  "common": {
+    "appName": "Street-Fut",
+    "tagline": "Sports & E-Sports Tournament and League Management Platform",
+    "phaseBadge": "Phase 1 · Foundation & Contracts",
+    "nav": {
+      "home": "Home",
+      "dashboard": "Dashboard",
+      "login": "Sign in",
+      "apiDocs": "API Docs"
+    },
+    "localeSwitcher": {
+      "label": "Language",
+      "fr": "FR",
+      "en": "EN"
+    },
+    "status": {
+      "apiOnline": "API online",
+      "apiOffline": "API offline",
+      "checking": "Checking API…",
+      "postgresqlOnly": "100% PostgreSQL · Zero Redis"
+    },
+    "actions": {
+      "openDashboard": "Open dashboard",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "previewTournament": "Preview public portal",
+      "previewReferee": "Preview referee mode",
+      "backHome": "Back to home"
+    },
+    "home": {
+      "heroTitle": "Run sports and esports tournaments with pitch-ready reliability.",
+      "heroDescription": "End-to-end TypeScript monorepo, Better Auth on NestJS, PostgreSQL pg-boss transactional queues, and localized multilingual UI.",
+      "cards": {
+        "sessionTitle": "SSR Session Context",
+        "sessionAnonymous": "No active session. Sign in to verify HttpOnly cookies through the /api/* rewrite.",
+        "sessionAuthenticated": "Signed in as {name} ({email})",
+        "sessionRole": "Platform role: {role}",
+        "sessionLocale": "Locale forwarded to API: {locale}",
+        "contractsTitle": "OpenAPI Contract & API",
+        "contractsDescription": "Typed openapi-fetch client auto-generated from @nestjs/swagger and Scalar.",
+        "mvpRoutesTitle": "Localized MVP Routes",
+        "mvpRoutesDescription": "Routes ready for Phases 2–4: SEO public portal, offline PWA referee view, and organizer back-office."
+      }
+    }
+  },
+  "auth": {
+    "pageTitle": "Sign in — Street-Fut",
+    "heading": "Access Street-Fut",
+    "subtitle": "Sign in with your password or request a mobile-friendly magic link for match officiating.",
+    "tabs": {
+      "password": "Password",
+      "register": "Create account",
+      "magicLink": "Magic link"
+    },
+    "fields": {
+      "name": "Full name",
+      "namePlaceholder": "Alex Martin",
+      "email": "Email address",
+      "emailPlaceholder": "referee@street-fut.local",
+      "password": "Password",
+      "passwordPlaceholder": "••••••••"
+    },
+    "actions": {
+      "signIn": "Sign in",
+      "signUp": "Create account",
+      "sendMagicLink": "Send magic link",
+      "submitting": "Submitting…"
+    },
+    "feedback": {
+      "magicLinkSent": "Magic link sent! Check your inbox (or Mailpit at http://localhost:8025 locally).",
+      "signedIn": "Signed in successfully. Redirecting to dashboard…",
+      "accountCreated": "Account created successfully. Redirecting…"
+    }
+  },
+  "tournaments": {
+    "metaTitle": "Tournament {slug} — Street-Fut",
+    "metaDescription": "Official standings, schedule, knockout bracket, and player statistics.",
+    "heading": "Tournament portal: {slug}",
+    "phaseNotice": "SQL Window Function standings, Round-Robin schedules, and interactive knockout brackets will land in Phases 2 and 4."
+  },
+  "referee": {
+    "metaTitle": "Officiate match {id} — Street-Fut",
+    "heading": "Field Referee Sheet",
+    "matchLabel": "Match #{id}",
+    "phaseNotice": "2-tap mobile-first officiating, Serwist offline mode, and optimistic TanStack Query mutations will land in Phase 3."
+  },
+  "dashboard": {
+    "metaTitle": "Organizer Dashboard — Street-Fut",
+    "heading": "Organizer Back-Office",
+    "subtitle": "Manage leagues, registrations, schedules, referees, and printable PDF documents.",
+    "authRequired": "Sign in to access the organizer dashboard.",
+    "welcome": "Welcome, {name}",
+    "phaseNotice": "TanStack Table management views, team/referee rosters, and PDF downloads will land in Phases 2–4."
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The requested resource does not exist or has been moved.",
+    "genericAuth": "Authentication failed. Please check your credentials or API availability."
+  }
+}

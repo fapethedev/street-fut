@@ -1,0 +1,50 @@
+---
+name: nestjs-better-auth-openapi
+description: Conventions backend NestJS 12 ESM, authentification/RBAC Better Auth (@thallesp/nestjs-better-auth), validation Zod, Swagger/Scalar et génération automatique du client OpenAPI dans packages/shared. À lire obligatoirement avant de créer ou modifier un contrôleur, DTO, guard ou module NestJS.
+---
+
+# NestJS 12, Better Auth & Contrat OpenAPI -> `@street-fut/shared`
+
+## Better Auth sur NestJS (`@thallesp/nestjs-better-auth`)
+
+1. **`bodyParser: false` obligatoire dans `apps/api/src/main.ts`**
+   - `NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false, ... })` — `@thallesp/nestjs-better-auth` gère le parsing pour les routes non-auth et laisse Better Auth consommer le flux brut sur `/api/auth/*`.
+2. **Protection par défaut (Global `AuthGuard`)**
+   - Toutes les routes NestJS exigent une session valide par défaut.
+   - Route publique (portail tournoi, health/ready) : ajouter **`@AllowAnonymous()`**.
+   - Route avec session optionnelle : ajouter **`@OptionalAuth()`**.
+   - Extraction de session dans un handler : **`@Session() session: UserSession`**.
+3. **Séparation stricte des rôles plateforme vs organisation**
+   - **Rôle plateforme (plugin `admin`)** : utiliser **`@Roles(['admin'])`** pour la super-administration plateforme uniquement.
+   - **Rôles d'organisation (plugin `organization`, `creatorRole: 'organizer'`)** : utiliser **`@OrgRoles(['organizer'])`**, **`@OrgRoles(['organizer', 'referee'])`** ou **`@MemberHasPermission({ match: ['officiate'] })`**.
+   - Les définitions `ac` et `organizationRoles` (`organizer`, `referee`, `captain`) sont source unique de vérité dans `@street-fut/shared` (`packages/shared/src/auth/permissions.ts`).
+4. **Cookies same-origin & `basePath`**
+   - Better Auth écoute sur `basePath: '/api/auth'`, avec `baseURL: BETTER_AUTH_URL` (`http://localhost:3000` en dev) car le navigateur appelle Next.js qui proxifie `/api/*` vers NestJS.
+   - Ne jamais activer `app.setGlobalPrefix('api')` sans vérifier l'absence de double préfixe sur `/api/auth`. Convention projet : déclarer les contrôleurs avec `@Controller(\`${API_PREFIX}/...\`)` (ex. `@Controller(\`${API_PREFIX}/tournaments\`)`), tandis que Scalar reste sur `/docs` et la spécification brute sur `/openapi.json`.
+   - Rate-limiting Better Auth stocké dans PostgreSQL (`storage: 'database'`), jamais Redis.
+
+## Validation, Swagger & Régénération OpenAPI
+
+1. **Validation NestJS 12 (`StandardSchemaValidationPipe` + Zod 4)**
+   - Pipe global enregistré dans `main.ts` : `app.useGlobalPipes(new StandardSchemaValidationPipe())`.
+   - Valider chaque entrée avec un schéma Zod importé de `@street-fut/shared` ou du module : `@Body({ schema })`, `@Query({ schema })`, `@Param('id', { schema })`.
+   - `@nestjs/swagger` v12 convertit nativement les schémas Zod 4.2+ (Standard JSON Schema) pour les paramètres/corps.
+2. **Documentation explicite des réponses pour `openapi-typescript`**
+   - Toujours annoter chaque endpoint avec `@ApiOperation`, `@ApiTags`, et `@ApiOkResponse` / `@ApiCreatedResponse` (via une classe DTO annotée `@ApiProperty()` ou un schéma OpenAPI dérivé de Zod) ainsi que les statuts d'erreur (`@ApiUnauthorizedResponse`, `@ApiForbiddenResponse`, `@ApiNotFoundResponse`, `@ApiConflictResponse`).
+   - Un endpoint sans type de réponse OpenAPI génère `unknown`/`never` côté frontend : ne jamais omettre le décorateur de réponse.
+   - Ne jamais renvoyer une ligne brute Drizzle (risque de fuite de champs internes) ; toujours mapper vers un objet de réponse explicite.
+3. **Pipeline de régénération obligatoire**
+   - Après **toute** modification de contrôleur, route, paramètre ou DTO :
+     ```bash
+     pnpm openapi:generate
+     pnpm typecheck
+     ```
+   - `pnpm openapi:generate` exécute `apps/api/src/openapi/emit-openapi.ts` (sans nécessiter PostgreSQL actif), génère `packages/shared/src/openapi/schema.d.ts` via `openapi-typescript`, puis rebuilde `@street-fut/shared`.
+   - Documentation interactive disponible sur `GET /docs` (Scalar) et JSON sur `GET /openapi.json`.
+
+## Pièges ESM & NestJS 12 à éviter
+
+- `apps/api` est en `"type": "module"` (`NodeNext`) : tous les imports relatifs se terminent en **`.js`** (ex. `import { JobsService } from '../jobs/jobs.service.js'`).
+- **Ne jamais utiliser `import type`** pour une classe injectée par constructeur NestJS (efface la métadonnée DI au runtime -> `Nest can't resolve dependencies`). À l'inverse, utiliser `import type` pour les types purs (`Request`, `Response`, `UserSession`) requis par `isolatedModules`.
+- Ne pas exécuter le serveur avec `tsx` (pas d'émission de `emitDecoratorMetadata`) ; utiliser `nest start` / `nest build`.
+- Consulter aussi les skills complémentaires `nestjs`, `nestjs-feature`, `better-auth-best-practices` et `organization-best-practices`.

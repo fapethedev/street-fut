@@ -1,0 +1,26 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+allowBuilds:
+  '@parcel/watcher': false
+  '@scarf/scarf': false
+  '@swc/core': true
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - '@scalar/client-side-rendering@0.4.32'
+  - '@scalar/helpers@0.21.4'
+  - '@scalar/nestjs-api-reference@1.2.50'
+  - '@scalar/schemas@0.24.2'
+  - '@scalar/types@0.36.2'
+  - '@scalar/validation@0.6.11'
+  - '@turbo/darwin-64@2.11.16'
+  - '@turbo/darwin-arm64@2.11.16'
+  - '@turbo/linux-64@2.11.16'
+  - '@turbo/linux-arm64@2.11.16'
+  - '@turbo/windows-64@2.11.16'
+  - '@turbo/windows-arm64@2.11.16'
+  - turbo@2.11.16

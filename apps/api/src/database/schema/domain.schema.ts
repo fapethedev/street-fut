@@ -1,0 +1,255 @@
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { organization, user } from './auth.schema.js';
+import {
+  appLocaleEnum,
+  matchEventTypeEnum,
+  matchStatusEnum,
+  tournamentFormatEnum,
+  tournamentStatusEnum,
+} from './enums.js';
+
+export const tournaments = pgTable(
+  'tournaments',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    slug: text('slug').notNull().unique(),
+    description: text('description'),
+    sportOrGame: text('sport_or_game').notNull().default('football'),
+    format: tournamentFormatEnum('format').notNull().default('LEAGUE'),
+    status: tournamentStatusEnum('status').notNull().default('DRAFT'),
+    defaultLocale: appLocaleEnum('default_locale').notNull().default('fr'),
+    pointsWin: integer('points_win').notNull().default(3),
+    pointsDraw: integer('points_draw').notNull().default(1),
+    pointsLoss: integer('points_loss').notNull().default(0),
+    startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }),
+    endsAt: timestamp('ends_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('tournaments_org_id_idx').on(t.organizationId),
+    index('tournaments_status_idx').on(t.status),
+    check(
+      'tournaments_points_non_negative_check',
+      sql`${t.pointsWin} >= 0 AND ${t.pointsDraw} >= 0 AND ${t.pointsLoss} >= 0`,
+    ),
+    check(
+      'tournaments_dates_order_check',
+      sql`${t.endsAt} IS NULL OR ${t.startsAt} IS NULL OR ${t.endsAt} >= ${t.startsAt}`,
+    ),
+  ],
+);
+
+export const teams = pgTable(
+  'teams',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    captainUserId: text('captain_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    shortName: text('short_name'),
+    seed: integer('seed'),
+    eloRating: integer('elo_rating').notNull().default(1000),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('teams_tournament_id_idx').on(t.tournamentId),
+    index('teams_captain_user_id_idx').on(t.captainUserId),
+    uniqueIndex('teams_tournament_name_uidx').on(t.tournamentId, t.name),
+    check('teams_elo_non_negative_check', sql`${t.eloRating} >= 0`),
+    check('teams_seed_positive_check', sql`${t.seed} IS NULL OR ${t.seed} > 0`),
+  ],
+);
+
+export const players = pgTable(
+  'players',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    displayName: text('display_name').notNull(),
+    jerseyNumber: integer('jersey_number'),
+    licenseCode: text('license_code'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('players_team_id_idx').on(t.teamId),
+    index('players_user_id_idx').on(t.userId),
+    check(
+      'players_jersey_non_negative_check',
+      sql`${t.jerseyNumber} IS NULL OR ${t.jerseyNumber} >= 0`,
+    ),
+  ],
+);
+
+export const matches = pgTable(
+  'matches',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    homeTeamId: uuid('home_team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'restrict' }),
+    awayTeamId: uuid('away_team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'restrict' }),
+    refereeUserId: text('referee_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    round: integer('round').notNull().default(1),
+    bracketSlot: integer('bracket_slot'),
+    status: matchStatusEnum('status').notNull().default('SCHEDULED'),
+    homeScore: integer('home_score').notNull().default(0),
+    awayScore: integer('away_score').notNull().default(0),
+    scheduledAt: timestamp('scheduled_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    startedAt: timestamp('started_at', { withTimezone: true, mode: 'date' }),
+    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('matches_tournament_status_idx').on(t.tournamentId, t.status),
+    index('matches_home_team_id_idx').on(t.homeTeamId),
+    index('matches_away_team_id_idx').on(t.awayTeamId),
+    index('matches_referee_user_id_idx').on(t.refereeUserId),
+    check(
+      'matches_distinct_teams_check',
+      sql`${t.homeTeamId} <> ${t.awayTeamId}`,
+    ),
+    check(
+      'matches_non_negative_scores_check',
+      sql`${t.homeScore} >= 0 AND ${t.awayScore} >= 0`,
+    ),
+    check('matches_positive_round_check', sql`${t.round} >= 1`),
+  ],
+);
+
+export const matchEvents = pgTable(
+  'match_events',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    /** Client-generated UUID for offline Serwist idempotent replay. */
+    clientEventId: uuid('client_event_id').notNull().unique(),
+    teamId: uuid('team_id').references(() => teams.id, {
+      onDelete: 'set null',
+    }),
+    playerId: uuid('player_id').references(() => players.id, {
+      onDelete: 'set null',
+    }),
+    assistPlayerId: uuid('assist_player_id').references(() => players.id, {
+      onDelete: 'set null',
+    }),
+    refereeUserId: text('referee_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    type: matchEventTypeEnum('type').notNull(),
+    minute: integer('minute'),
+    payload: jsonb('payload').$type<Record<string, unknown>>().default({}),
+    voidedAt: timestamp('voided_at', { withTimezone: true, mode: 'date' }),
+    occurredAt: timestamp('occurred_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('match_events_match_occurred_idx').on(t.matchId, t.occurredAt),
+    index('match_events_team_id_idx').on(t.teamId),
+    index('match_events_player_id_idx').on(t.playerId),
+    index('match_events_assist_player_id_idx').on(t.assistPlayerId),
+    index('match_events_referee_user_id_idx').on(t.refereeUserId),
+    check(
+      'match_events_minute_non_negative_check',
+      sql`${t.minute} IS NULL OR ${t.minute} >= 0`,
+    ),
+  ],
+);
+
+export const auditLogs = pgTable(
+  'audit_logs',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id').references(() => organization.id, {
+      onDelete: 'set null',
+    }),
+    actorUserId: text('actor_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    entityType: text('entity_type').notNull(),
+    entityId: text('entity_id').notNull(),
+    action: text('action').notNull(),
+    beforeState: jsonb('before_state').$type<Record<string, unknown> | null>(),
+    afterState: jsonb('after_state').$type<Record<string, unknown> | null>(),
+    reason: text('reason'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('audit_logs_org_created_idx').on(t.organizationId, t.createdAt),
+    index('audit_logs_entity_idx').on(t.entityType, t.entityId),
+    index('audit_logs_actor_user_id_idx').on(t.actorUserId),
+  ],
+);

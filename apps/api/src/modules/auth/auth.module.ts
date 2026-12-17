@@ -1,0 +1,43 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { AuthModule as BetterAuthModule } from '@thallesp/nestjs-better-auth';
+import type { AppEnv } from '../../config/env.schema.js';
+import { DRIZZLE_DB } from '../../database/database.constants.js';
+import type { Database } from '../../database/database.module.js';
+import { JobsService } from '../jobs/jobs.service.js';
+import { createBetterAuth } from './auth.config.js';
+import { AuthContextController } from './auth.controller.js';
+
+@Module({
+  imports: [
+    BetterAuthModule.forRootAsync({
+      inject: [DRIZZLE_DB, ConfigService, JobsService],
+      useFactory: (
+        db: Database,
+        config: ConfigService<AppEnv, true>,
+        jobsService: JobsService,
+      ) => ({
+        auth: createBetterAuth({
+          db,
+          env: {
+            NODE_ENV: config.get('NODE_ENV', { infer: true }),
+            BETTER_AUTH_SECRET: config.get('BETTER_AUTH_SECRET', {
+              infer: true,
+            }),
+            BETTER_AUTH_URL: config.get('BETTER_AUTH_URL', { infer: true }),
+            WEB_APP_URL: config.get('WEB_APP_URL', { infer: true }),
+            PORT: config.get('PORT', { infer: true }),
+          },
+          jobsService,
+        }),
+        bodyParser: {
+          json: { limit: '2mb' },
+          urlencoded: { limit: '2mb', extended: true },
+        },
+      }),
+    }),
+  ],
+  controllers: [AuthContextController],
+  exports: [BetterAuthModule],
+})
+export class AuthModule {}

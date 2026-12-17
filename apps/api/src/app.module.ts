@@ -1,0 +1,44 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { envSchema } from './config/env.schema.js';
+import { DatabaseModule } from './database/database.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { DocumentsModule } from './modules/documents/documents.module.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { JobsModule } from './modules/jobs/jobs.module.js';
+import { MatchesModule } from './modules/matches/matches.module.js';
+import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { StandingsModule } from './modules/standings/standings.module.js';
+import { TournamentsModule } from './modules/tournaments/tournaments.module.js';
+import { ObserveModule } from './observe.js';
+
+@Module({
+  imports: [
+    ObserveModule.forRoot({
+      enabled:
+        process.env.NODE_ENV === 'production' &&
+        Boolean(process.env.OBSERVE_APP_KEY),
+      appKey: process.env.OBSERVE_APP_KEY ?? '',
+      appSecret: process.env.OBSERVE_APP_SECRET ?? '',
+      serviceId: 'street-fut-api',
+      http: {
+        ignore: ['/api/health', '/api/ready'],
+      },
+    }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['../../.env', '.env'],
+      validate: (raw) => envSchema.parse(raw),
+    }),
+    DatabaseModule,
+    JobsModule,
+    AuthModule,
+    HealthModule,
+    TournamentsModule,
+    MatchesModule,
+    StandingsModule,
+    RealtimeModule,
+    DocumentsModule,
+  ],
+})
+export class AppModule {}

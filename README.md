@@ -1,0 +1,186 @@
+<div align="center">
+
+# Street-Fut
+
+**Plateforme multilingue (`fr` / `en`) de gestion de tournois et de ligues (Sport & E-sport), conçue pour le terrain et 100 % centrée sur PostgreSQL 18.**
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Turborepo](https://img.shields.io/badge/Turborepo-pnpm-EF4444?logo=turborepo&logoColor=white)](https://turbo.build/)
+
+[Aperçu](#aperçu) • [Architecture](#architecture) • [Démarrage rapide](#démarrage-rapide) • [Commandes](#commandes) • [Variables d'environnement](#variables-denvironnement) • [Feuille de route](#feuille-de-route)
+
+</div>
+
+---
+
+## Aperçu
+
+**Street-Fut** est un monorepo TypeScript full-stack pensé pour la production, sans dépendance Redis : le stockage relationnel, les sessions et le rate-limiting d'authentification, les files de tâches asynchrones (`pg-boss`), les classements analytiques (*Window Functions* SQL) et la diffusion temps réel (`LISTEN/NOTIFY` + SSE) reposent exclusivement sur **PostgreSQL 18**.
+
+### Points clés
+
+- **100 % PostgreSQL 18, zéro Redis** — Drizzle ORM sur le schéma `public` (`uuidv7()`, enums stricts, contraintes `CHECK` natives) et `pg-boss` v12 isolé dans le schéma `pgboss`.
+- **Source unique d'authentification & RBAC** — Better Auth monté exclusivement sur NestJS (`@thallesp/nestjs-better-auth`) avec plugins `organization` (rôles `organizer`, `referee`, `captain`), `admin` (super-administration plateforme isolée) et `magicLink` (connexion rapide mobile).
+- **Contrats typés de bout en bout** — `@nestjs/swagger` + **Scalar** (`/docs`) génèrent `openapi.json`, compilé en types TypeScript et client `openapi-fetch` dans `@street-fut/shared`.
+- **Multilingue natif (`fr` / `en`)** — `next-intl` v4 sur Next.js 16 App Router (`src/proxy.ts`, `next/root-params`, `Cache Components`, `hreflang`), zéro texte en dur et propagation de `Accept-Language` jusqu'aux workers e-mails et PDF.
+- **Conçu pour le terrain** — proxy same-origin `/api/*` sans friction CORS, arbitrage mobile-first (PWA hors-ligne Serwist + mutations optimistes TanStack Query) et génération de feuilles de match PDF multilingues (`@react-pdf/renderer`).
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["Navigateur (fr / en)"] -->|"/fr/*, /en/*"| Proxy["Next.js 16 src/proxy.ts (next-intl)"]
+    Client -->|"/api/* (Cookie HttpOnly)"| Rewrites["Next.js rewrites"]
+    Proxy --> Web["apps/web (@street-fut/web)"]
+    Web -->|"API_INTERNAL_URL + Cookie + Accept-Language"| API["apps/api (@street-fut/api)"]
+    Rewrites -->|"http://localhost:4000/api/*"| API
+
+    subgraph Backend["NestJS 12 ESM"]
+        API --> Auth["Better Auth (/api/auth/*)"]
+        API --> Swagger["@nestjs/swagger + Scalar (/docs)"]
+        API --> Drizzle["Drizzle ORM (public)"]
+        API --> Jobs["pg-boss v12 (pgboss)"]
+    end
+
+    Drizzle --> PGPublic[("PostgreSQL 18 — public")]
+    Jobs --> PGPgBoss[("PostgreSQL 18 — pgboss")]
+    Jobs -->|"SMTP :1025"| Mailpit["Mailpit (:8025)"]
+    Swagger -->|"pnpm openapi:generate"| Shared["packages/shared (@street-fut/shared)"]
+    Shared --> Web
+```
+
+### Structure du monorepo
+
+| Package | Rôle | Stack principale |
+| --- | --- | --- |
+| [`apps/web`](apps/web) | Frontend App Router multilingue, portail public SEO, arbitrage terrain & dashboard | Next.js 16.5, React 19, `next-intl` v4, Tailwind CSS 4, shadcn/ui, TanStack Query |
+| [`apps/api`](apps/api) | API REST/SSE modulaire, auth Better Auth, workers `pg-boss` et génération OpenAPI | NestJS 12 (ESM), Drizzle ORM, `pg-boss` v12, Better Auth, Zod 4, Scalar |
+| [`packages/shared`](packages/shared) | Constantes (`LOCALES`, statuts, files), schémas Zod, permissions RBAC et client HTTP typé | `openapi-typescript`, `openapi-fetch`, Zod 4, Better Auth Access Control |
+| [`.agents/skills`](.agents/skills) | Base de skills modulaires guidant les agents IA (indexés dans [`AGENTS.md`](AGENTS.md)) | Standard ouvert Agent Skills |
+
+> [!IMPORTANT]
+> **Isolation des schémas PostgreSQL** : `apps/api/drizzle.config.ts` restreint strictement Drizzle Kit via `schemaFilter: ['public']`. Le schéma `pgboss` est géré exclusivement par `pg-boss` au démarrage de l'API.
+
+---
+
+## Démarrage rapide
+
+### Prérequis
+
+- **Node.js** `>= 22.12.0`
+- **pnpm** `>= 10.0.0` (testé avec `12.15.0`)
+- **Docker** et **Docker Compose** (PostgreSQL `18.4` + Mailpit `v1.35.1`)
+
+### Installation et lancement local
+
+1. **Installer les dépendances du workspace** :
+
+   ```bash
+   pnpm install
+   ```
+
+2. **Configurer l'environnement local** :
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   > [!TIP]
+   > Pour générer un secret robuste pour `BETTER_AUTH_SECRET` (32 caractères minimum), exécutez `openssl rand -base64 32`.
+
+3. **Démarrer PostgreSQL 18 et Mailpit** :
+
+   ```bash
+   pnpm docker:up
+   ```
+
+4. **Appliquer les migrations Drizzle** :
+
+   ```bash
+   pnpm db:migrate
+   ```
+
+5. **Lancer l'application complète en développement** :
+
+   ```bash
+   pnpm dev
+   ```
+
+### Services locaux
+
+| Service | URL |
+| --- | --- |
+| Application Web (`fr` / `en`) | `http://localhost:3000/fr` · `http://localhost:3000/en` |
+| API NestJS (proxifiée via `/api/*` côté Web) | `http://localhost:4000` |
+| Documentation API interactive (**Scalar**) | `http://localhost:4000/docs` |
+| Spécification OpenAPI brute | `http://localhost:4000/openapi.json` |
+| Boîte mail locale (**Mailpit**) | `http://localhost:8025` (SMTP sur `:1025`) |
+
+---
+
+## Commandes
+
+Toutes les commandes s'exécutent depuis la racine du dépôt :
+
+| Commande | Description |
+| --- | --- |
+| `pnpm dev` | Démarre `apps/api` (`:4000`) et `apps/web` (`:3000`) en mode watch via Turborepo |
+| `pnpm build` | Compile `@street-fut/shared`, `@street-fut/api` et `@street-fut/web` dans l'ordre du graphe |
+| `pnpm typecheck` | Exécute `next typegen` et la vérification TypeScript stricte sur tout le monorepo |
+| `pnpm lint` | Lance `oxlint --type-aware` (`apps/api`), `eslint` (`apps/web`) et `tsc --noEmit` (`packages/shared`) |
+| `pnpm test` | Exécute les suites de tests unitaires Vitest sur les 3 packages |
+| `pnpm test:e2e` | Exécute les suites E2E (Supertest côté API, Playwright en Phase 4) |
+| `pnpm db:generate` | Génère une nouvelle migration SQL Drizzle dans `apps/api/drizzle/` (`public` uniquement) |
+| `pnpm db:migrate` | Applique les migrations Drizzle sur PostgreSQL 18 |
+| `pnpm db:studio` | Ouvre Drizzle Studio |
+| `pnpm openapi:generate` | Émet `apps/api/openapi.json`, régénère `packages/shared/src/openapi/schema.d.ts` et rebuilde `@street-fut/shared` |
+| `pnpm docker:up` / `pnpm docker:down` | Démarre / arrête les conteneurs PostgreSQL 18 et Mailpit |
+
+> [!NOTE]
+> `pnpm openapi:generate` fonctionne entièrement hors-ligne (`PGBOSS_ENABLED=false`) sans nécessiter de base PostgreSQL démarrée. Exécutez cette commande après toute modification de contrôleur ou DTO NestJS.
+
+---
+
+## Variables d'environnement
+
+Le fichier [`.env.example`](.env.example) recense toutes les variables validées au démarrage par Zod (`apps/api/src/config/env.schema.ts`) :
+
+| Variable | Défaut (dev) | Rôle |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/street_fut` | Chaîne de connexion PostgreSQL 18 (Drizzle + `pg-boss`) |
+| `PORT` | `4000` | Port d'écoute de l'API NestJS |
+| `PGBOSS_ENABLED` | `true` | Active/désactive les workers `pg-boss` (`false` pour les scripts offline) |
+| `BETTER_AUTH_SECRET` | *(requis, >= 32 car.)* | Secret de signature et chiffrement Better Auth |
+| `BETTER_AUTH_URL` | `http://localhost:3000` | Origine publique (Next.js) pour les cookies same-origin et liens magiques |
+| `WEB_APP_URL` | `http://localhost:3000` | Origine autorisée CORS et liens dans les e-mails |
+| `API_INTERNAL_URL` | `http://localhost:4000` | URL interne NestJS utilisée par les `rewrites` et *Server Components* Next.js |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_FROM` | `localhost` / `1025` / `no-reply@street-fut.local` | Transport SMTP local (Mailpit) pour les e-mails localisés |
+| `REVALIDATE_SECRET` | *(dev default)* | Secret de revalidation ciblée (`revalidateTag`) entre NestJS et Next.js |
+
+---
+
+## Gouvernance & Agent Skills
+
+Le dépôt suit le standard **Agent Skills** pour garantir la cohérence architecturale :
+
+- [`AGENTS.md`](AGENTS.md) (avec lien symbolique [`CLAUDE.md`](CLAUDE.md)) documente les règles non négociables, les commandes et l'index des skills.
+- Les 5 skills projet dans `.agents/skills/` couvrent :
+  - [`drizzle-postgres-pgboss`](.agents/skills/drizzle-postgres-pgboss/SKILL.md)
+  - [`nestjs-better-auth-openapi`](.agents/skills/nestjs-better-auth-openapi/SKILL.md)
+  - [`nextjs-intl-tanstack-serwist`](.agents/skills/nextjs-intl-tanstack-serwist/SKILL.md)
+  - [`pgboss-react-pdf`](.agents/skills/pgboss-react-pdf/SKILL.md)
+  - [`testing-testcontainers-playwright`](.agents/skills/testing-testcontainers-playwright/SKILL.md)
+
+---
+
+## Feuille de route
+
+- [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, Docker PostgreSQL 18 + Mailpit, schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
+- [ ] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), classements & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18.
+- [ ] **Phase 3 — Arbitrage PWA, Temps réel & PDF** : interface `/[locale]/referee/match/[id]` hors-ligne avec Serwist et mutations optimistes TanStack Query, flux SSE (`LISTEN/NOTIFY`), workers `pg-boss` générant les PDF multilingues (`@react-pdf/renderer`).
+- [ ] **Phase 4 — Portail public & E2E** : pages publiques SSR/ISR (`revalidateTag` + `hreflang`), tableaux TanStack Table, back-office `/[locale]/dashboard` et suite Playwright complète (changement de langue et simulation hors-ligne).
