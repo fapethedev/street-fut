@@ -74,7 +74,7 @@ flowchart LR
 
 - **Node.js** `>= 22.12.0`
 - **pnpm** `>= 10.0.0` (testé avec `12.15.0`)
-- **Docker** et **Docker Compose** (PostgreSQL `18.4` + Mailpit `v1.35.1`)
+- **Podman** (`podman compose`, recommandé en mode rootless) ou **Docker** + Compose (PostgreSQL `18.4` + Mailpit `v1.35.1`)
 
 ### Installation et lancement local
 
@@ -96,7 +96,7 @@ flowchart LR
 3. **Démarrer PostgreSQL 18 et Mailpit** :
 
    ```bash
-   pnpm docker:up
+   pnpm infra:up
    ```
 
 4. **Appliquer les migrations Drizzle** :
@@ -134,12 +134,13 @@ Toutes les commandes s'exécutent depuis la racine du dépôt :
 | `pnpm typecheck` | Exécute `next typegen` et la vérification TypeScript stricte sur tout le monorepo |
 | `pnpm lint` | Lance `oxlint --type-aware` (`apps/api`), `eslint` (`apps/web`) et `tsc --noEmit` (`packages/shared`) |
 | `pnpm test` | Exécute les suites de tests unitaires Vitest sur les 3 packages |
+| `pnpm test:integration` | Exécute les tests d'intégration API Vitest + Testcontainers PostgreSQL 18 (compatible Podman rootless) |
 | `pnpm test:e2e` | Exécute les suites E2E (Supertest côté API, Playwright en Phase 4) |
 | `pnpm db:generate` | Génère une nouvelle migration SQL Drizzle dans `apps/api/drizzle/` (`public` uniquement) |
 | `pnpm db:migrate` | Applique les migrations Drizzle sur PostgreSQL 18 |
 | `pnpm db:studio` | Ouvre Drizzle Studio |
 | `pnpm openapi:generate` | Émet `apps/api/openapi.json`, régénère `packages/shared/src/openapi/schema.d.ts` et rebuilde `@street-fut/shared` |
-| `pnpm docker:up` / `pnpm docker:down` | Démarre / arrête les conteneurs PostgreSQL 18 et Mailpit |
+| `pnpm infra:up` / `pnpm infra:down` | Démarre / arrête les conteneurs PostgreSQL 18 et Mailpit (`podman compose` ou `docker compose`) |
 
 > [!NOTE]
 > `pnpm openapi:generate` fonctionne entièrement hors-ligne (`PGBOSS_ENABLED=false`) sans nécessiter de base PostgreSQL démarrée. Exécutez cette commande après toute modification de contrôleur ou DTO NestJS.

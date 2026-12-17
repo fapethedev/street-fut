@@ -13,14 +13,15 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "test:integration": "pnpm --filter @street-fut/api test:integration",
     "test:e2e": "turbo run test:e2e",
     "format": "turbo run format",
     "db:generate": "pnpm --filter @street-fut/api db:generate",
     "db:migrate": "pnpm --filter @street-fut/api db:migrate",
     "db:studio": "pnpm --filter @street-fut/api db:studio",
     "openapi:generate": "pnpm --filter @street-fut/api openapi:emit && pnpm --filter @street-fut/shared openapi:types && pnpm --filter @street-fut/shared build",
-    "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down"
+    "infra:up": "sh -c 'if command -v podman >/dev/null 2>&1; then podman compose up -d; else docker compose up -d; fi'",
+    "infra:down": "sh -c 'if command -v podman >/dev/null 2>&1; then podman compose down; else docker compose down; fi'"
   },
   "devDependencies": {
     "turbo": "^2.11.16"
