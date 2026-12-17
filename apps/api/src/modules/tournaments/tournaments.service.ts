@@ -85,11 +85,11 @@ export class TournamentsService {
       throw new NotFoundException(`Tournament "${slug}" not found`);
     }
 
-    return {
-      ...toTournamentDto(found.tournament),
+    const dto = toTournamentDto(found.tournament);
+    return Object.assign(dto, {
       teamsCount: found.teamsCount,
       matchesCount: found.matchesCount,
-    };
+    });
   }
 
   async create(
