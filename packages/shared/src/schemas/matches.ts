@@ -29,3 +29,22 @@ export const finishMatchSchema = z.object({
   winnerTeamId: z.uuid().nullable().optional(),
 });
 export type FinishMatchInput = z.infer<typeof finishMatchSchema>;
+
+export const disputeMatchSchema = z.object({
+  reason: z.string().trim().min(5).max(1000),
+});
+export type DisputeMatchInput = z.infer<typeof disputeMatchSchema>;
+
+export const correctMatchSchema = z.object({
+  homeScore: z.number().int().min(0).max(999),
+  awayScore: z.number().int().min(0).max(999),
+  status: z.enum(['FINISHED', 'DISPUTED']).default('FINISHED'),
+  winnerTeamId: z.uuid().nullable().optional(),
+  reason: z.string().trim().min(5).max(1000),
+});
+export type CorrectMatchInput = z.infer<typeof correctMatchSchema>;
+
+export const voidEventQuerySchema = z.object({
+  reason: z.string().trim().min(5).max(1000).optional(),
+});
+export type VoidEventQuery = z.infer<typeof voidEventQuerySchema>;

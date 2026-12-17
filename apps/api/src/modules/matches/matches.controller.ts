@@ -23,14 +23,20 @@ import {
 } from '@nestjs/swagger';
 import {
   assignRefereeSchema,
+  correctMatchSchema,
   createMatchEventSchema,
+  disputeMatchSchema,
   finishMatchSchema,
   listMatchesQuerySchema,
   uuidParamSchema,
+  voidEventQuerySchema,
   type AssignRefereeInput,
+  type CorrectMatchInput,
   type CreateMatchEventInput,
+  type DisputeMatchInput,
   type FinishMatchInput,
   type ListMatchesQuery,
+  type VoidEventQuery,
 } from '@street-fut/shared';
 import {
   AllowAnonymous,
@@ -41,6 +47,7 @@ import {
 import { API_PREFIX } from '../../common/constants.js';
 import { requireActiveOrganizationId } from '../auth/session.util.js';
 import {
+  AuditLogDto,
   FinishMatchResponseDto,
   MatchDetailDto,
   MatchDto,
@@ -156,15 +163,20 @@ export class MatchesController {
   @ApiCookieAuth('better-auth.session_token')
   @ApiOperation({
     operationId: 'voidMatchEvent',
-    summary: 'Logically void a live match event and recompute official scores',
+    summary:
+      'Logically void a match event, recompute scores, and audit if post-closure',
   })
   @ApiOkResponse({ type: MatchDto })
+  @ApiBadRequestResponse({
+    description: 'Post-closure voiding requires a reason',
+  })
   @ApiNotFoundResponse({ description: 'Active match event not found' })
-  @ApiConflictResponse({ description: 'Match is not LIVE' })
+  @ApiConflictResponse({ description: 'Invalid match status' })
   voidEvent(
     @Session() session: UserSession,
     @Param('id', { schema: uuidParamSchema }) id: string,
     @Param('eventId', { schema: uuidParamSchema }) eventId: string,
+    @Query({ schema: voidEventQuerySchema }) query: VoidEventQuery,
   ): Promise<MatchDto> {
     const organizationId = requireActiveOrganizationId(session);
     return this.matchesService.voidEvent(
@@ -172,6 +184,7 @@ export class MatchesController {
       eventId,
       organizationId,
       session.user.id,
+      query.reason,
     );
   }
 
@@ -201,5 +214,77 @@ export class MatchesController {
       session.user.id,
       body,
     );
+  }
+
+  @Post('matches/:id/dispute')
+  @OrgRoles(['organizer', 'captain'])
+  @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth('better-auth.session_token')
+  @ApiOperation({
+    operationId: 'disputeMatch',
+    summary: 'Flag a finished match as DISPUTED with an audit log entry',
+  })
+  @ApiOkResponse({ type: MatchDto })
+  @ApiForbiddenResponse({
+    description: 'Only organizers or participating team captains may dispute',
+  })
+  @ApiConflictResponse({ description: 'Match is not FINISHED' })
+  disputeMatch(
+    @Session() session: UserSession,
+    @Param('id', { schema: uuidParamSchema }) id: string,
+    @Body({ schema: disputeMatchSchema }) body: DisputeMatchInput,
+  ): Promise<MatchDto> {
+    const organizationId = requireActiveOrganizationId(session);
+    return this.matchesService.disputeMatch(
+      id,
+      organizationId,
+      session.user.id,
+      body,
+    );
+  }
+
+  @Post('matches/:id/correct')
+  @OrgRoles(['organizer'])
+  @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth('better-auth.session_token')
+  @ApiOperation({
+    operationId: 'correctMatchPostClosure',
+    summary:
+      'Apply an audited post-closure correction on a FINISHED or DISPUTED match',
+  })
+  @ApiOkResponse({ type: MatchDto })
+  @ApiBadRequestResponse({ description: 'Invalid correction payload' })
+  @ApiConflictResponse({
+    description: 'Correction allowed only on FINISHED or DISPUTED matches',
+  })
+  correctMatch(
+    @Session() session: UserSession,
+    @Param('id', { schema: uuidParamSchema }) id: string,
+    @Body({ schema: correctMatchSchema }) body: CorrectMatchInput,
+  ): Promise<MatchDto> {
+    const organizationId = requireActiveOrganizationId(session);
+    return this.matchesService.correctMatch(
+      id,
+      organizationId,
+      session.user.id,
+      body,
+    );
+  }
+
+  @Get('matches/:id/audit-logs')
+  @OrgRoles(['organizer', 'referee'])
+  @ApiCookieAuth('better-auth.session_token')
+  @ApiOperation({
+    operationId: 'listMatchAuditLogs',
+    summary: 'List immutable post-closure audit logs for a match',
+  })
+  @ApiOkResponse({ type: [AuditLogDto] })
+  @ApiNotFoundResponse({ description: 'Match not found' })
+  listAuditLogs(
+    @Session() session: UserSession,
+    @Param('id', { schema: uuidParamSchema }) id: string,
+  ): Promise<AuditLogDto[]> {
+    const organizationId = requireActiveOrganizationId(session);
+    return this.matchesService.listAuditLogs(id, organizationId);
   }
 }

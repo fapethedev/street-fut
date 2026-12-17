@@ -7,12 +7,15 @@ import {
 } from '@nestjs/common';
 import {
   JOB_QUEUES,
+  type CorrectMatchInput,
   type CreateMatchEventInput,
+  type DisputeMatchInput,
   type FinishMatchInput,
   type ListMatchesQuery,
 } from '@street-fut/shared';
 import { JobsService } from '../jobs/jobs.service.js';
 import type {
+  AuditLogDto,
   FinishMatchResponseDto,
   MatchDetailDto,
   MatchDto,
@@ -21,6 +24,7 @@ import type {
 } from './dto/match.dto.js';
 import {
   MatchesRepository,
+  type AuditLogRow,
   type MatchContext,
   type MatchEventRow,
   type MatchRow,
@@ -69,6 +73,21 @@ export function toMatchEventDto(row: MatchEventRow): MatchEventDto {
     payload: row.payload ?? {},
     voidedAt: row.voidedAt ? row.voidedAt.toISOString() : null,
     occurredAt: row.occurredAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function toAuditLogDto(row: AuditLogRow): AuditLogDto {
+  return {
+    id: row.id,
+    organizationId: row.organizationId,
+    actorUserId: row.actorUserId,
+    entityType: row.entityType,
+    entityId: row.entityId,
+    action: row.action,
+    beforeState: row.beforeState,
+    afterState: row.afterState,
+    reason: row.reason,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -213,6 +232,7 @@ export class MatchesService {
     eventId: string,
     organizationId: string,
     userId: string,
+    reason?: string,
   ): Promise<MatchDto> {
     const context = await this.requireOfficiatingAccess(
       matchId,
@@ -220,18 +240,158 @@ export class MatchesService {
       userId,
     );
 
-    if (context.match.status !== 'LIVE') {
+    const isPostClosure =
+      context.match.status === 'FINISHED' ||
+      context.match.status === 'DISPUTED';
+
+    if (context.match.status !== 'LIVE' && !isPostClosure) {
       throw new ConflictException(
-        'Events can only be voided directly while the match is LIVE',
+        `Events cannot be voided when match status is "${context.match.status}"`,
       );
     }
 
-    const result = await this.repository.voidEvent(context, eventId);
+    if (isPostClosure) {
+      const memberRole = await this.repository.getOrganizationMemberRole(
+        organizationId,
+        userId,
+      );
+      if (!hasRole(memberRole, 'organizer')) {
+        throw new ForbiddenException(
+          'Only organizers can void events after match closure',
+        );
+      }
+      if (!reason || reason.trim().length < 5) {
+        throw new BadRequestException(
+          'A reason of at least 5 characters is required for post-closure event voiding',
+        );
+      }
+    }
+
+    const result = await this.repository.voidEvent(
+      context,
+      eventId,
+      isPostClosure ? { actorUserId: userId, reason: reason!.trim() } : undefined,
+    );
     if (!result) {
       throw new NotFoundException('Active match event not found');
     }
 
     return toMatchDto(result.match);
+  }
+
+  async disputeMatch(
+    matchId: string,
+    organizationId: string,
+    userId: string,
+    input: DisputeMatchInput,
+  ): Promise<MatchDto> {
+    const context = await this.requireMatchInOrganization(
+      matchId,
+      organizationId,
+    );
+
+    if (context.match.status !== 'FINISHED') {
+      throw new ConflictException(
+        `Only FINISHED matches can be disputed (current status: "${context.match.status}")`,
+      );
+    }
+
+    const memberRole = await this.repository.getOrganizationMemberRole(
+      organizationId,
+      userId,
+    );
+    if (!hasRole(memberRole, 'organizer')) {
+      const isParticipantCaptain =
+        hasRole(memberRole, 'captain') &&
+        (await this.repository.isUserCaptainOfMatchTeam(context.match, userId));
+      if (!isParticipantCaptain) {
+        throw new ForbiddenException(
+          'Only organizers or a participating team captain can dispute a finished match',
+        );
+      }
+    }
+
+    const disputed = await this.repository.disputeMatch(
+      context,
+      userId,
+      input.reason,
+    );
+    return toMatchDto(disputed);
+  }
+
+  async correctMatch(
+    matchId: string,
+    organizationId: string,
+    userId: string,
+    input: CorrectMatchInput,
+  ): Promise<MatchDto> {
+    const context = await this.requireMatchInOrganization(
+      matchId,
+      organizationId,
+    );
+
+    if (
+      context.match.status !== 'FINISHED' &&
+      context.match.status !== 'DISPUTED'
+    ) {
+      throw new ConflictException(
+        'Post-closure corrections are only allowed on FINISHED or DISPUTED matches',
+      );
+    }
+
+    if (
+      input.winnerTeamId &&
+      input.winnerTeamId !== context.match.homeTeamId &&
+      input.winnerTeamId !== context.match.awayTeamId
+    ) {
+      throw new BadRequestException(
+        'winnerTeamId must be either homeTeamId or awayTeamId',
+      );
+    }
+
+    let resolvedWinner: string | null = null;
+    if (input.homeScore > input.awayScore) {
+      resolvedWinner = context.match.homeTeamId;
+    } else if (input.awayScore > input.homeScore) {
+      resolvedWinner = context.match.awayTeamId;
+    } else if (input.winnerTeamId) {
+      resolvedWinner = input.winnerTeamId;
+    } else if (
+      context.tournamentFormat === 'KNOCKOUT' &&
+      input.status === 'FINISHED'
+    ) {
+      throw new BadRequestException(
+        'Knockout match draw correction requires an explicit winnerTeamId',
+      );
+    }
+
+    const corrected = await this.repository.correctMatchPostClosure(
+      context,
+      userId,
+      input,
+      resolvedWinner,
+    );
+
+    await this.jobsService.send(
+      JOB_QUEUES.REVALIDATE_CACHE,
+      {
+        tournamentSlug: context.tournamentSlug,
+        tournamentId: context.match.tournamentId,
+        matchId: context.match.id,
+      },
+      { singletonKey: `revalidate:tournament:${context.tournamentSlug}` },
+    );
+
+    return toMatchDto(corrected);
+  }
+
+  async listAuditLogs(
+    matchId: string,
+    organizationId: string,
+  ): Promise<AuditLogDto[]> {
+    await this.requireMatchInOrganization(matchId, organizationId);
+    const logs = await this.repository.listAuditLogsForMatch(matchId);
+    return logs.map(toAuditLogDto);
   }
 
   async finishMatch(

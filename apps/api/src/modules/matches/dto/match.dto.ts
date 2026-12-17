@@ -135,3 +135,35 @@ export class FinishMatchResponseDto {
   @ApiProperty({ nullable: true, type: Number })
   awayEloDelta: number | null;
 }
+
+export class AuditLogDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  organizationId: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  actorUserId: string | null;
+
+  @ApiProperty({ example: 'match' })
+  entityType: string;
+
+  @ApiProperty({ format: 'uuid' })
+  entityId: string;
+
+  @ApiProperty({ example: 'MATCH_POST_CLOSURE_CORRECTION' })
+  action: string;
+
+  @ApiProperty({ nullable: true, type: Object })
+  beforeState: Record<string, unknown> | null;
+
+  @ApiProperty({ nullable: true, type: Object })
+  afterState: Record<string, unknown> | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  reason: string | null;
+
+  @ApiProperty({ format: 'date-time' })
+  createdAt: string;
+}
