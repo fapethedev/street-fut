@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
+import { StandingsController } from './standings.controller.js';
+import { StandingsRepository } from './standings.repository.js';
+import { StandingsService } from './standings.service.js';
 
-/**
- * Standings, top scorers/assists & ELO rankings using PostgreSQL Window Functions.
- * Implemented in Phase 2.
- */
-@Module({})
+@Module({
+  controllers: [StandingsController],
+  providers: [StandingsRepository, StandingsService],
+  exports: [StandingsRepository, StandingsService],
+})
 export class StandingsModule {}
