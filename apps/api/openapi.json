@@ -1786,6 +1786,42 @@
           "matches"
         ]
       }
+    },
+    "/api/tournaments/{tournamentId}/standings": {
+      "get": {
+        "operationId": "getTournamentStandings",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentStandingsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Compute tournament standings via PostgreSQL Window Functions including head-to-head tie-breakers",
+        "tags": [
+          "standings"
+        ]
+      }
     }
   },
   "info": {
@@ -2883,6 +2919,135 @@
           "afterState",
           "reason",
           "createdAt"
+        ]
+      },
+      "StandingEntryDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "example": 1
+          },
+          "denseRank": {
+            "type": "number",
+            "example": 1
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Street Paris"
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true,
+            "example": "FSP"
+          },
+          "played": {
+            "type": "number",
+            "example": 5
+          },
+          "won": {
+            "type": "number",
+            "example": 4
+          },
+          "drawn": {
+            "type": "number",
+            "example": 1
+          },
+          "lost": {
+            "type": "number",
+            "example": 0
+          },
+          "goalsFor": {
+            "type": "number",
+            "example": 12
+          },
+          "goalsAgainst": {
+            "type": "number",
+            "example": 4
+          },
+          "goalDifference": {
+            "type": "number",
+            "example": 8
+          },
+          "points": {
+            "type": "number",
+            "example": 13
+          },
+          "h2hPoints": {
+            "type": "number",
+            "example": 3,
+            "description": "Head-to-head points against teams tied on total points"
+          },
+          "h2hGoalDifference": {
+            "type": "number",
+            "example": 2,
+            "description": "Head-to-head goal difference against teams tied on total points"
+          },
+          "eloRating": {
+            "type": "number",
+            "example": 1048
+          },
+          "recentForm": {
+            "type": "array",
+            "example": [
+              "W",
+              "W",
+              "D",
+              "W",
+              "W"
+            ],
+            "description": "Up to 5 most recent finished match outcomes (newest first)",
+            "items": {
+              "type": "string",
+              "enum": [
+                "W",
+                "D",
+                "L"
+              ]
+            }
+          }
+        },
+        "required": [
+          "position",
+          "denseRank",
+          "teamId",
+          "teamName",
+          "shortName",
+          "played",
+          "won",
+          "drawn",
+          "lost",
+          "goalsFor",
+          "goalsAgainst",
+          "goalDifference",
+          "points",
+          "h2hPoints",
+          "h2hGoalDifference",
+          "eloRating",
+          "recentForm"
+        ]
+      },
+      "TournamentStandingsDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "standings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingEntryDto"
+            }
+          }
+        },
+        "required": [
+          "tournamentId",
+          "standings"
         ]
       }
     }

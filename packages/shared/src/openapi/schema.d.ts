@@ -401,6 +401,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/{tournamentId}/standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compute tournament standings via PostgreSQL Window Functions including head-to-head tie-breakers */
+        get: operations["getTournamentStandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -777,6 +794,62 @@ export interface components {
             reason: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        StandingEntryDto: {
+            /** @example 1 */
+            position: number;
+            /** @example 1 */
+            denseRank: number;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Street Paris */
+            teamName: string;
+            /** @example FSP */
+            shortName: string | null;
+            /** @example 5 */
+            played: number;
+            /** @example 4 */
+            won: number;
+            /** @example 1 */
+            drawn: number;
+            /** @example 0 */
+            lost: number;
+            /** @example 12 */
+            goalsFor: number;
+            /** @example 4 */
+            goalsAgainst: number;
+            /** @example 8 */
+            goalDifference: number;
+            /** @example 13 */
+            points: number;
+            /**
+             * @description Head-to-head points against teams tied on total points
+             * @example 3
+             */
+            h2hPoints: number;
+            /**
+             * @description Head-to-head goal difference against teams tied on total points
+             * @example 2
+             */
+            h2hGoalDifference: number;
+            /** @example 1048 */
+            eloRating: number;
+            /**
+             * @description Up to 5 most recent finished match outcomes (newest first)
+             * @example [
+             *       "W",
+             *       "W",
+             *       "D",
+             *       "W",
+             *       "W"
+             *     ]
+             */
+            recentForm: ("W" | "D" | "L")[];
+        };
+        TournamentStandingsDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            standings: components["schemas"]["StandingEntryDto"][];
         };
     };
     responses: never;
@@ -1917,6 +1990,34 @@ export interface operations {
                 };
             };
             /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTournamentStandings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentStandingsDto"];
+                };
+            };
+            /** @description Tournament not found */
             404: {
                 headers: {
                     [name: string]: unknown;
