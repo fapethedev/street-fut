@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
+import { MatchesController } from './matches.controller.js';
+import { MatchesRepository } from './matches.repository.js';
+import { MatchesService } from './matches.service.js';
 
-/**
- * Matches, match_events timeline & post-closure audit_logs module.
- * Implemented in Phase 2 & Phase 3.
- */
-@Module({})
+@Module({
+  controllers: [MatchesController],
+  providers: [MatchesRepository, MatchesService],
+  exports: [MatchesRepository, MatchesService],
+})
 export class MatchesModule {}
