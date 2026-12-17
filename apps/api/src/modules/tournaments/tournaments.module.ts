@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
+import { TournamentsController } from './tournaments.controller.js';
+import { TournamentsRepository } from './tournaments.repository.js';
+import { TournamentsService } from './tournaments.service.js';
 
-/**
- * Tournaments & teams management module.
- * Full CRUD, Round-Robin & Knockout bracket generation implemented in Phase 2.
- */
-@Module({})
+@Module({
+  controllers: [TournamentsController],
+  providers: [TournamentsRepository, TournamentsService],
+  exports: [TournamentsRepository, TournamentsService],
+})
 export class TournamentsModule {}
