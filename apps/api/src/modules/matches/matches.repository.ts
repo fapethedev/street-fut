@@ -1,0 +1,482 @@
+import { randomUUID } from 'node:crypto';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import type {
+  CreateMatchEventInput,
+  ListMatchesQuery,
+  TournamentFormat,
+} from '@street-fut/shared';
+import { and, asc, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import { DRIZZLE_DB } from '../../database/database.constants.js';
+import type { Database } from '../../database/database.module.js';
+import { mapPgErrorToHttpException } from '../../database/pg-error.util.js';
+import {
+  eloHistory,
+  matchEvents,
+  matches,
+  member,
+  teams,
+  tournaments,
+} from '../../database/schema/index.js';
+import { computeEloUpdate } from '../tournaments/scheduling/elo.js';
+
+export type MatchRow = typeof matches.$inferSelect;
+export type MatchEventRow = typeof matchEvents.$inferSelect;
+
+export interface MatchContext {
+  match: MatchRow;
+  organizationId: string;
+  tournamentSlug: string;
+  tournamentFormat: TournamentFormat;
+  eloKFactor: number;
+}
+
+type DbTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+@Injectable()
+export class MatchesRepository {
+  constructor(@Inject(DRIZZLE_DB) private readonly db: Database) {}
+
+  async tournamentExists(tournamentId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: tournaments.id })
+      .from(tournaments)
+      .where(eq(tournaments.id, tournamentId))
+      .limit(1);
+    return Boolean(row);
+  }
+
+  async listByTournament(
+    tournamentId: string,
+    query: ListMatchesQuery,
+  ): Promise<MatchRow[]> {
+    const conditions: SQL[] = [eq(matches.tournamentId, tournamentId)];
+    if (query.status) {
+      conditions.push(eq(matches.status, query.status));
+    }
+    if (query.round !== undefined) {
+      conditions.push(eq(matches.round, query.round));
+    }
+    if (query.leg !== undefined) {
+      conditions.push(eq(matches.leg, query.leg));
+    }
+
+    return this.db
+      .select()
+      .from(matches)
+      .where(and(...conditions))
+      .orderBy(
+        asc(matches.round),
+        asc(matches.leg),
+        asc(matches.bracketSlot),
+        asc(matches.scheduledAt),
+        asc(matches.createdAt),
+      );
+  }
+
+  async findMatchContext(matchId: string): Promise<MatchContext | null> {
+    const [row] = await this.db
+      .select({
+        match: matches,
+        organizationId: tournaments.organizationId,
+        tournamentSlug: tournaments.slug,
+        tournamentFormat: tournaments.format,
+        eloKFactor: tournaments.eloKFactor,
+      })
+      .from(matches)
+      .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
+      .where(eq(matches.id, matchId))
+      .limit(1);
+
+    return row ?? null;
+  }
+
+  async listEventsForMatch(
+    matchId: string,
+    includeVoided = false,
+  ): Promise<MatchEventRow[]> {
+    const where = includeVoided
+      ? eq(matchEvents.matchId, matchId)
+      : and(eq(matchEvents.matchId, matchId), isNull(matchEvents.voidedAt));
+
+    return this.db
+      .select()
+      .from(matchEvents)
+      .where(where)
+      .orderBy(asc(matchEvents.occurredAt), asc(matchEvents.createdAt));
+  }
+
+  async getOrganizationMemberRole(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | null> {
+    const [row] = await this.db
+      .select({ role: member.role })
+      .from(member)
+      .where(
+        and(
+          eq(member.organizationId, organizationId),
+          eq(member.userId, userId),
+        ),
+      )
+      .limit(1);
+
+    return row?.role ?? null;
+  }
+
+  async assignReferee(
+    matchId: string,
+    refereeUserId: string | null,
+  ): Promise<MatchRow | null> {
+    try {
+      const [updated] = await this.db
+        .update(matches)
+        .set({ refereeUserId, updatedAt: new Date() })
+        .where(eq(matches.id, matchId))
+        .returning();
+      return updated ?? null;
+    } catch (error) {
+      mapPgErrorToHttpException(error, {
+        foreignKey: 'Assigned referee user does not exist',
+      });
+    }
+  }
+
+  /**
+   * Recomputes official `home_score` and `away_score` strictly from non-voided `match_events`.
+   */
+  async recomputeScoresFromEvents(
+    tx: DbTransaction,
+    matchId: string,
+    homeTeamId: string | null,
+    awayTeamId: string | null,
+  ): Promise<MatchRow> {
+    let homeScore = 0;
+    let awayScore = 0;
+
+    if (homeTeamId && awayTeamId) {
+      const result = await tx.execute<{
+        home_score: number;
+        away_score: number;
+      }>(sql`
+        SELECT
+          COALESCE(SUM(
+            CASE
+              WHEN (type IN ('GOAL', 'PENALTY_SCORED') AND team_id = ${homeTeamId}::uuid)
+                OR (type = 'OWN_GOAL' AND team_id = ${awayTeamId}::uuid)
+              THEN 1 ELSE 0
+            END
+          ), 0)::int AS home_score,
+          COALESCE(SUM(
+            CASE
+              WHEN (type IN ('GOAL', 'PENALTY_SCORED') AND team_id = ${awayTeamId}::uuid)
+                OR (type = 'OWN_GOAL' AND team_id = ${homeTeamId}::uuid)
+              THEN 1 ELSE 0
+            END
+          ), 0)::int AS away_score
+        FROM match_events
+        WHERE match_id = ${matchId}::uuid
+          AND voided_at IS NULL
+      `);
+
+      homeScore = Number(result.rows[0]?.home_score ?? 0);
+      awayScore = Number(result.rows[0]?.away_score ?? 0);
+    }
+
+    const [updated] = await tx
+      .update(matches)
+      .set({
+        homeScore,
+        awayScore,
+        updatedAt: new Date(),
+      })
+      .where(eq(matches.id, matchId))
+      .returning();
+
+    return updated!;
+  }
+
+  async startMatch(
+    matchId: string,
+    refereeUserId: string,
+  ): Promise<MatchRow> {
+    return this.db.transaction(async (tx) => {
+      const now = new Date();
+      const [updated] = await tx
+        .update(matches)
+        .set({
+          status: 'LIVE',
+          startedAt: now,
+          refereeUserId,
+          updatedAt: now,
+        })
+        .where(eq(matches.id, matchId))
+        .returning();
+
+      await tx.insert(matchEvents).values({
+        matchId,
+        clientEventId: randomUUID(),
+        refereeUserId,
+        type: 'MATCH_START',
+        minute: 0,
+        occurredAt: now,
+      });
+
+      return updated!;
+    });
+  }
+
+  async recordEventIdempotent(
+    context: MatchContext,
+    refereeUserId: string,
+    input: CreateMatchEventInput,
+  ): Promise<{
+    event: MatchEventRow;
+    match: MatchRow;
+    deduplicated: boolean;
+  }> {
+    try {
+      return await this.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(matchEvents)
+          .where(eq(matchEvents.clientEventId, input.clientEventId))
+          .limit(1);
+
+        if (existing) {
+          if (existing.matchId !== context.match.id) {
+            throw new ConflictException(
+              'clientEventId already belongs to a different match',
+            );
+          }
+
+          const [currentMatch] = await tx
+            .select()
+            .from(matches)
+            .where(eq(matches.id, context.match.id))
+            .limit(1);
+
+          return {
+            event: existing,
+            match: currentMatch!,
+            deduplicated: true,
+          };
+        }
+
+        const [inserted] = await tx
+          .insert(matchEvents)
+          .values({
+            matchId: context.match.id,
+            clientEventId: input.clientEventId,
+            teamId: input.teamId ?? null,
+            playerId: input.playerId ?? null,
+            assistPlayerId: input.assistPlayerId ?? null,
+            refereeUserId,
+            type: input.type,
+            minute: input.minute ?? null,
+            payload: input.payload ?? {},
+            occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
+          })
+          .returning();
+
+        const updatedMatch = await this.recomputeScoresFromEvents(
+          tx,
+          context.match.id,
+          context.match.homeTeamId,
+          context.match.awayTeamId,
+        );
+
+        return {
+          event: inserted!,
+          match: updatedMatch,
+          deduplicated: false,
+        };
+      });
+    } catch (error) {
+      mapPgErrorToHttpException(error, {
+        foreignKey: 'Referenced team or player does not exist',
+      });
+    }
+  }
+
+  async voidEvent(
+    context: MatchContext,
+    eventId: string,
+  ): Promise<{ event: MatchEventRow; match: MatchRow } | null> {
+    return this.db.transaction(async (tx) => {
+      const [voided] = await tx
+        .update(matchEvents)
+        .set({ voidedAt: new Date() })
+        .where(
+          and(
+            eq(matchEvents.id, eventId),
+            eq(matchEvents.matchId, context.match.id),
+            isNull(matchEvents.voidedAt),
+          ),
+        )
+        .returning();
+
+      if (!voided) {
+        return null;
+      }
+
+      const updatedMatch = await this.recomputeScoresFromEvents(
+        tx,
+        context.match.id,
+        context.match.homeTeamId,
+        context.match.awayTeamId,
+      );
+
+      return { event: voided, match: updatedMatch };
+    });
+  }
+
+  async finishMatch(
+    context: MatchContext,
+    refereeUserId: string,
+    explicitWinnerTeamId?: string | null,
+  ): Promise<{
+    match: MatchRow;
+    promotedToMatchId: string | null;
+    homeEloDelta: number | null;
+    awayEloDelta: number | null;
+  }> {
+    return this.db.transaction(async (tx) => {
+      const synced = await this.recomputeScoresFromEvents(
+        tx,
+        context.match.id,
+        context.match.homeTeamId,
+        context.match.awayTeamId,
+      );
+
+      let winnerTeamId: string | null = null;
+      if (synced.homeScore > synced.awayScore) {
+        winnerTeamId = synced.homeTeamId;
+      } else if (synced.awayScore > synced.homeScore) {
+        winnerTeamId = synced.awayTeamId;
+      } else if (explicitWinnerTeamId) {
+        winnerTeamId = explicitWinnerTeamId;
+      }
+
+      const now = new Date();
+
+      await tx.insert(matchEvents).values({
+        matchId: context.match.id,
+        clientEventId: randomUUID(),
+        refereeUserId,
+        type: 'MATCH_END',
+        occurredAt: now,
+      });
+
+      const [finishedMatch] = await tx
+        .update(matches)
+        .set({
+          status: 'FINISHED',
+          finishedAt: now,
+          winnerTeamId,
+          updatedAt: now,
+        })
+        .where(eq(matches.id, context.match.id))
+        .returning();
+
+      // Auto-promote winner into next knockout bracket match slot if wired
+      let promotedToMatchId: string | null = null;
+      if (
+        finishedMatch!.nextMatchId &&
+        finishedMatch!.nextMatchSlot &&
+        winnerTeamId
+      ) {
+        const updateSlot =
+          finishedMatch!.nextMatchSlot === 'HOME'
+            ? { homeTeamId: winnerTeamId, updatedAt: now }
+            : { awayTeamId: winnerTeamId, updatedAt: now };
+
+        await tx
+          .update(matches)
+          .set(updateSlot)
+          .where(eq(matches.id, finishedMatch!.nextMatchId));
+
+        promotedToMatchId = finishedMatch!.nextMatchId;
+      }
+
+      // Compute & persist ELO ratings atomically
+      let homeEloDelta: number | null = null;
+      let awayEloDelta: number | null = null;
+
+      if (finishedMatch!.homeTeamId && finishedMatch!.awayTeamId) {
+        const [homeTeam] = await tx
+          .select({ id: teams.id, eloRating: teams.eloRating })
+          .from(teams)
+          .where(eq(teams.id, finishedMatch!.homeTeamId))
+          .limit(1);
+
+        const [awayTeam] = await tx
+          .select({ id: teams.id, eloRating: teams.eloRating })
+          .from(teams)
+          .where(eq(teams.id, finishedMatch!.awayTeamId))
+          .limit(1);
+
+        if (homeTeam && awayTeam) {
+          const elo = computeEloUpdate({
+            homeRating: homeTeam.eloRating,
+            awayRating: awayTeam.eloRating,
+            homeScore: finishedMatch!.homeScore,
+            awayScore: finishedMatch!.awayScore,
+            kFactor: context.eloKFactor,
+          });
+
+          homeEloDelta = elo.homeDelta;
+          awayEloDelta = elo.awayDelta;
+
+          await tx
+            .update(teams)
+            .set({ eloRating: elo.homeRatingAfter, updatedAt: now })
+            .where(eq(teams.id, homeTeam.id));
+
+          await tx
+            .update(teams)
+            .set({ eloRating: elo.awayRatingAfter, updatedAt: now })
+            .where(eq(teams.id, awayTeam.id));
+
+          await tx
+            .insert(eloHistory)
+            .values([
+              {
+                tournamentId: finishedMatch!.tournamentId,
+                matchId: finishedMatch!.id,
+                teamId: homeTeam.id,
+                ratingBefore: elo.homeRatingBefore,
+                ratingAfter: elo.homeRatingAfter,
+                delta: elo.homeDelta,
+                recordedAt: now,
+              },
+              {
+                tournamentId: finishedMatch!.tournamentId,
+                matchId: finishedMatch!.id,
+                teamId: awayTeam.id,
+                ratingBefore: elo.awayRatingBefore,
+                ratingAfter: elo.awayRatingAfter,
+                delta: elo.awayDelta,
+                recordedAt: now,
+              },
+            ])
+            .onConflictDoUpdate({
+              target: [eloHistory.matchId, eloHistory.teamId],
+              set: {
+                ratingBefore: sql`excluded.rating_before`,
+                ratingAfter: sql`excluded.rating_after`,
+                delta: sql`excluded.delta`,
+                recordedAt: sql`excluded.recorded_at`,
+              },
+            });
+        }
+      }
+
+      return {
+        match: finishedMatch!,
+        promotedToMatchId,
+        homeEloDelta,
+        awayEloDelta,
+      };
+    });
+  }
+}
