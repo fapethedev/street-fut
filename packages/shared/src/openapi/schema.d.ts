@@ -418,6 +418,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/{tournamentId}/top-scorers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rank top goal scorers and assist leaders via PostgreSQL DENSE_RANK() */
+        get: operations["getTournamentTopScorers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/elo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compute tournament ELO rankings and cumulative deltas via PostgreSQL Window Functions */
+        get: operations["getTournamentEloRankings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/bracket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve knockout bracket rounds, team seeds and match wiring */
+        get: operations["getTournamentBracket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -850,6 +901,99 @@ export interface components {
             /** Format: uuid */
             tournamentId: string;
             standings: components["schemas"]["StandingEntryDto"][];
+        };
+        TopScorerEntryDto: {
+            /** @example 1 */
+            rank: number;
+            /** Format: uuid */
+            playerId: string;
+            /** @example Kylian Dupont */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Street Paris */
+            teamName: string;
+            /** @example 7 */
+            goals: number;
+            /** @example 3 */
+            assists: number;
+            /** @example 1 */
+            yellowCards: number;
+            /** @example 0 */
+            redCards: number;
+        };
+        TournamentTopScorersDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            scorers: components["schemas"]["TopScorerEntryDto"][];
+        };
+        EloRankingEntryDto: {
+            /** @example 1 */
+            rank: number;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Street Paris */
+            teamName: string;
+            shortName: string | null;
+            /** @example 1048 */
+            currentElo: number;
+            /** @example 48 */
+            cumulativeDelta: number;
+            /** @example 16 */
+            lastDelta: number;
+            /** @example 1048 */
+            peakElo: number;
+            /** @example 3 */
+            matchesRated: number;
+        };
+        TournamentEloRankingsDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            rankings: components["schemas"]["EloRankingEntryDto"][];
+        };
+        BracketTeamSlotDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example FC Street Paris */
+            name: string;
+            shortName: string | null;
+            seed: number | null;
+        };
+        BracketMatchNodeDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            round: number;
+            /** @example 1 */
+            bracketSlot: number | null;
+            /** @enum {string} */
+            status: "SCHEDULED" | "LIVE" | "FINISHED" | "DISPUTED";
+            /** @example 2 */
+            homeScore: number;
+            /** @example 1 */
+            awayScore: number;
+            homeTeam: components["schemas"]["BracketTeamSlotDto"] | null;
+            awayTeam: components["schemas"]["BracketTeamSlotDto"] | null;
+            /** Format: uuid */
+            winnerTeamId: string | null;
+            /** Format: uuid */
+            nextMatchId: string | null;
+            /** @enum {string|null} */
+            nextMatchSlot: "HOME" | "AWAY" | null;
+        };
+        BracketRoundDto: {
+            /** @example 1 */
+            round: number;
+            matches: components["schemas"]["BracketMatchNodeDto"][];
+        };
+        TournamentBracketDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            /** @enum {string} */
+            format: "LEAGUE" | "KNOCKOUT";
+            rounds: components["schemas"]["BracketRoundDto"][];
         };
     };
     responses: never;
@@ -2015,6 +2159,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TournamentStandingsDto"];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTournamentTopScorers: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentTopScorersDto"];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTournamentEloRankings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentEloRankingsDto"];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTournamentBracket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentBracketDto"];
                 };
             };
             /** @description Tournament not found */

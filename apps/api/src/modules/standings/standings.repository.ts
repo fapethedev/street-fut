@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { MatchStatus, TournamentFormat } from '@street-fut/shared';
 import { eq, sql } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
@@ -24,16 +25,68 @@ export interface StandingSqlRow {
   recent_form: string[] | null;
 }
 
+export interface TopScorerSqlRow {
+  rank: number;
+  player_id: string;
+  display_name: string;
+  jersey_number: number | null;
+  team_id: string;
+  team_name: string;
+  goals: number;
+  assists: number;
+  yellow_cards: number;
+  red_cards: number;
+}
+
+export interface EloRankingSqlRow {
+  rank: number;
+  team_id: string;
+  team_name: string;
+  short_name: string | null;
+  current_elo: number;
+  cumulative_delta: number;
+  last_delta: number;
+  peak_elo: number;
+  matches_rated: number;
+}
+
+export interface BracketMatchSqlRow {
+  id: string;
+  round: number;
+  bracket_slot: number | null;
+  status: MatchStatus;
+  home_score: number;
+  away_score: number;
+  winner_team_id: string | null;
+  next_match_id: string | null;
+  next_match_slot: string | null;
+  home_team_id: string | null;
+  home_team_name: string | null;
+  home_team_short_name: string | null;
+  home_team_seed: number | null;
+  away_team_id: string | null;
+  away_team_name: string | null;
+  away_team_short_name: string | null;
+  away_team_seed: number | null;
+}
+
 @Injectable()
 export class StandingsRepository {
   constructor(@Inject(DRIZZLE_DB) private readonly db: Database) {}
 
-  async tournamentExists(tournamentId: string): Promise<boolean> {
+  async findTournamentHeader(
+    tournamentId: string,
+  ): Promise<{ id: string; format: TournamentFormat } | null> {
     const [row] = await this.db
-      .select({ id: tournaments.id })
+      .select({ id: tournaments.id, format: tournaments.format })
       .from(tournaments)
       .where(eq(tournaments.id, tournamentId))
       .limit(1);
+    return row ?? null;
+  }
+
+  async tournamentExists(tournamentId: string): Promise<boolean> {
+    const row = await this.findTournamentHeader(tournamentId);
     return Boolean(row);
   }
 
@@ -209,5 +262,187 @@ export class StandingsRepository {
     `);
 
     return result.rows as unknown as StandingSqlRow[];
+  }
+
+  /**
+   * Computes top scorers and assist leaders via PostgreSQL Window Function `DENSE_RANK()`.
+   */
+  async getTopScorers(
+    tournamentId: string,
+    limit = 20,
+  ): Promise<TopScorerSqlRow[]> {
+    const result = await this.db.execute(sql`
+      WITH goal_events AS (
+        SELECT
+          me.player_id,
+          COUNT(*)::int AS goals
+        FROM match_events me
+        INNER JOIN matches m ON m.id = me.match_id
+        WHERE m.tournament_id = ${tournamentId}::uuid
+          AND me.voided_at IS NULL
+          AND me.type IN ('GOAL', 'PENALTY_SCORED')
+          AND me.player_id IS NOT NULL
+        GROUP BY me.player_id
+      ),
+      assist_events AS (
+        SELECT
+          assister_id AS player_id,
+          COUNT(*)::int AS assists
+        FROM (
+          SELECT me.assist_player_id AS assister_id
+          FROM match_events me
+          INNER JOIN matches m ON m.id = me.match_id
+          WHERE m.tournament_id = ${tournamentId}::uuid
+            AND me.voided_at IS NULL
+            AND me.type IN ('GOAL', 'PENALTY_SCORED')
+            AND me.assist_player_id IS NOT NULL
+
+          UNION ALL
+
+          SELECT me.player_id AS assister_id
+          FROM match_events me
+          INNER JOIN matches m ON m.id = me.match_id
+          WHERE m.tournament_id = ${tournamentId}::uuid
+            AND me.voided_at IS NULL
+            AND me.type = 'ASSIST'
+            AND me.player_id IS NOT NULL
+        ) all_assists
+        GROUP BY assister_id
+      ),
+      card_events AS (
+        SELECT
+          me.player_id,
+          SUM(CASE WHEN me.type = 'YELLOW_CARD' THEN 1 ELSE 0 END)::int AS yellow_cards,
+          SUM(CASE WHEN me.type = 'RED_CARD' THEN 1 ELSE 0 END)::int AS red_cards
+        FROM match_events me
+        INNER JOIN matches m ON m.id = me.match_id
+        WHERE m.tournament_id = ${tournamentId}::uuid
+          AND me.voided_at IS NULL
+          AND me.type IN ('YELLOW_CARD', 'RED_CARD')
+          AND me.player_id IS NOT NULL
+        GROUP BY me.player_id
+      ),
+      player_stats AS (
+        SELECT
+          p.id AS player_id,
+          p.display_name,
+          p.jersey_number,
+          t.id AS team_id,
+          t.name AS team_name,
+          COALESCE(g.goals, 0)::int AS goals,
+          COALESCE(a.assists, 0)::int AS assists,
+          COALESCE(c.yellow_cards, 0)::int AS yellow_cards,
+          COALESCE(c.red_cards, 0)::int AS red_cards
+        FROM players p
+        INNER JOIN teams t ON t.id = p.team_id
+        LEFT JOIN goal_events g ON g.player_id = p.id
+        LEFT JOIN assist_events a ON a.player_id = p.id
+        LEFT JOIN card_events c ON c.player_id = p.id
+        WHERE t.tournament_id = ${tournamentId}::uuid
+          AND (COALESCE(g.goals, 0) > 0 OR COALESCE(a.assists, 0) > 0)
+      )
+      SELECT
+        DENSE_RANK() OVER (
+          ORDER BY goals DESC, assists DESC, display_name ASC
+        )::int AS rank,
+        player_id,
+        display_name,
+        jersey_number,
+        team_id,
+        team_name,
+        goals,
+        assists,
+        yellow_cards,
+        red_cards
+      FROM player_stats
+      ORDER BY rank ASC, goals DESC, assists DESC, display_name ASC
+      LIMIT ${limit}
+    `);
+
+    return result.rows as unknown as TopScorerSqlRow[];
+  }
+
+  /**
+   * Computes tournament ELO leaderboard using Window Functions (`RANK()`, `SUM() OVER`, `ROW_NUMBER()`).
+   */
+  async getEloRankings(tournamentId: string): Promise<EloRankingSqlRow[]> {
+    const result = await this.db.execute(sql`
+      WITH running_history AS (
+        SELECT
+          eh.team_id,
+          eh.delta,
+          eh.rating_after,
+          SUM(eh.delta) OVER (
+            PARTITION BY eh.team_id
+            ORDER BY eh.recorded_at ASC, eh.id ASC
+          )::int AS running_delta,
+          MAX(eh.rating_after) OVER (PARTITION BY eh.team_id)::int AS peak_after,
+          COUNT(*) OVER (PARTITION BY eh.team_id)::int AS matches_rated,
+          ROW_NUMBER() OVER (
+            PARTITION BY eh.team_id
+            ORDER BY eh.recorded_at DESC, eh.id DESC
+          ) AS latest_rn
+        FROM elo_history eh
+        WHERE eh.tournament_id = ${tournamentId}::uuid
+      ),
+      latest_by_team AS (
+        SELECT
+          team_id,
+          delta AS last_delta,
+          running_delta AS cumulative_delta,
+          peak_after,
+          matches_rated
+        FROM running_history
+        WHERE latest_rn = 1
+      )
+      SELECT
+        RANK() OVER (
+          ORDER BY t.elo_rating DESC, COALESCE(l.cumulative_delta, 0) DESC, t.name ASC
+        )::int AS rank,
+        t.id AS team_id,
+        t.name AS team_name,
+        t.short_name,
+        t.elo_rating::int AS current_elo,
+        COALESCE(l.cumulative_delta, 0)::int AS cumulative_delta,
+        COALESCE(l.last_delta, 0)::int AS last_delta,
+        GREATEST(t.elo_rating, COALESCE(l.peak_after, t.elo_rating))::int AS peak_elo,
+        COALESCE(l.matches_rated, 0)::int AS matches_rated
+      FROM teams t
+      LEFT JOIN latest_by_team l ON l.team_id = t.id
+      WHERE t.tournament_id = ${tournamentId}::uuid
+      ORDER BY rank ASC, t.name ASC
+    `);
+
+    return result.rows as unknown as EloRankingSqlRow[];
+  }
+
+  async getBracketMatches(tournamentId: string): Promise<BracketMatchSqlRow[]> {
+    const result = await this.db.execute(sql`
+      SELECT
+        m.id,
+        m.round,
+        m.bracket_slot,
+        m.status,
+        m.home_score,
+        m.away_score,
+        m.winner_team_id,
+        m.next_match_id,
+        m.next_match_slot,
+        ht.id AS home_team_id,
+        ht.name AS home_team_name,
+        ht.short_name AS home_team_short_name,
+        ht.seed AS home_team_seed,
+        at.id AS away_team_id,
+        at.name AS away_team_name,
+        at.short_name AS away_team_short_name,
+        at.seed AS away_team_seed
+      FROM matches m
+      LEFT JOIN teams ht ON ht.id = m.home_team_id
+      LEFT JOIN teams at ON at.id = m.away_team_id
+      WHERE m.tournament_id = ${tournamentId}::uuid
+      ORDER BY m.round ASC, m.bracket_slot ASC NULLS LAST, m.created_at ASC
+    `);
+
+    return result.rows as unknown as BracketMatchSqlRow[];
   }
 }

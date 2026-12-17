@@ -1822,6 +1822,125 @@
           "standings"
         ]
       }
+    },
+    "/api/tournaments/{tournamentId}/top-scorers": {
+      "get": {
+        "operationId": "getTournamentTopScorers",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentTopScorersDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Rank top goal scorers and assist leaders via PostgreSQL DENSE_RANK()",
+        "tags": [
+          "standings"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/elo": {
+      "get": {
+        "operationId": "getTournamentEloRankings",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentEloRankingsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Compute tournament ELO rankings and cumulative deltas via PostgreSQL Window Functions",
+        "tags": [
+          "standings"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/bracket": {
+      "get": {
+        "operationId": "getTournamentBracket",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentBracketDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Retrieve knockout bracket rounds, team seeds and match wiring",
+        "tags": [
+          "standings"
+        ]
+      }
     }
   },
   "info": {
@@ -3048,6 +3167,311 @@
         "required": [
           "tournamentId",
           "standings"
+        ]
+      },
+      "TopScorerEntryDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "example": 1
+          },
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Kylian Dupont"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Street Paris"
+          },
+          "goals": {
+            "type": "number",
+            "example": 7
+          },
+          "assists": {
+            "type": "number",
+            "example": 3
+          },
+          "yellowCards": {
+            "type": "number",
+            "example": 1
+          },
+          "redCards": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "rank",
+          "playerId",
+          "displayName",
+          "jerseyNumber",
+          "teamId",
+          "teamName",
+          "goals",
+          "assists",
+          "yellowCards",
+          "redCards"
+        ]
+      },
+      "TournamentTopScorersDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scorers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopScorerEntryDto"
+            }
+          }
+        },
+        "required": [
+          "tournamentId",
+          "scorers"
+        ]
+      },
+      "EloRankingEntryDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "example": 1
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Street Paris"
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "currentElo": {
+            "type": "number",
+            "example": 1048
+          },
+          "cumulativeDelta": {
+            "type": "number",
+            "example": 48
+          },
+          "lastDelta": {
+            "type": "number",
+            "example": 16
+          },
+          "peakElo": {
+            "type": "number",
+            "example": 1048
+          },
+          "matchesRated": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "rank",
+          "teamId",
+          "teamName",
+          "shortName",
+          "currentElo",
+          "cumulativeDelta",
+          "lastDelta",
+          "peakElo",
+          "matchesRated"
+        ]
+      },
+      "TournamentEloRankingsDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rankings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EloRankingEntryDto"
+            }
+          }
+        },
+        "required": [
+          "tournamentId",
+          "rankings"
+        ]
+      },
+      "BracketTeamSlotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "FC Street Paris"
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "seed": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "seed"
+        ]
+      },
+      "BracketMatchNodeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "type": "number",
+            "example": 1
+          },
+          "bracketSlot": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "FINISHED",
+              "DISPUTED"
+            ]
+          },
+          "homeScore": {
+            "type": "number",
+            "example": 2
+          },
+          "awayScore": {
+            "type": "number",
+            "example": 1
+          },
+          "homeTeam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BracketTeamSlotDto"
+              }
+            ]
+          },
+          "awayTeam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BracketTeamSlotDto"
+              }
+            ]
+          },
+          "winnerTeamId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "nextMatchId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "nextMatchSlot": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "HOME",
+              "AWAY"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "bracketSlot",
+          "status",
+          "homeScore",
+          "awayScore",
+          "homeTeam",
+          "awayTeam",
+          "winnerTeamId",
+          "nextMatchId",
+          "nextMatchSlot"
+        ]
+      },
+      "BracketRoundDto": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "number",
+            "example": 1
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BracketMatchNodeDto"
+            }
+          }
+        },
+        "required": [
+          "round",
+          "matches"
+        ]
+      },
+      "TournamentBracketDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "LEAGUE",
+              "KNOCKOUT"
+            ]
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BracketRoundDto"
+            }
+          }
+        },
+        "required": [
+          "tournamentId",
+          "format",
+          "rounds"
         ]
       }
     }

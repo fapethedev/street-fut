@@ -1,4 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import {
+  MATCH_STATUSES,
+  TOURNAMENT_FORMATS,
+  type MatchStatus,
+  type TournamentFormat,
+} from '@street-fut/shared';
 
 export class StandingEntryDto {
   @ApiProperty({ example: 1 })
@@ -71,4 +77,149 @@ export class TournamentStandingsDto {
 
   @ApiProperty({ type: () => [StandingEntryDto] })
   standings: StandingEntryDto[];
+}
+
+export class TopScorerEntryDto {
+  @ApiProperty({ example: 1 })
+  rank: number;
+
+  @ApiProperty({ format: 'uuid' })
+  playerId: string;
+
+  @ApiProperty({ example: 'Kylian Dupont' })
+  displayName: string;
+
+  @ApiProperty({ nullable: true, type: Number, example: 10 })
+  jerseyNumber: number | null;
+
+  @ApiProperty({ format: 'uuid' })
+  teamId: string;
+
+  @ApiProperty({ example: 'FC Street Paris' })
+  teamName: string;
+
+  @ApiProperty({ example: 7 })
+  goals: number;
+
+  @ApiProperty({ example: 3 })
+  assists: number;
+
+  @ApiProperty({ example: 1 })
+  yellowCards: number;
+
+  @ApiProperty({ example: 0 })
+  redCards: number;
+}
+
+export class TournamentTopScorersDto {
+  @ApiProperty({ format: 'uuid' })
+  tournamentId: string;
+
+  @ApiProperty({ type: () => [TopScorerEntryDto] })
+  scorers: TopScorerEntryDto[];
+}
+
+export class EloRankingEntryDto {
+  @ApiProperty({ example: 1 })
+  rank: number;
+
+  @ApiProperty({ format: 'uuid' })
+  teamId: string;
+
+  @ApiProperty({ example: 'FC Street Paris' })
+  teamName: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  shortName: string | null;
+
+  @ApiProperty({ example: 1048 })
+  currentElo: number;
+
+  @ApiProperty({ example: 48 })
+  cumulativeDelta: number;
+
+  @ApiProperty({ example: 16 })
+  lastDelta: number;
+
+  @ApiProperty({ example: 1048 })
+  peakElo: number;
+
+  @ApiProperty({ example: 3 })
+  matchesRated: number;
+}
+
+export class TournamentEloRankingsDto {
+  @ApiProperty({ format: 'uuid' })
+  tournamentId: string;
+
+  @ApiProperty({ type: () => [EloRankingEntryDto] })
+  rankings: EloRankingEntryDto[];
+}
+
+export class BracketTeamSlotDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ example: 'FC Street Paris' })
+  name: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  shortName: string | null;
+
+  @ApiProperty({ nullable: true, type: Number })
+  seed: number | null;
+}
+
+export class BracketMatchNodeDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ example: 1 })
+  round: number;
+
+  @ApiProperty({ nullable: true, type: Number, example: 1 })
+  bracketSlot: number | null;
+
+  @ApiProperty({ enum: MATCH_STATUSES })
+  status: MatchStatus;
+
+  @ApiProperty({ example: 2 })
+  homeScore: number;
+
+  @ApiProperty({ example: 1 })
+  awayScore: number;
+
+  @ApiProperty({ nullable: true, type: () => BracketTeamSlotDto })
+  homeTeam: BracketTeamSlotDto | null;
+
+  @ApiProperty({ nullable: true, type: () => BracketTeamSlotDto })
+  awayTeam: BracketTeamSlotDto | null;
+
+  @ApiProperty({ nullable: true, type: String, format: 'uuid' })
+  winnerTeamId: string | null;
+
+  @ApiProperty({ nullable: true, type: String, format: 'uuid' })
+  nextMatchId: string | null;
+
+  @ApiProperty({ nullable: true, enum: ['HOME', 'AWAY'], type: String })
+  nextMatchSlot: 'HOME' | 'AWAY' | null;
+}
+
+export class BracketRoundDto {
+  @ApiProperty({ example: 1 })
+  round: number;
+
+  @ApiProperty({ type: () => [BracketMatchNodeDto] })
+  matches: BracketMatchNodeDto[];
+}
+
+export class TournamentBracketDto {
+  @ApiProperty({ format: 'uuid' })
+  tournamentId: string;
+
+  @ApiProperty({ enum: TOURNAMENT_FORMATS })
+  format: TournamentFormat;
+
+  @ApiProperty({ type: () => [BracketRoundDto] })
+  rounds: BracketRoundDto[];
 }
