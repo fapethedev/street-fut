@@ -101,3 +101,24 @@ export const updateTeamSchema = z
     message: 'At least one field must be provided',
   });
 export type UpdateTeamInput = z.infer<typeof updateTeamSchema>;
+
+export const createPlayerSchema = z.object({
+  displayName: z.string().trim().min(2).max(120),
+  jerseyNumber: z.number().int().min(0).max(999).nullable().optional(),
+  licenseCode: z.string().trim().min(1).max(64).nullable().optional(),
+  userId: z.string().trim().min(1).nullable().optional(),
+});
+export type CreatePlayerInput = z.infer<typeof createPlayerSchema>;
+
+export const updatePlayerSchema = z
+  .object({
+    displayName: z.string().trim().min(2).max(120),
+    jerseyNumber: z.number().int().min(0).max(999).nullable(),
+    licenseCode: z.string().trim().min(1).max(64).nullable(),
+    userId: z.string().trim().min(1).nullable(),
+  })
+  .partial()
+  .refine((val) => Object.keys(val).length > 0, {
+    message: 'At least one field must be provided',
+  });
+export type UpdatePlayerInput = z.infer<typeof updatePlayerSchema>;
