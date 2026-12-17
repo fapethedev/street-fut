@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -9,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { organization, user } from './auth.schema.js';
 import {
@@ -35,9 +37,13 @@ export const tournaments = pgTable(
     format: tournamentFormatEnum('format').notNull().default('LEAGUE'),
     status: tournamentStatusEnum('status').notNull().default('DRAFT'),
     defaultLocale: appLocaleEnum('default_locale').notNull().default('fr'),
+    isDoubleRoundRobin: boolean('is_double_round_robin')
+      .notNull()
+      .default(false),
     pointsWin: integer('points_win').notNull().default(3),
     pointsDraw: integer('points_draw').notNull().default(1),
     pointsLoss: integer('points_loss').notNull().default(0),
+    eloKFactor: integer('elo_k_factor').notNull().default(32),
     startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }),
     endsAt: timestamp('ends_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
@@ -54,6 +60,7 @@ export const tournaments = pgTable(
       'tournaments_points_non_negative_check',
       sql`${t.pointsWin} >= 0 AND ${t.pointsDraw} >= 0 AND ${t.pointsLoss} >= 0`,
     ),
+    check('tournaments_elo_k_factor_positive_check', sql`${t.eloKFactor} > 0`),
     check(
       'tournaments_dates_order_check',
       sql`${t.endsAt} IS NULL OR ${t.startsAt} IS NULL OR ${t.endsAt} >= ${t.startsAt}`,
@@ -118,6 +125,7 @@ export const players = pgTable(
   (t) => [
     index('players_team_id_idx').on(t.teamId),
     index('players_user_id_idx').on(t.userId),
+    uniqueIndex('players_team_jersey_uidx').on(t.teamId, t.jerseyNumber),
     check(
       'players_jersey_non_negative_check',
       sql`${t.jerseyNumber} IS NULL OR ${t.jerseyNumber} >= 0`,
@@ -134,17 +142,26 @@ export const matches = pgTable(
     tournamentId: uuid('tournament_id')
       .notNull()
       .references(() => tournaments.id, { onDelete: 'cascade' }),
-    homeTeamId: uuid('home_team_id')
-      .notNull()
-      .references(() => teams.id, { onDelete: 'restrict' }),
-    awayTeamId: uuid('away_team_id')
-      .notNull()
-      .references(() => teams.id, { onDelete: 'restrict' }),
+    homeTeamId: uuid('home_team_id').references(() => teams.id, {
+      onDelete: 'restrict',
+    }),
+    awayTeamId: uuid('away_team_id').references(() => teams.id, {
+      onDelete: 'restrict',
+    }),
+    winnerTeamId: uuid('winner_team_id').references(() => teams.id, {
+      onDelete: 'set null',
+    }),
     refereeUserId: text('referee_user_id').references(() => user.id, {
       onDelete: 'set null',
     }),
     round: integer('round').notNull().default(1),
+    leg: integer('leg').notNull().default(1),
     bracketSlot: integer('bracket_slot'),
+    nextMatchId: uuid('next_match_id').references(
+      (): AnyPgColumn => matches.id,
+      { onDelete: 'set null' },
+    ),
+    nextMatchSlot: text('next_match_slot'),
     status: matchStatusEnum('status').notNull().default('SCHEDULED'),
     homeScore: integer('home_score').notNull().default(0),
     awayScore: integer('away_score').notNull().default(0),
@@ -163,18 +180,34 @@ export const matches = pgTable(
   },
   (t) => [
     index('matches_tournament_status_idx').on(t.tournamentId, t.status),
+    index('matches_tournament_round_slot_idx').on(
+      t.tournamentId,
+      t.round,
+      t.bracketSlot,
+    ),
     index('matches_home_team_id_idx').on(t.homeTeamId),
     index('matches_away_team_id_idx').on(t.awayTeamId),
+    index('matches_winner_team_id_idx').on(t.winnerTeamId),
+    index('matches_next_match_id_idx').on(t.nextMatchId),
     index('matches_referee_user_id_idx').on(t.refereeUserId),
     check(
       'matches_distinct_teams_check',
-      sql`${t.homeTeamId} <> ${t.awayTeamId}`,
+      sql`${t.homeTeamId} IS NULL OR ${t.awayTeamId} IS NULL OR ${t.homeTeamId} <> ${t.awayTeamId}`,
     ),
     check(
       'matches_non_negative_scores_check',
       sql`${t.homeScore} >= 0 AND ${t.awayScore} >= 0`,
     ),
     check('matches_positive_round_check', sql`${t.round} >= 1`),
+    check('matches_leg_check', sql`${t.leg} IN (1, 2)`),
+    check(
+      'matches_next_slot_check',
+      sql`${t.nextMatchSlot} IS NULL OR ${t.nextMatchSlot} IN ('HOME', 'AWAY')`,
+    ),
+    check(
+      'matches_winner_participant_check',
+      sql`${t.winnerTeamId} IS NULL OR ${t.winnerTeamId} = ${t.homeTeamId} OR ${t.winnerTeamId} = ${t.awayTeamId}`,
+    ),
   ],
 );
 
@@ -221,6 +254,43 @@ export const matchEvents = pgTable(
     check(
       'match_events_minute_non_negative_check',
       sql`${t.minute} IS NULL OR ${t.minute} >= 0`,
+    ),
+  ],
+);
+
+export const eloHistory = pgTable(
+  'elo_history',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    ratingBefore: integer('rating_before').notNull(),
+    ratingAfter: integer('rating_after').notNull(),
+    delta: integer('delta').notNull(),
+    recordedAt: timestamp('recorded_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('elo_history_match_team_uidx').on(t.matchId, t.teamId),
+    index('elo_history_tournament_team_recorded_idx').on(
+      t.tournamentId,
+      t.teamId,
+      t.recordedAt,
+    ),
+    index('elo_history_match_id_idx').on(t.matchId),
+    check(
+      'elo_history_ratings_non_negative_check',
+      sql`${t.ratingBefore} >= 0 AND ${t.ratingAfter} >= 0`,
     ),
   ],
 );
