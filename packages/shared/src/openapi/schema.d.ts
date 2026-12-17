@@ -326,7 +326,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Logically void a live match event and recompute official scores */
+        /** Logically void a match event, recompute scores, and audit if post-closure */
         delete: operations["voidMatchEvent"];
         options?: never;
         head?: never;
@@ -344,6 +344,57 @@ export interface paths {
         put?: never;
         /** Close a live match, promote knockout winner, update ELO and trigger revalidation */
         post: operations["finishMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Flag a finished match as DISPUTED with an audit log entry */
+        post: operations["disputeMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply an audited post-closure correction on a FINISHED or DISPUTED match */
+        post: operations["correctMatchPostClosure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List immutable post-closure audit logs for a match */
+        get: operations["listMatchAuditLogs"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -709,6 +760,23 @@ export interface components {
             promotedToMatchId: string | null;
             homeEloDelta: number | null;
             awayEloDelta: number | null;
+        };
+        AuditLogDto: {
+            /** Format: uuid */
+            id: string;
+            organizationId: string | null;
+            actorUserId: string | null;
+            /** @example match */
+            entityType: string;
+            /** Format: uuid */
+            entityId: string;
+            /** @example MATCH_POST_CLOSURE_CORRECTION */
+            action: string;
+            beforeState: Record<string, never> | null;
+            afterState: Record<string, never> | null;
+            reason: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
     };
     responses: never;
@@ -1653,7 +1721,9 @@ export interface operations {
     };
     voidMatchEvent: {
         parameters: {
-            query?: never;
+            query?: {
+                reason?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -1671,6 +1741,13 @@ export interface operations {
                     "application/json": components["schemas"]["MatchDto"];
                 };
             };
+            /** @description Post-closure voiding requires a reason */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Active match event not found */
             404: {
                 headers: {
@@ -1678,7 +1755,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Match is not LIVE */
+            /** @description Invalid match status */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1722,6 +1799,125 @@ export interface operations {
             };
             /** @description Match is not LIVE */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    disputeMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchDto"];
+                };
+            };
+            /** @description Only organizers or participating team captains may dispute */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match is not FINISHED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    correctMatchPostClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    homeScore: number;
+                    awayScore: number;
+                    /**
+                     * @default FINISHED
+                     * @enum {string}
+                     */
+                    status?: "FINISHED" | "DISPUTED";
+                    /** Format: uuid */
+                    winnerTeamId?: string | null;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchDto"];
+                };
+            };
+            /** @description Invalid correction payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Correction allowed only on FINISHED or DISPUTED matches */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMatchAuditLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogDto"][];
+                };
+            };
+            /** @description Match not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

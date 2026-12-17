@@ -99,4 +99,51 @@ describe('MatchesService', () => {
       ConflictException,
     );
   });
+
+  it('forbids a non-participating captain from disputing a finished match', async () => {
+    const repo = {
+      findMatchContext: vi
+        .fn()
+        .mockResolvedValue(makeContext({ status: 'FINISHED' })),
+      getOrganizationMemberRole: vi.fn().mockResolvedValue('captain'),
+      isUserCaptainOfMatchTeam: vi.fn().mockResolvedValue(false),
+    } as unknown as MatchesRepository;
+
+    const service = new MatchesService(repo, jobs);
+    await expect(
+      service.disputeMatch('m1', 'org-1', 'outsider-captain', {
+        reason: 'Wrong score recorded',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('requires a reason for post-closure event voiding by organizer', async () => {
+    const repo = {
+      findMatchContext: vi
+        .fn()
+        .mockResolvedValue(makeContext({ status: 'FINISHED' })),
+      getOrganizationMemberRole: vi.fn().mockResolvedValue('organizer'),
+    } as unknown as MatchesRepository;
+
+    const service = new MatchesService(repo, jobs);
+    await expect(
+      service.voidEvent('m1', 'ev-1', 'org-1', 'org-user'),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejects post-closure correction on a LIVE match', async () => {
+    const repo = {
+      findMatchContext: vi.fn().mockResolvedValue(makeContext({ status: 'LIVE' })),
+    } as unknown as MatchesRepository;
+
+    const service = new MatchesService(repo, jobs);
+    await expect(
+      service.correctMatch('m1', 'org-1', 'org-user', {
+        homeScore: 2,
+        awayScore: 1,
+        status: 'FINISHED',
+        reason: 'Score sheet fix',
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
 });

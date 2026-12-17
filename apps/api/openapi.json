@@ -1483,6 +1483,16 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 1000
+            }
           }
         ],
         "responses": {
@@ -1496,11 +1506,14 @@
               }
             }
           },
+          "400": {
+            "description": "Post-closure voiding requires a reason"
+          },
           "404": {
             "description": "Active match event not found"
           },
           "409": {
-            "description": "Match is not LIVE"
+            "description": "Invalid match status"
           }
         },
         "security": [
@@ -1508,7 +1521,7 @@
             "better-auth.session_token": []
           }
         ],
-        "summary": "Logically void a live match event and recompute official scores",
+        "summary": "Logically void a match event, recompute scores, and audit if post-closure",
         "tags": [
           "matches"
         ]
@@ -1571,6 +1584,204 @@
           }
         ],
         "summary": "Close a live match, promote knockout winner, update ELO and trigger revalidation",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/{id}/dispute": {
+      "post": {
+        "operationId": "disputeMatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only organizers or participating team captains may dispute"
+          },
+          "409": {
+            "description": "Match is not FINISHED"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Flag a finished match as DISPUTED with an audit log entry",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/{id}/correct": {
+      "post": {
+        "operationId": "correctMatchPostClosure",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "homeScore": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "awayScore": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "status": {
+                    "default": "FINISHED",
+                    "type": "string",
+                    "enum": [
+                      "FINISHED",
+                      "DISPUTED"
+                    ]
+                  },
+                  "winnerTeamId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "homeScore",
+                  "awayScore",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid correction payload"
+          },
+          "409": {
+            "description": "Correction allowed only on FINISHED or DISPUTED matches"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Apply an audited post-closure correction on a FINISHED or DISPUTED match",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/{id}/audit-logs": {
+      "get": {
+        "operationId": "listMatchAuditLogs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLogDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List immutable post-closure audit logs for a match",
         "tags": [
           "matches"
         ]
@@ -2615,6 +2826,63 @@
           "promotedToMatchId",
           "homeEloDelta",
           "awayEloDelta"
+        ]
+      },
+      "AuditLogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "actorUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "entityType": {
+            "type": "string",
+            "example": "match"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "example": "MATCH_POST_CLOSURE_CORRECTION"
+          },
+          "beforeState": {
+            "type": "object",
+            "nullable": true
+          },
+          "afterState": {
+            "type": "object",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "actorUserId",
+          "entityType",
+          "entityId",
+          "action",
+          "beforeState",
+          "afterState",
+          "reason",
+          "createdAt"
         ]
       }
     }

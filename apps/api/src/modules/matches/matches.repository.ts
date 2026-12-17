@@ -1,15 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import type {
+  CorrectMatchInput,
   CreateMatchEventInput,
   ListMatchesQuery,
   TournamentFormat,
 } from '@street-fut/shared';
-import { and, asc, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
 import { mapPgErrorToHttpException } from '../../database/pg-error.util.js';
 import {
+  auditLogs,
   eloHistory,
   matchEvents,
   matches,
@@ -21,6 +23,7 @@ import { computeEloUpdate } from '../tournaments/scheduling/elo.js';
 
 export type MatchRow = typeof matches.$inferSelect;
 export type MatchEventRow = typeof matchEvents.$inferSelect;
+export type AuditLogRow = typeof auditLogs.$inferSelect;
 
 export interface MatchContext {
   match: MatchRow;
@@ -301,6 +304,7 @@ export class MatchesRepository {
   async voidEvent(
     context: MatchContext,
     eventId: string,
+    audit?: { actorUserId: string; reason: string },
   ): Promise<{ event: MatchEventRow; match: MatchRow } | null> {
     return this.db.transaction(async (tx) => {
       const [voided] = await tx
@@ -326,8 +330,160 @@ export class MatchesRepository {
         context.match.awayTeamId,
       );
 
+      if (audit) {
+        await tx.insert(auditLogs).values({
+          organizationId: context.organizationId,
+          actorUserId: audit.actorUserId,
+          entityType: 'match',
+          entityId: context.match.id,
+          action: 'MATCH_EVENT_VOIDED_POST_CLOSURE',
+          beforeState: {
+            eventId: voided.id,
+            eventType: voided.type,
+            homeScore: context.match.homeScore,
+            awayScore: context.match.awayScore,
+            status: context.match.status,
+          },
+          afterState: {
+            voidedAt: voided.voidedAt?.toISOString() ?? null,
+            homeScore: updatedMatch.homeScore,
+            awayScore: updatedMatch.awayScore,
+            status: updatedMatch.status,
+          },
+          reason: audit.reason,
+        });
+      }
+
       return { event: voided, match: updatedMatch };
     });
+  }
+
+  async isUserCaptainOfMatchTeam(
+    match: MatchRow,
+    userId: string,
+  ): Promise<boolean> {
+    const teamIds = [match.homeTeamId, match.awayTeamId].filter(
+      (id): id is string => Boolean(id),
+    );
+    if (teamIds.length === 0) {
+      return false;
+    }
+
+    const rows = await this.db
+      .select({ captainUserId: teams.captainUserId })
+      .from(teams)
+      .where(inArray(teams.id, teamIds));
+
+    return rows.some((row) => row.captainUserId === userId);
+  }
+
+  async disputeMatch(
+    context: MatchContext,
+    actorUserId: string,
+    reason: string,
+  ): Promise<MatchRow> {
+    return this.db.transaction(async (tx) => {
+      const now = new Date();
+      const [updated] = await tx
+        .update(matches)
+        .set({ status: 'DISPUTED', updatedAt: now })
+        .where(eq(matches.id, context.match.id))
+        .returning();
+
+      await tx.insert(auditLogs).values({
+        organizationId: context.organizationId,
+        actorUserId,
+        entityType: 'match',
+        entityId: context.match.id,
+        action: 'MATCH_DISPUTED',
+        beforeState: {
+          status: context.match.status,
+          homeScore: context.match.homeScore,
+          awayScore: context.match.awayScore,
+          winnerTeamId: context.match.winnerTeamId,
+        },
+        afterState: {
+          status: updated!.status,
+          homeScore: updated!.homeScore,
+          awayScore: updated!.awayScore,
+          winnerTeamId: updated!.winnerTeamId,
+        },
+        reason,
+      });
+
+      return updated!;
+    });
+  }
+
+  async correctMatchPostClosure(
+    context: MatchContext,
+    actorUserId: string,
+    input: CorrectMatchInput,
+    resolvedWinnerTeamId: string | null,
+  ): Promise<MatchRow> {
+    return this.db.transaction(async (tx) => {
+      const now = new Date();
+      const [updated] = await tx
+        .update(matches)
+        .set({
+          homeScore: input.homeScore,
+          awayScore: input.awayScore,
+          status: input.status,
+          winnerTeamId: resolvedWinnerTeamId,
+          updatedAt: now,
+        })
+        .where(eq(matches.id, context.match.id))
+        .returning();
+
+      if (
+        updated!.nextMatchId &&
+        updated!.nextMatchSlot &&
+        resolvedWinnerTeamId
+      ) {
+        const slotPatch =
+          updated!.nextMatchSlot === 'HOME'
+            ? { homeTeamId: resolvedWinnerTeamId, updatedAt: now }
+            : { awayTeamId: resolvedWinnerTeamId, updatedAt: now };
+
+        await tx
+          .update(matches)
+          .set(slotPatch)
+          .where(eq(matches.id, updated!.nextMatchId));
+      }
+
+      await tx.insert(auditLogs).values({
+        organizationId: context.organizationId,
+        actorUserId,
+        entityType: 'match',
+        entityId: context.match.id,
+        action: 'MATCH_POST_CLOSURE_CORRECTION',
+        beforeState: {
+          status: context.match.status,
+          homeScore: context.match.homeScore,
+          awayScore: context.match.awayScore,
+          winnerTeamId: context.match.winnerTeamId,
+        },
+        afterState: {
+          status: updated!.status,
+          homeScore: updated!.homeScore,
+          awayScore: updated!.awayScore,
+          winnerTeamId: updated!.winnerTeamId,
+        },
+        reason: input.reason,
+      });
+
+      return updated!;
+    });
+  }
+
+  async listAuditLogsForMatch(matchId: string): Promise<AuditLogRow[]> {
+    return this.db
+      .select()
+      .from(auditLogs)
+      .where(
+        and(eq(auditLogs.entityType, 'match'), eq(auditLogs.entityId, matchId)),
+      )
+      .orderBy(desc(auditLogs.createdAt));
   }
 
   async finishMatch(
