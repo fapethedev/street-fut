@@ -89,6 +89,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public tournaments with filtering and pagination */
+        get: operations["listTournaments"];
+        put?: never;
+        /** Create a tournament within the active organization */
+        post: operations["createTournament"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve public tournament details by slug */
+        get: operations["getTournamentBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a tournament owned by the active organization */
+        delete: operations["deleteTournament"];
+        options?: never;
+        head?: never;
+        /** Update a tournament owned by the active organization */
+        patch: operations["updateTournament"];
+        trace?: never;
+    };
+    "/api/tournaments/{id}/generate-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Round-Robin or Knockout match schedule atomically */
+        post: operations["generateTournamentSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -153,6 +223,140 @@ export interface components {
             pgBoss: "up" | "disabled" | "down";
             /** @example 2026-12-16T16:30:00.000Z */
             timestamp: string;
+        };
+        TournamentDto: {
+            /** Format: uuid */
+            id: string;
+            organizationId: string;
+            /** @example Street-Fut Summer Cup */
+            name: string;
+            /** @example street-fut-summer-cup */
+            slug: string;
+            description: string | null;
+            /** @example football */
+            sportOrGame: string;
+            /**
+             * @example LEAGUE
+             * @enum {string}
+             */
+            format: "LEAGUE" | "KNOCKOUT";
+            /**
+             * @example DRAFT
+             * @enum {string}
+             */
+            status: "DRAFT" | "REGISTRATION" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
+            /**
+             * @example fr
+             * @enum {string}
+             */
+            defaultLocale: "fr" | "en";
+            /** @example false */
+            isDoubleRoundRobin: boolean;
+            /** @example 3 */
+            pointsWin: number;
+            /** @example 1 */
+            pointsDraw: number;
+            /** @example 0 */
+            pointsLoss: number;
+            /** @example 32 */
+            eloKFactor: number;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PaginatedTournamentsDto: {
+            items: components["schemas"]["TournamentDto"][];
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            limit: number;
+            /** @example 1 */
+            total: number;
+        };
+        TournamentDetailDto: {
+            /** Format: uuid */
+            id: string;
+            organizationId: string;
+            /** @example Street-Fut Summer Cup */
+            name: string;
+            /** @example street-fut-summer-cup */
+            slug: string;
+            description: string | null;
+            /** @example football */
+            sportOrGame: string;
+            /**
+             * @example LEAGUE
+             * @enum {string}
+             */
+            format: "LEAGUE" | "KNOCKOUT";
+            /**
+             * @example DRAFT
+             * @enum {string}
+             */
+            status: "DRAFT" | "REGISTRATION" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
+            /**
+             * @example fr
+             * @enum {string}
+             */
+            defaultLocale: "fr" | "en";
+            /** @example false */
+            isDoubleRoundRobin: boolean;
+            /** @example 3 */
+            pointsWin: number;
+            /** @example 1 */
+            pointsDraw: number;
+            /** @example 0 */
+            pointsLoss: number;
+            /** @example 32 */
+            eloKFactor: number;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example 8 */
+            teamsCount: number;
+            /** @example 28 */
+            matchesCount: number;
+        };
+        GeneratedMatchSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            round: number;
+            /** @example 1 */
+            leg: number;
+            bracketSlot: number | null;
+            /** Format: uuid */
+            homeTeamId: string | null;
+            /** Format: uuid */
+            awayTeamId: string | null;
+            /** Format: uuid */
+            nextMatchId: string | null;
+            /** @enum {string|null} */
+            nextMatchSlot: "HOME" | "AWAY" | null;
+            /**
+             * @example SCHEDULED
+             * @enum {string}
+             */
+            status: "SCHEDULED" | "LIVE" | "FINISHED" | "DISPUTED";
+        };
+        GenerateScheduleResponseDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            /** @enum {string} */
+            format: "LEAGUE" | "KNOCKOUT";
+            /** @example 12 */
+            matchesCreated: number;
+            matches: components["schemas"]["GeneratedMatchSummaryDto"][];
         };
     };
     responses: never;
@@ -292,6 +496,276 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadyResponseDto"];
                 };
+            };
+        };
+    };
+    listTournaments: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "DRAFT" | "REGISTRATION" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
+                format?: "LEAGUE" | "KNOCKOUT";
+                organizationId?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTournamentsDto"];
+                };
+            };
+        };
+    };
+    createTournament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug: string;
+                    description?: string | null;
+                    /** @default football */
+                    sportOrGame?: string;
+                    /**
+                     * @default LEAGUE
+                     * @enum {string}
+                     */
+                    format?: "LEAGUE" | "KNOCKOUT";
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    defaultLocale?: "fr" | "en";
+                    /** @default false */
+                    isDoubleRoundRobin?: boolean;
+                    /** @default 3 */
+                    pointsWin?: number;
+                    /** @default 1 */
+                    pointsDraw?: number;
+                    /** @default 0 */
+                    pointsLoss?: number;
+                    /** @default 32 */
+                    eloKFactor?: number;
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** Format: date-time */
+                    endsAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDto"];
+                };
+            };
+            /** @description Invalid tournament payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament slug already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTournamentBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDetailDto"];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteTournament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tournament deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTournament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    slug?: string;
+                    description?: string | null;
+                    sportOrGame?: string;
+                    /** @enum {string} */
+                    format?: "LEAGUE" | "KNOCKOUT";
+                    /** @enum {string} */
+                    status?: "DRAFT" | "REGISTRATION" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
+                    /** @enum {string} */
+                    defaultLocale?: "fr" | "en";
+                    isDoubleRoundRobin?: boolean;
+                    pointsWin?: number;
+                    pointsDraw?: number;
+                    pointsLoss?: number;
+                    eloKFactor?: number;
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** Format: date-time */
+                    endsAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentDto"];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament slug already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    generateTournamentSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    replaceScheduled?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateScheduleResponseDto"];
+                };
+            };
+            /** @description At least 2 teams required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Schedule already exists or matches locked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

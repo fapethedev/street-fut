@@ -149,6 +149,496 @@
           "health"
         ]
       }
+    },
+    "/api/tournaments": {
+      "get": {
+        "operationId": "listTournaments",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "REGISTRATION",
+                "IN_PROGRESS",
+                "COMPLETED",
+                "ARCHIVED"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LEAGUE",
+                "KNOCKOUT"
+              ]
+            }
+          },
+          {
+            "name": "organizationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTournamentsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List public tournaments with filtering and pagination",
+        "tags": [
+          "tournaments"
+        ]
+      },
+      "post": {
+        "operationId": "createTournament",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "sportOrGame": {
+                    "default": "football",
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "format": {
+                    "default": "LEAGUE",
+                    "type": "string",
+                    "enum": [
+                      "LEAGUE",
+                      "KNOCKOUT"
+                    ]
+                  },
+                  "defaultLocale": {
+                    "default": "fr",
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ]
+                  },
+                  "isDoubleRoundRobin": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "pointsWin": {
+                    "default": 3,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "pointsDraw": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "pointsLoss": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "eloKFactor": {
+                    "default": 32,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  },
+                  "startsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "endsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid tournament payload"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Organizer role required"
+          },
+          "409": {
+            "description": "Tournament slug already exists"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Create a tournament within the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/{slug}": {
+      "get": {
+        "operationId": "getTournamentBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Retrieve public tournament details by slug",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/{id}": {
+      "patch": {
+        "operationId": "updateTournament",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "sportOrGame": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "LEAGUE",
+                      "KNOCKOUT"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "DRAFT",
+                      "REGISTRATION",
+                      "IN_PROGRESS",
+                      "COMPLETED",
+                      "ARCHIVED"
+                    ]
+                  },
+                  "defaultLocale": {
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ]
+                  },
+                  "isDoubleRoundRobin": {
+                    "type": "boolean"
+                  },
+                  "pointsWin": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "pointsDraw": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "pointsLoss": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "eloKFactor": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  },
+                  "startsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "endsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          },
+          "409": {
+            "description": "Tournament slug already exists"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Update a tournament owned by the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteTournament",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Tournament deleted"
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Delete a tournament owned by the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/{id}/generate-schedule": {
+      "post": {
+        "operationId": "generateTournamentSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "replaceScheduled": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateScheduleResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "At least 2 teams required"
+          },
+          "404": {
+            "description": "Tournament not found"
+          },
+          "409": {
+            "description": "Schedule already exists or matches locked"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Generate Round-Robin or Knockout match schedule atomically",
+        "tags": [
+          "tournaments"
+        ]
+      }
     }
   },
   "info": {
@@ -343,6 +833,368 @@
           "database",
           "pgBoss",
           "timestamp"
+        ]
+      },
+      "TournamentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Street-Fut Summer Cup"
+          },
+          "slug": {
+            "type": "string",
+            "example": "street-fut-summer-cup"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "sportOrGame": {
+            "type": "string",
+            "example": "football"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "LEAGUE",
+              "KNOCKOUT"
+            ],
+            "example": "LEAGUE"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "REGISTRATION",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "ARCHIVED"
+            ],
+            "example": "DRAFT"
+          },
+          "defaultLocale": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "example": "fr"
+          },
+          "isDoubleRoundRobin": {
+            "type": "boolean",
+            "example": false
+          },
+          "pointsWin": {
+            "type": "number",
+            "example": 3
+          },
+          "pointsDraw": {
+            "type": "number",
+            "example": 1
+          },
+          "pointsLoss": {
+            "type": "number",
+            "example": 0
+          },
+          "eloKFactor": {
+            "type": "number",
+            "example": 32
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "name",
+          "slug",
+          "description",
+          "sportOrGame",
+          "format",
+          "status",
+          "defaultLocale",
+          "isDoubleRoundRobin",
+          "pointsWin",
+          "pointsDraw",
+          "pointsLoss",
+          "eloKFactor",
+          "startsAt",
+          "endsAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginatedTournamentsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TournamentDto"
+            }
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 20
+          },
+          "total": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
+        ]
+      },
+      "TournamentDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Street-Fut Summer Cup"
+          },
+          "slug": {
+            "type": "string",
+            "example": "street-fut-summer-cup"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "sportOrGame": {
+            "type": "string",
+            "example": "football"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "LEAGUE",
+              "KNOCKOUT"
+            ],
+            "example": "LEAGUE"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "REGISTRATION",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "ARCHIVED"
+            ],
+            "example": "DRAFT"
+          },
+          "defaultLocale": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ],
+            "example": "fr"
+          },
+          "isDoubleRoundRobin": {
+            "type": "boolean",
+            "example": false
+          },
+          "pointsWin": {
+            "type": "number",
+            "example": 3
+          },
+          "pointsDraw": {
+            "type": "number",
+            "example": 1
+          },
+          "pointsLoss": {
+            "type": "number",
+            "example": 0
+          },
+          "eloKFactor": {
+            "type": "number",
+            "example": 32
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "teamsCount": {
+            "type": "number",
+            "example": 8
+          },
+          "matchesCount": {
+            "type": "number",
+            "example": 28
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "name",
+          "slug",
+          "description",
+          "sportOrGame",
+          "format",
+          "status",
+          "defaultLocale",
+          "isDoubleRoundRobin",
+          "pointsWin",
+          "pointsDraw",
+          "pointsLoss",
+          "eloKFactor",
+          "startsAt",
+          "endsAt",
+          "createdAt",
+          "updatedAt",
+          "teamsCount",
+          "matchesCount"
+        ]
+      },
+      "GeneratedMatchSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "type": "number",
+            "example": 1
+          },
+          "leg": {
+            "type": "number",
+            "example": 1
+          },
+          "bracketSlot": {
+            "type": "number",
+            "nullable": true
+          },
+          "homeTeamId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "awayTeamId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "nextMatchId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "nextMatchSlot": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "HOME",
+              "AWAY"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "FINISHED",
+              "DISPUTED"
+            ],
+            "example": "SCHEDULED"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "leg",
+          "bracketSlot",
+          "homeTeamId",
+          "awayTeamId",
+          "nextMatchId",
+          "nextMatchSlot",
+          "status"
+        ]
+      },
+      "GenerateScheduleResponseDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "LEAGUE",
+              "KNOCKOUT"
+            ]
+          },
+          "matchesCreated": {
+            "type": "number",
+            "example": 12
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneratedMatchSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "tournamentId",
+          "format",
+          "matchesCreated",
+          "matches"
         ]
       }
     }
