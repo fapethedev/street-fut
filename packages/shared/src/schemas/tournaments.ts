@@ -78,3 +78,26 @@ export const generateScheduleSchema = z.object({
   replaceScheduled: z.boolean().default(false),
 });
 export type GenerateScheduleInput = z.infer<typeof generateScheduleSchema>;
+
+export const createTeamSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  shortName: z.string().trim().min(1).max(16).nullable().optional(),
+  captainUserId: z.string().trim().min(1).nullable().optional(),
+  seed: z.number().int().min(1).max(1024).nullable().optional(),
+  eloRating: z.number().int().min(0).max(5000).default(1000),
+});
+export type CreateTeamInput = z.infer<typeof createTeamSchema>;
+
+export const updateTeamSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    shortName: z.string().trim().min(1).max(16).nullable(),
+    captainUserId: z.string().trim().min(1).nullable(),
+    seed: z.number().int().min(1).max(1024).nullable(),
+    eloRating: z.number().int().min(0).max(5000),
+  })
+  .partial()
+  .refine((val) => Object.keys(val).length > 0, {
+    message: 'At least one field must be provided',
+  });
+export type UpdateTeamInput = z.infer<typeof updateTeamSchema>;
