@@ -61,14 +61,17 @@ export function createBetterAuth({ db, env, jobsService }: CreateAuthOptions) {
         roles: organizationRoles,
         creatorRole: 'organizer',
         invitationExpiresIn: 60 * 60 * 24 * 7,
-        sendInvitationEmail: async (data) => {
+        sendInvitationEmail: async (data, request) => {
           if (!jobsService) return;
-          const acceptUrl = `${env.WEB_APP_URL}/fr/auth/accept-invitation?id=${encodeURIComponent(data.id)}`;
+          const locale = resolveRequestLocale(
+            request?.headers?.get('accept-language'),
+          );
+          const acceptUrl = `${env.WEB_APP_URL}/${locale}/auth/accept-invitation?id=${encodeURIComponent(data.id)}`;
           await jobsService.enqueueEmail(
             {
               template: 'organization-invitation',
               to: data.email,
-              locale: 'fr',
+              locale,
               organizationName: data.organization.name,
               inviterName: data.inviter.user.name,
               role: data.role,
