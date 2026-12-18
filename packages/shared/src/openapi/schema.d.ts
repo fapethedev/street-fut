@@ -1344,6 +1344,8 @@ export interface operations {
                 format?: "LEAGUE" | "KNOCKOUT";
                 organizationId?: string;
                 search?: string;
+                sortBy?: "createdAt" | "name" | "status" | "startsAt";
+                sortOrder?: "asc" | "desc";
             };
             header?: never;
             path?: never;

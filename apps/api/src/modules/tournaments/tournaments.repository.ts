@@ -59,12 +59,29 @@ export class TournamentsRepository {
     const where = conditions.length > 0 ? and(...conditions) : undefined;
     const offset = (query.page - 1) * query.limit;
 
+    const sortColumn = (() => {
+      switch (query.sortBy) {
+        case 'name':
+          return tournaments.name;
+        case 'status':
+          return tournaments.status;
+        case 'startsAt':
+          return tournaments.startsAt;
+        case 'createdAt':
+        default:
+          return tournaments.createdAt;
+      }
+    })();
+
+    const primaryOrder =
+      query.sortOrder === 'asc' ? asc(sortColumn) : desc(sortColumn);
+
     const [items, totalRows] = await Promise.all([
       this.db
         .select()
         .from(tournaments)
         .where(where)
-        .orderBy(desc(tournaments.createdAt))
+        .orderBy(primaryOrder, desc(tournaments.createdAt))
         .limit(query.limit)
         .offset(offset),
       this.db.select({ total: count() }).from(tournaments).where(where),
