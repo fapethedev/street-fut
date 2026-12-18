@@ -2,7 +2,7 @@
   "common": {
     "appName": "Street-Fut",
     "tagline": "Plateforme de gestion de tournois et ligues — Sport & E-sport",
-    "phaseBadge": "Phase 1 · Socle & Contrats",
+    "phaseBadge": "Plateforme Tournois · Sport & E-sport",
     "nav": {
       "home": "Accueil",
       "dashboard": "Tableau de bord",
@@ -53,8 +53,13 @@
         "sessionLocale": "Locale transmise à l'API : {locale}",
         "contractsTitle": "Contrat OpenAPI & API",
         "contractsDescription": "Client openapi-fetch typé automatiquement depuis @nestjs/swagger et Scalar.",
-        "mvpRoutesTitle": "Écrans MVP localisés",
-        "mvpRoutesDescription": "Routes prêtes pour les Phases 2 à 4 : portail public SEO, arbitrage PWA hors-ligne et back-office organisateur."
+        "mvpRoutesTitle": "Écrans clés",
+        "mvpRoutesDescription": "Accédez au portail public SEO, à l'arbitrage PWA hors-ligne et au back-office organisateur."
+      },
+      "publicTournaments": {
+        "heading": "Tournois publics récents",
+        "empty": "Aucun tournoi publié pour le moment. Créez votre premier tournoi depuis le tableau de bord.",
+        "viewPortal": "Voir le portail"
       }
     }
   },
@@ -88,10 +93,138 @@
     }
   },
   "tournaments": {
-    "metaTitle": "Tournoi {slug} — Street-Fut",
-    "metaDescription": "Classement, calendrier, arbre de tournoi et statistiques officielles.",
+    "metaTitle": "{name} — Street-Fut",
+    "metaDescription": "Classement officiel, calendrier, arbre éliminatoire, meilleurs buteurs et indice ELO de {name}.",
+    "fallbackTitle": "Tournoi {slug} — Street-Fut",
     "heading": "Portail tournoi : {slug}",
-    "phaseNotice": "Le classement SQL (Window Functions), le calendrier Round-Robin et l'arbre éliminatoire seront activés en Phases 2 et 4."
+    "phaseNotice": "Portail public SSR/ISR revalidé en direct à chaque clôture de match.",
+    "backToTournament": "Retour au tournoi",
+    "teamsCount": "{count, plural, one {# équipe} other {# équipes}}",
+    "matchesCount": "{count, plural, one {# match} other {# matchs}}",
+    "pointsRule": "Barème : {win} / {draw} / {loss} pts",
+    "liveConnected": "Mises à jour en direct actives",
+    "tbdTeam": "À déterminer",
+    "formats": {
+      "LEAGUE": "Championnat",
+      "KNOCKOUT": "Élimination directe"
+    },
+    "statuses": {
+      "DRAFT": "Brouillon",
+      "REGISTRATION": "Inscriptions",
+      "IN_PROGRESS": "En cours",
+      "COMPLETED": "Terminé",
+      "ARCHIVED": "Archivé"
+    },
+    "matchStatuses": {
+      "ALL": "Tous",
+      "SCHEDULED": "Programmé",
+      "LIVE": "En cours",
+      "FINISHED": "Terminé",
+      "DISPUTED": "En litige"
+    },
+    "tabs": {
+      "label": "Sections du tournoi",
+      "standings": "Classement",
+      "schedule": "Calendrier",
+      "bracket": "Arbre",
+      "scorers": "Buteurs",
+      "elo": "ELO"
+    },
+    "standings": {
+      "caption": "Classement général officiel",
+      "empty": "Aucune équipe inscrite dans ce tournoi.",
+      "searchPlaceholder": "Rechercher une équipe…",
+      "colPos": "#",
+      "colTeam": "Équipe",
+      "colPlayed": "J",
+      "colWon": "V",
+      "colDrawn": "N",
+      "colLost": "D",
+      "colGoalsFor": "BP",
+      "colGoalsAgainst": "BC",
+      "colGoalDiff": "Diff",
+      "colPoints": "Pts",
+      "colForm": "Forme",
+      "form": {
+        "W": "V",
+        "D": "N",
+        "L": "D"
+      }
+    },
+    "scorers": {
+      "caption": "Classement des meilleurs buteurs et passeurs",
+      "empty": "Aucun but ni passe décisive enregistré pour le moment.",
+      "searchPlaceholder": "Rechercher un joueur ou une équipe…",
+      "colRank": "#",
+      "colPlayer": "Joueur",
+      "colTeam": "Équipe",
+      "colGoals": "Buts",
+      "colAssists": "Passes",
+      "colYellow": "CJ",
+      "colRed": "CR"
+    },
+    "elo": {
+      "caption": "Classement indice ELO des équipes",
+      "empty": "Aucun classement ELO disponible.",
+      "searchPlaceholder": "Rechercher une équipe…",
+      "colRank": "#",
+      "colTeam": "Équipe",
+      "colRating": "ELO",
+      "colCumulativeDelta": "Évolution",
+      "colLastDelta": "Dernier match",
+      "colPeak": "Pic",
+      "colMatches": "Matchs"
+    },
+    "schedule": {
+      "caption": "Calendrier et résultats des matchs",
+      "empty": "Aucun match généré pour ce tournoi.",
+      "searchPlaceholder": "Filtrer par équipe ou tour…",
+      "colRound": "Tour",
+      "colMatch": "Rencontre",
+      "colScore": "Score",
+      "colStatus": "Statut",
+      "colAction": "Arbitrage",
+      "roundLabel": "T{round} · M{leg}",
+      "openReferee": "Feuille"
+    },
+    "bracket": {
+      "empty": "Aucun arbre à élimination directe généré.",
+      "roundLabel": "Tour {round}",
+      "finalLabel": "Finale",
+      "semiFinalLabel": "Demi-finales",
+      "quarterFinalLabel": "Quarts de finale",
+      "seedBadge": "Tête #{seed}"
+    },
+    "teamProfile": {
+      "metaTitle": "{team} — {tournament} | Street-Fut",
+      "metaDescription": "Effectif, statistiques, indice ELO et résultats de {team} dans {tournament}.",
+      "rankLabel": "Position",
+      "pointsLabel": "Points",
+      "eloLabel": "Indice ELO",
+      "recordLabel": "Bilan (V-N-D)",
+      "rosterTitle": "Effectif officiel",
+      "rosterCaption": "Effectif des joueurs de l'équipe",
+      "rosterEmpty": "Aucun joueur enregistré dans cette équipe.",
+      "colJersey": "N°",
+      "colPlayer": "Joueur",
+      "colLicense": "Licence",
+      "matchesTitle": "Matchs de l'équipe"
+    },
+    "playerProfile": {
+      "metaTitle": "{player} — {tournament} | Street-Fut",
+      "metaDescription": "Fiche joueur et statistiques officielles de {player} ({team}) dans {tournament}.",
+      "teamLabel": "Équipe",
+      "jerseyLabel": "Maillot",
+      "licenseLabel": "Code licence",
+      "notSpecified": "Non renseigné",
+      "goalsLabel": "Buts",
+      "assistsLabel": "Passes décisives",
+      "yellowCardsLabel": "Cartons jaunes",
+      "redCardsLabel": "Cartons rouges",
+      "rankLabel": "Rang buteurs",
+      "unranked": "Non classé",
+      "viewTeam": "Voir la fiche équipe"
+    }
   },
   "referee": {
     "metaTitle": "Arbitrage match {id} — Street-Fut",

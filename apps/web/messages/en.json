@@ -2,7 +2,7 @@
   "common": {
     "appName": "Street-Fut",
     "tagline": "Sports & E-Sports Tournament and League Management Platform",
-    "phaseBadge": "Phase 1 · Foundation & Contracts",
+    "phaseBadge": "Tournaments Platform · Sports & E-Sports",
     "nav": {
       "home": "Home",
       "dashboard": "Dashboard",
@@ -53,8 +53,13 @@
         "sessionLocale": "Locale forwarded to API: {locale}",
         "contractsTitle": "OpenAPI Contract & API",
         "contractsDescription": "Typed openapi-fetch client auto-generated from @nestjs/swagger and Scalar.",
-        "mvpRoutesTitle": "Localized MVP Routes",
-        "mvpRoutesDescription": "Routes ready for Phases 2–4: SEO public portal, offline PWA referee view, and organizer back-office."
+        "mvpRoutesTitle": "Key Views",
+        "mvpRoutesDescription": "Open the SEO public portal, offline PWA referee view, and organizer back-office."
+      },
+      "publicTournaments": {
+        "heading": "Recent Public Tournaments",
+        "empty": "No tournaments published yet. Create your first tournament from the dashboard.",
+        "viewPortal": "View portal"
       }
     }
   },
@@ -88,10 +93,138 @@
     }
   },
   "tournaments": {
-    "metaTitle": "Tournament {slug} — Street-Fut",
-    "metaDescription": "Official standings, schedule, knockout bracket, and player statistics.",
+    "metaTitle": "{name} — Street-Fut",
+    "metaDescription": "Official standings, schedule, knockout bracket, top scorers, and ELO ratings for {name}.",
+    "fallbackTitle": "Tournament {slug} — Street-Fut",
     "heading": "Tournament portal: {slug}",
-    "phaseNotice": "SQL Window Function standings, Round-Robin schedules, and interactive knockout brackets will land in Phases 2 and 4."
+    "phaseNotice": "Public SSR/ISR portal revalidated live on every match closure.",
+    "backToTournament": "Back to tournament",
+    "teamsCount": "{count, plural, one {# team} other {# teams}}",
+    "matchesCount": "{count, plural, one {# match} other {# matches}}",
+    "pointsRule": "Points: {win} / {draw} / {loss}",
+    "liveConnected": "Live updates active",
+    "tbdTeam": "TBD",
+    "formats": {
+      "LEAGUE": "League",
+      "KNOCKOUT": "Knockout"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "REGISTRATION": "Registration",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived"
+    },
+    "matchStatuses": {
+      "ALL": "All",
+      "SCHEDULED": "Scheduled",
+      "LIVE": "Live",
+      "FINISHED": "Finished",
+      "DISPUTED": "Disputed"
+    },
+    "tabs": {
+      "label": "Tournament sections",
+      "standings": "Standings",
+      "schedule": "Schedule",
+      "bracket": "Bracket",
+      "scorers": "Top Scorers",
+      "elo": "ELO"
+    },
+    "standings": {
+      "caption": "Official tournament standings",
+      "empty": "No teams registered in this tournament yet.",
+      "searchPlaceholder": "Search team…",
+      "colPos": "#",
+      "colTeam": "Team",
+      "colPlayed": "P",
+      "colWon": "W",
+      "colDrawn": "D",
+      "colLost": "L",
+      "colGoalsFor": "GF",
+      "colGoalsAgainst": "GA",
+      "colGoalDiff": "GD",
+      "colPoints": "Pts",
+      "colForm": "Form",
+      "form": {
+        "W": "W",
+        "D": "D",
+        "L": "L"
+      }
+    },
+    "scorers": {
+      "caption": "Top scorers and assist leaders",
+      "empty": "No goals or assists recorded yet.",
+      "searchPlaceholder": "Search player or team…",
+      "colRank": "#",
+      "colPlayer": "Player",
+      "colTeam": "Team",
+      "colGoals": "Goals",
+      "colAssists": "Assists",
+      "colYellow": "YC",
+      "colRed": "RC"
+    },
+    "elo": {
+      "caption": "Team ELO rankings",
+      "empty": "No ELO rankings available yet.",
+      "searchPlaceholder": "Search team…",
+      "colRank": "#",
+      "colTeam": "Team",
+      "colRating": "ELO",
+      "colCumulativeDelta": "Trend",
+      "colLastDelta": "Last match",
+      "colPeak": "Peak",
+      "colMatches": "Matches"
+    },
+    "schedule": {
+      "caption": "Tournament schedule and match results",
+      "empty": "No matches generated for this tournament yet.",
+      "searchPlaceholder": "Filter by team or round…",
+      "colRound": "Round",
+      "colMatch": "Matchup",
+      "colScore": "Score",
+      "colStatus": "Status",
+      "colAction": "Referee",
+      "roundLabel": "R{round} · L{leg}",
+      "openReferee": "Sheet"
+    },
+    "bracket": {
+      "empty": "No knockout bracket generated yet.",
+      "roundLabel": "Round {round}",
+      "finalLabel": "Final",
+      "semiFinalLabel": "Semi-finals",
+      "quarterFinalLabel": "Quarter-finals",
+      "seedBadge": "Seed #{seed}"
+    },
+    "teamProfile": {
+      "metaTitle": "{team} — {tournament} | Street-Fut",
+      "metaDescription": "Roster, stats, ELO rating, and match results for {team} in {tournament}.",
+      "rankLabel": "Position",
+      "pointsLabel": "Points",
+      "eloLabel": "ELO Rating",
+      "recordLabel": "Record (W-D-L)",
+      "rosterTitle": "Official Roster",
+      "rosterCaption": "Team player roster",
+      "rosterEmpty": "No players registered on this team yet.",
+      "colJersey": "#",
+      "colPlayer": "Player",
+      "colLicense": "License",
+      "matchesTitle": "Team Matches"
+    },
+    "playerProfile": {
+      "metaTitle": "{player} — {tournament} | Street-Fut",
+      "metaDescription": "Official player profile and stats for {player} ({team}) in {tournament}.",
+      "teamLabel": "Team",
+      "jerseyLabel": "Jersey",
+      "licenseLabel": "License code",
+      "notSpecified": "Not specified",
+      "goalsLabel": "Goals",
+      "assistsLabel": "Assists",
+      "yellowCardsLabel": "Yellow cards",
+      "redCardsLabel": "Red cards",
+      "rankLabel": "Scorer rank",
+      "unranked": "Unranked",
+      "viewTeam": "View team profile"
+    }
   },
   "referee": {
     "metaTitle": "Officiate match {id} — Street-Fut",
