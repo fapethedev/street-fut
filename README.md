@@ -181,7 +181,7 @@ Le dépôt suit le standard **Agent Skills** pour garantir la cohérence archite
 
 ## Feuille de route
 
-- [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, Docker PostgreSQL 18 + Mailpit, schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
-- [ ] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), classements & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18.
+- [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, PostgreSQL 18 + Mailpit (Podman/Docker Compose), schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
+- [x] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), cycle de vie d'arbitrage idempotent + litiges & `audit_logs`, classements (H2H + forme), meilleurs buteurs & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18 (Podman rootless).
 - [ ] **Phase 3 — Arbitrage PWA, Temps réel & PDF** : interface `/[locale]/referee/match/[id]` hors-ligne avec Serwist et mutations optimistes TanStack Query, flux SSE (`LISTEN/NOTIFY`), workers `pg-boss` générant les PDF multilingues (`@react-pdf/renderer`).
 - [ ] **Phase 4 — Portail public & E2E** : pages publiques SSR/ISR (`revalidateTag` + `hreflang`), tableaux TanStack Table, back-office `/[locale]/dashboard` et suite Playwright complète (changement de langue et simulation hors-ligne).
