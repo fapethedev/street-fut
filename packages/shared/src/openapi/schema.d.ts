@@ -469,6 +469,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/realtime/matches/{matchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream live match updates over Server-Sent Events (backed by PostgreSQL LISTEN/NOTIFY) */
+        get: operations["RealtimeController_streamMatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/realtime/tournaments/{tournamentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream live match and document updates for a whole tournament over SSE */
+        get: operations["RealtimeController_streamTournament"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -745,6 +779,19 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        MatchPlayerSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            jerseyNumber: number | null;
+        };
+        MatchTeamSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            shortName: string | null;
+            players: components["schemas"]["MatchPlayerSummaryDto"][];
+        };
         MatchEventDto: {
             /** Format: uuid */
             id: string;
@@ -814,6 +861,16 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            tournamentName: string;
+            tournamentSlug: string;
+            /**
+             * @example LEAGUE
+             * @enum {string}
+             */
+            tournamentFormat: "LEAGUE" | "KNOCKOUT";
+            refereeName: string | null;
+            homeTeam: components["schemas"]["MatchTeamSummaryDto"] | null;
+            awayTeam: components["schemas"]["MatchTeamSummaryDto"] | null;
             events: components["schemas"]["MatchEventDto"][];
         };
         RecordEventResponseDto: {
@@ -2249,6 +2306,46 @@ export interface operations {
             };
             /** @description Tournament not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RealtimeController_streamMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/event-stream delivering connected, match.*, document.ready and heartbeat events */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RealtimeController_streamTournament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/event-stream delivering connected, match.*, document.ready and heartbeat events for the tournament */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

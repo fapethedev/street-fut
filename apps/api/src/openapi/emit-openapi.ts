@@ -4,8 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import { buildOpenApiDocument } from './build-openapi.js';
 
 async function generateOpenApiSpec(): Promise<void> {
-  // Ensure spec generation runs offline without opening pg-boss workers.
+  // Ensure spec generation runs offline without opening pg-boss workers or LISTEN sockets.
   process.env.PGBOSS_ENABLED = 'false';
+  process.env.REALTIME_ENABLED = 'false';
 
   const { AppModule } = await import('../app.module.js');
   const app = await NestFactory.create(AppModule, {

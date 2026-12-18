@@ -1941,6 +1941,56 @@
           "standings"
         ]
       }
+    },
+    "/api/realtime/matches/{matchId}": {
+      "get": {
+        "operationId": "RealtimeController_streamMatch",
+        "parameters": [
+          {
+            "name": "matchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/event-stream delivering connected, match.*, document.ready and heartbeat events"
+          }
+        },
+        "summary": "Stream live match updates over Server-Sent Events (backed by PostgreSQL LISTEN/NOTIFY)",
+        "tags": [
+          "realtime"
+        ]
+      }
+    },
+    "/api/realtime/tournaments/{tournamentId}": {
+      "get": {
+        "operationId": "RealtimeController_streamTournament",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "text/event-stream delivering connected, match.*, document.ready and heartbeat events for the tournament"
+          }
+        },
+        "summary": "Stream live match and document updates for a whole tournament over SSE",
+        "tags": [
+          "realtime"
+        ]
+      }
     }
   },
   "info": {
@@ -2721,6 +2771,55 @@
           "updatedAt"
         ]
       },
+      "MatchPlayerSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "jerseyNumber"
+        ]
+      },
+      "MatchTeamSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchPlayerSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "players"
+        ]
+      },
       "MatchEventDto": {
         "type": "object",
         "properties": {
@@ -2906,6 +3005,42 @@
             "type": "string",
             "format": "date-time"
           },
+          "tournamentName": {
+            "type": "string"
+          },
+          "tournamentSlug": {
+            "type": "string"
+          },
+          "tournamentFormat": {
+            "type": "string",
+            "enum": [
+              "LEAGUE",
+              "KNOCKOUT"
+            ],
+            "example": "LEAGUE"
+          },
+          "refereeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeTeam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchTeamSummaryDto"
+              }
+            ]
+          },
+          "awayTeam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchTeamSummaryDto"
+              }
+            ]
+          },
           "events": {
             "type": "array",
             "items": {
@@ -2933,6 +3068,12 @@
           "finishedAt",
           "createdAt",
           "updatedAt",
+          "tournamentName",
+          "tournamentSlug",
+          "tournamentFormat",
+          "refereeName",
+          "homeTeam",
+          "awayTeam",
           "events"
         ]
       },
