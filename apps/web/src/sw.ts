@@ -10,7 +10,6 @@ import {
   type RuntimeCaching,
 } from 'serwist';
 
-declare const self: ServiceWorkerGlobalScope;
 declare const __STREET_FUT_SW_MANIFEST__: Array<PrecacheEntry | string>;
 
 const runtimeCaching: RuntimeCaching[] = [
