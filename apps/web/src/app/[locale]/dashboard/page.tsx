@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { locale as getRootLocale } from 'next/root-params';
 import { Suspense } from 'react';
+import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Card,
@@ -35,16 +36,7 @@ async function DashboardSessionContent({ locale }: { locale: AppLocale }) {
   ]);
 
   if (authContext) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {t('welcome', { name: authContext.user.name })}
-          </CardTitle>
-          <CardDescription>{t('phaseNotice')}</CardDescription>
-        </CardHeader>
-      </Card>
-    );
+    return <DashboardShell locale={locale} authContext={authContext} />;
   }
 
   return (
