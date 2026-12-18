@@ -1,6 +1,7 @@
 import {
   Injectable,
   Logger,
+  type OnApplicationBootstrap,
   type OnApplicationShutdown,
   type OnModuleInit,
 } from '@nestjs/common';
@@ -10,9 +11,15 @@ import { PgBoss } from 'pg-boss';
 import type { AppEnv } from '../../config/env.schema.js';
 import { EmailWorker, type EmailJobPayload } from './workers/email.worker.js';
 
+export type JobWorkerHandler<T = unknown> = (payload: T) => Promise<void>;
+
 @Injectable()
-export class JobsService implements OnModuleInit, OnApplicationShutdown {
+export class JobsService
+  implements OnModuleInit, OnApplicationBootstrap, OnApplicationShutdown
+{
   private readonly logger = new Logger(JobsService.name);
+  private readonly workers = new Map<JobQueueName, JobWorkerHandler>();
+  private readonly boundQueues = new Set<JobQueueName>();
   private boss: PgBoss | null = null;
   private status: 'up' | 'disabled' | 'down' = 'disabled';
 
@@ -21,7 +28,20 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
     private readonly emailWorker: EmailWorker,
   ) {}
 
+  registerWorker<T>(queue: JobQueueName, handler: JobWorkerHandler<T>): void {
+    const wrapped: JobWorkerHandler = (payload) => handler(payload as T);
+    this.workers.set(queue, wrapped);
+
+    if (this.boss && !this.boundQueues.has(queue)) {
+      void this.bindWorker(queue, wrapped);
+    }
+  }
+
   async onModuleInit(): Promise<void> {
+    this.registerWorker<EmailJobPayload>(JOB_QUEUES.SEND_EMAIL, (payload) =>
+      this.emailWorker.process(payload),
+    );
+
     const enabled = this.config.get('PGBOSS_ENABLED', { infer: true });
     if (!enabled) {
       this.status = 'disabled';
@@ -29,6 +49,7 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
       return;
     }
 
+    const isTest = this.config.get('NODE_ENV', { infer: true }) === 'test';
     const boss = new PgBoss({
       connectionString: this.config.get('DATABASE_URL', { infer: true }),
       schema: 'pgboss',
@@ -52,19 +73,25 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
     for (const queue of queues) {
       await boss.createQueue(queue, {
         retryLimit: 3,
-        retryDelay: 10,
+        retryDelay: isTest ? 1 : 10,
         retryBackoff: true,
       });
     }
 
-    await boss.work<EmailJobPayload>(JOB_QUEUES.SEND_EMAIL, async (jobs) => {
-      for (const job of jobs) {
-        await this.emailWorker.process(job.data);
-      }
-    });
-
     this.status = 'up';
     this.logger.log('pg-boss started on dedicated schema "pgboss"', { queues });
+  }
+
+  async onApplicationBootstrap(): Promise<void> {
+    if (!this.boss) {
+      return;
+    }
+
+    for (const [queue, handler] of this.workers.entries()) {
+      if (!this.boundQueues.has(queue)) {
+        await this.bindWorker(queue, handler);
+      }
+    }
   }
 
   async onApplicationShutdown(): Promise<void> {
@@ -72,6 +99,7 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
       this.logger.log('Stopping pg-boss gracefully');
       await this.boss.stop();
       this.boss = null;
+      this.boundQueues.clear();
     }
   }
 
@@ -114,5 +142,29 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
       retryDelay: 10,
       retryBackoff: true,
     });
+  }
+
+  private async bindWorker(
+    queue: JobQueueName,
+    handler: JobWorkerHandler,
+  ): Promise<void> {
+    if (!this.boss) {
+      return;
+    }
+
+    const isTest = this.config.get('NODE_ENV', { infer: true }) === 'test';
+    this.boundQueues.add(queue);
+
+    await this.boss.work(
+      queue,
+      { pollingIntervalSeconds: isTest ? 0.5 : 2 },
+      async (jobs) => {
+        for (const job of jobs) {
+          await handler(job.data);
+        }
+      },
+    );
+
+    this.logger.log(`pg-boss worker attached to queue "${queue}"`);
   }
 }
