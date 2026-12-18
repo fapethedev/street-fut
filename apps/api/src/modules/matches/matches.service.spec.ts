@@ -5,12 +5,14 @@ import {
 } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { JobsService } from '../jobs/jobs.service.js';
+import type { RealtimeService } from '../realtime/realtime.service.js';
 import type { MatchesRepository, MatchContext } from './matches.repository.js';
 import { MatchesService } from './matches.service.js';
 
 function makeContext(overrides: Partial<MatchContext['match']> = {}): MatchContext {
   return {
     organizationId: 'org-1',
+    tournamentName: 'Cup 2026',
     tournamentSlug: 'cup-2026',
     tournamentFormat: 'LEAGUE',
     eloKFactor: 32,
@@ -41,6 +43,8 @@ function makeContext(overrides: Partial<MatchContext['match']> = {}): MatchConte
 
 describe('MatchesService', () => {
   const jobs = { send: vi.fn().mockResolvedValue('job-1') } as unknown as JobsService;
+  const publish = vi.fn().mockResolvedValue(undefined);
+  const realtime = { publish } as unknown as RealtimeService;
 
   it('forbids a referee not assigned to the match', async () => {
     const repo = {
@@ -48,7 +52,7 @@ describe('MatchesService', () => {
       getOrganizationMemberRole: vi.fn().mockResolvedValue('referee'),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(
       service.recordEvent('m1', 'org-1', 'ref-other', {
         clientEventId: '00000000-0000-4000-8000-000000000001',
@@ -64,7 +68,7 @@ describe('MatchesService', () => {
       getOrganizationMemberRole: vi.fn().mockResolvedValue('referee'),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(
       service.recordEvent('m1', 'org-1', 'ref-1', {
         clientEventId: '00000000-0000-4000-8000-000000000002',
@@ -82,7 +86,7 @@ describe('MatchesService', () => {
       getOrganizationMemberRole: vi.fn().mockResolvedValue('organizer'),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(
       service.finishMatch('m1', 'org-1', 'org-user', {}),
     ).rejects.toThrow(BadRequestException);
@@ -94,7 +98,7 @@ describe('MatchesService', () => {
       getOrganizationMemberRole: vi.fn().mockResolvedValue('organizer'),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(service.startMatch('m1', 'org-1', 'org-user')).rejects.toThrow(
       ConflictException,
     );
@@ -109,7 +113,7 @@ describe('MatchesService', () => {
       isUserCaptainOfMatchTeam: vi.fn().mockResolvedValue(false),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(
       service.disputeMatch('m1', 'org-1', 'outsider-captain', {
         reason: 'Wrong score recorded',
@@ -125,7 +129,7 @@ describe('MatchesService', () => {
       getOrganizationMemberRole: vi.fn().mockResolvedValue('organizer'),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(
       service.voidEvent('m1', 'ev-1', 'org-1', 'org-user'),
     ).rejects.toThrow(BadRequestException);
@@ -136,7 +140,7 @@ describe('MatchesService', () => {
       findMatchContext: vi.fn().mockResolvedValue(makeContext({ status: 'LIVE' })),
     } as unknown as MatchesRepository;
 
-    const service = new MatchesService(repo, jobs);
+    const service = new MatchesService(repo, jobs, realtime);
     await expect(
       service.correctMatch('m1', 'org-1', 'org-user', {
         homeScore: 2,
@@ -145,5 +149,66 @@ describe('MatchesService', () => {
         reason: 'Score sheet fix',
       }),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('publishes a live notification only when a recorded event is not deduplicated', async () => {
+    publish.mockClear();
+    const ctx = makeContext();
+    const eventRow = {
+      id: 'ev-1',
+      matchId: 'm1',
+      clientEventId: '00000000-0000-4000-8000-000000000010',
+      teamId: 'team-a',
+      playerId: null,
+      assistPlayerId: null,
+      refereeUserId: 'ref-1',
+      type: 'GOAL' as const,
+      minute: 12,
+      payload: {},
+      voidedAt: null,
+      occurredAt: new Date(),
+      createdAt: new Date(),
+    };
+    const recordEventIdempotent = vi
+      .fn()
+      .mockResolvedValueOnce({
+        event: eventRow,
+        match: { ...ctx.match, homeScore: 2 },
+        deduplicated: false,
+      })
+      .mockResolvedValueOnce({
+        event: eventRow,
+        match: { ...ctx.match, homeScore: 2 },
+        deduplicated: true,
+      });
+
+    const repo = {
+      findMatchContext: vi.fn().mockResolvedValue(ctx),
+      getOrganizationMemberRole: vi.fn().mockResolvedValue('referee'),
+      recordEventIdempotent,
+    } as unknown as MatchesRepository;
+
+    const service = new MatchesService(repo, jobs, realtime);
+    await service.recordEvent('m1', 'org-1', 'ref-1', {
+      clientEventId: eventRow.clientEventId,
+      type: 'GOAL',
+      teamId: 'team-a',
+      minute: 12,
+    });
+    await service.recordEvent('m1', 'org-1', 'ref-1', {
+      clientEventId: eventRow.clientEventId,
+      type: 'GOAL',
+      teamId: 'team-a',
+      minute: 12,
+    });
+
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'match.event_recorded',
+        matchId: 'm1',
+        homeScore: 2,
+      }),
+    );
   });
 });

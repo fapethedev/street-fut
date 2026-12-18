@@ -2,8 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   MATCH_EVENT_TYPES,
   MATCH_STATUSES,
+  TOURNAMENT_FORMATS,
   type MatchEventType,
   type MatchStatus,
+  type TournamentFormat,
 } from '@street-fut/shared';
 
 export class MatchDto {
@@ -106,7 +108,50 @@ export class MatchEventDto {
   createdAt: string;
 }
 
+export class MatchPlayerSummaryDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiProperty({ nullable: true, type: Number })
+  jerseyNumber: number | null;
+}
+
+export class MatchTeamSummaryDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  shortName: string | null;
+
+  @ApiProperty({ type: () => [MatchPlayerSummaryDto] })
+  players: MatchPlayerSummaryDto[];
+}
+
 export class MatchDetailDto extends MatchDto {
+  @ApiProperty()
+  tournamentName: string;
+
+  @ApiProperty()
+  tournamentSlug: string;
+
+  @ApiProperty({ enum: TOURNAMENT_FORMATS, example: 'LEAGUE' })
+  tournamentFormat: TournamentFormat;
+
+  @ApiProperty({ nullable: true, type: String })
+  refereeName: string | null;
+
+  @ApiProperty({ nullable: true, type: () => MatchTeamSummaryDto })
+  homeTeam: MatchTeamSummaryDto | null;
+
+  @ApiProperty({ nullable: true, type: () => MatchTeamSummaryDto })
+  awayTeam: MatchTeamSummaryDto | null;
+
   @ApiProperty({ type: () => [MatchEventDto] })
   events: MatchEventDto[];
 }
