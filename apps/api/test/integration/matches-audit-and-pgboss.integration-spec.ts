@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { createServer, type Server } from 'node:http';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { JOB_QUEUES } from '@street-fut/shared';
-import { PgBoss } from 'pg-boss';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -16,17 +15,46 @@ import {
 describe('Matches lifecycle, derived scores, knockout promotion, audit_logs & pg-boss', () => {
   let harness: PostgresTestHarness;
   let app: NestExpressApplication;
+  let revalidateServer: Server;
+  const receivedRevalidations: Array<{ secret: string | undefined; tags: string[] }> = [];
 
   beforeAll(async () => {
+    revalidateServer = createServer((req, res) => {
+      if (req.method === 'POST' && req.url === '/internal/revalidate') {
+        let raw = '';
+        req.on('data', (chunk: Buffer) => {
+          raw += chunk.toString('utf8');
+        });
+        req.on('end', () => {
+          const parsed = JSON.parse(raw) as { tags: string[] };
+          receivedRevalidations.push({
+            secret: req.headers['x-revalidate-secret'] as string | undefined,
+            tags: parsed.tags,
+          });
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ revalidated: true, tags: parsed.tags }));
+        });
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    await new Promise<void>((resolve) => revalidateServer.listen(0, '127.0.0.1', resolve));
+    const addr = revalidateServer.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 0;
+
     harness = await startPostgresTestHarness();
     app = await createIntegrationApp(harness.connectionUri, {
       pgBossEnabled: true,
+      webAppUrl: `http://127.0.0.1:${port}`,
+      revalidateSecret: 'test-matches-revalidate-secret',
     });
   });
 
   afterAll(async () => {
     await app?.close();
     await harness?.stop();
+    await new Promise<void>((resolve) => revalidateServer?.close(() => resolve()));
   });
 
   it('runs a full knockout match lifecycle with idempotent events, winner promotion, ELO, dispute and audit_logs', async () => {
@@ -247,33 +275,18 @@ describe('Matches lifecycle, derived scores, knockout promotion, audit_logs & pg
     expect(logs[0]!.afterState).toMatchObject({ status: 'FINISHED', homeScore: 3 });
     expect(logs[1]!.action).toBe('MATCH_DISPUTED');
 
-    // 9. Verify real pg-boss v12 queue received the web.revalidate-cache job on schema pgboss
-    const boss = new PgBoss({
-      connectionString: harness.connectionUri,
-      schema: 'pgboss',
-    });
-    await boss.start();
-    try {
-      const processed: Array<{ tournamentId: string }> = [];
-      await boss.work<{ tournamentId: string }>(
-        JOB_QUEUES.REVALIDATE_CACHE,
-        async (jobs) => {
-          for (const job of jobs) {
-            processed.push(job.data);
-          }
-        },
-      );
-
-      // Wait briefly for worker poll cycle
-      const deadline = Date.now() + 8_000;
-      while (processed.length === 0 && Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      }
-
-      expect(processed.length).toBeGreaterThanOrEqual(1);
-      expect(processed[0]!.tournamentId).toBe(tournamentId);
-    } finally {
-      await boss.stop();
+    // 9. Verify real pg-boss v12 RevalidateWorker processed web.revalidate-cache on schema pgboss
+    const deadline = Date.now() + 10_000;
+    while (receivedRevalidations.length === 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
     }
+
+    expect(receivedRevalidations.length).toBeGreaterThanOrEqual(1);
+    expect(receivedRevalidations[0]?.secret).toBe(
+      'test-matches-revalidate-secret',
+    );
+    expect(receivedRevalidations[0]?.tags).toContain(
+      `tournament-id:${tournamentId}`,
+    );
   });
 });
