@@ -34,8 +34,8 @@
 
 ```mermaid
 flowchart LR
-    Client["Navigateur (fr / en)"] -->|"/fr/*, /en/*"| Proxy["Next.js 16 src/proxy.ts (next-intl)"]
-    Client -->|"/api/* (Cookie HttpOnly)"| Rewrites["Next.js rewrites"]
+    Client["Navigateur & PWA Serwist (fr / en)"] -->|"/fr/*, /en/*, /sw.js"| Proxy["Next.js 16 src/proxy.ts (next-intl)"]
+    Client -->|"/api/* (Cookie HttpOnly & SSE)"| Rewrites["Next.js rewrites"]
     Proxy --> Web["apps/web (@street-fut/web)"]
     Web -->|"API_INTERNAL_URL + Cookie + Accept-Language"| API["apps/api (@street-fut/api)"]
     Rewrites -->|"http://localhost:4000/api/*"| API
@@ -44,12 +44,17 @@ flowchart LR
         API --> Auth["Better Auth (/api/auth/*)"]
         API --> Swagger["@nestjs/swagger + Scalar (/docs)"]
         API --> Drizzle["Drizzle ORM (public)"]
+        API --> Realtime["RealtimeService (LISTEN/NOTIFY + @Sse)"]
         API --> Jobs["pg-boss v12 (pgboss)"]
+        Jobs --> Pdf["DocumentPdfWorker (@react-pdf/renderer)"]
+        Jobs --> Reval["RevalidateWorker"]
     end
 
-    Drizzle --> PGPublic[("PostgreSQL 18 — public")]
+    Drizzle --> PGPublic[("PostgreSQL 18 — public + bytea PDF")]
+    Realtime <-->|"LISTEN / pg_notify"| PGPublic
     Jobs --> PGPgBoss[("PostgreSQL 18 — pgboss")]
     Jobs -->|"SMTP :1025"| Mailpit["Mailpit (:8025)"]
+    Reval -->|"POST /internal/revalidate"| Web
     Swagger -->|"pnpm openapi:generate"| Shared["packages/shared (@street-fut/shared)"]
     Shared --> Web
 ```
@@ -183,5 +188,5 @@ Le dépôt suit le standard **Agent Skills** pour garantir la cohérence archite
 
 - [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, PostgreSQL 18 + Mailpit (Podman/Docker Compose), schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
 - [x] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), cycle de vie d'arbitrage idempotent + litiges & `audit_logs`, classements (H2H + forme), meilleurs buteurs & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18 (Podman rootless).
-- [ ] **Phase 3 — Arbitrage PWA, Temps réel & PDF** : interface `/[locale]/referee/match/[id]` hors-ligne avec Serwist et mutations optimistes TanStack Query, flux SSE (`LISTEN/NOTIFY`), workers `pg-boss` générant les PDF multilingues (`@react-pdf/renderer`).
+- [x] **Phase 3 — Arbitrage PWA, Temps réel & PDF** : interface `/[locale]/referee/match/[id]` mobile-first hors-ligne avec Serwist (`public/sw.js` + file IndexedDB FIFO) et mutations optimistes TanStack Query, flux SSE live (`LISTEN/NOTIFY`), workers `pg-boss` v12 générant les PDF multilingues (`@react-pdf/renderer`, stockage PostgreSQL `bytea`), e-mails localisés et revalidation Next.js 16 (`/internal/revalidate`).
 - [ ] **Phase 4 — Portail public & E2E** : pages publiques SSR/ISR (`revalidateTag` + `hreflang`), tableaux TanStack Table, back-office `/[locale]/dashboard` et suite Playwright complète (changement de langue et simulation hors-ligne).
