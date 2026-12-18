@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ac, organizationRoles } from './auth/permissions.js';
 import { DEFAULT_LOCALE, isAppLocale, parseAcceptLanguage } from './constants/locales.js';
+import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from './constants/statuses.js';
+import { listDocumentsQuerySchema, requestDocumentSchema } from './schemas/documents.js';
 
 describe('@street-fut/shared', () => {
   describe('parseAcceptLanguage', () => {
@@ -32,6 +34,29 @@ describe('@street-fut/shared', () => {
       expect(organizationRoles.referee.authorize({ tournament: ['delete'] }).success).toBe(false);
       expect(organizationRoles.captain.authorize({ team: ['manage-roster'] }).success).toBe(true);
       expect(organizationRoles.captain.authorize({ match: ['officiate'] }).success).toBe(false);
+    });
+  });
+
+  describe('documents constants and schemas', () => {
+    it('exposes document types, statuses and validates request/query schemas', () => {
+      expect(DOCUMENT_TYPES).toEqual([
+        'MATCH_SHEET',
+        'PLAYER_LICENSE',
+        'TOURNAMENT_BRACKET',
+      ]);
+      expect(DOCUMENT_STATUSES).toEqual(['PENDING', 'READY', 'FAILED']);
+      expect(requestDocumentSchema.parse({})).toEqual({});
+      expect(requestDocumentSchema.parse({ locale: 'en' })).toEqual({ locale: 'en' });
+      expect(requestDocumentSchema.safeParse({ locale: 'es' }).success).toBe(false);
+      expect(
+        listDocumentsQuerySchema.parse({
+          type: 'MATCH_SHEET',
+          status: 'READY',
+        }),
+      ).toEqual({
+        type: 'MATCH_SHEET',
+        status: 'READY',
+      });
     });
   });
 });

@@ -1,5 +1,7 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 import {
+  DOCUMENT_STATUSES,
+  DOCUMENT_TYPES,
   LOCALES,
   MATCH_EVENT_TYPES,
   MATCH_STATUSES,
@@ -21,3 +23,5 @@ export const matchEventTypeEnum = pgEnum(
   'match_event_type',
   MATCH_EVENT_TYPES,
 );
+export const documentTypeEnum = pgEnum('document_type', DOCUMENT_TYPES);
+export const documentStatusEnum = pgEnum('document_status', DOCUMENT_STATUSES);
