@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
+import { PdfRendererService } from './pdf-renderer.service.js';
 
-/**
- * Official multilingual PDF generation (@react-pdf/renderer via pg-boss workers).
- * Implemented in Phase 3.
- */
-@Module({})
+@Module({
+  providers: [PdfRendererService],
+  exports: [PdfRendererService],
+})
 export class DocumentsModule {}
