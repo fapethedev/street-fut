@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  customType,
   index,
   integer,
   jsonb,
@@ -15,11 +16,22 @@ import {
 import { organization, user } from './auth.schema.js';
 import {
   appLocaleEnum,
+  documentStatusEnum,
+  documentTypeEnum,
   matchEventTypeEnum,
   matchStatusEnum,
   tournamentFormatEnum,
   tournamentStatusEnum,
 } from './enums.js';
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return 'bytea';
+  },
+  fromDriver(value) {
+    return Buffer.isBuffer(value) ? value : Buffer.from(value);
+  },
+});
 
 export const tournaments = pgTable(
   'tournaments',
@@ -321,5 +333,70 @@ export const auditLogs = pgTable(
     index('audit_logs_org_created_idx').on(t.organizationId, t.createdAt),
     index('audit_logs_entity_idx').on(t.entityType, t.entityId),
     index('audit_logs_actor_user_id_idx').on(t.actorUserId),
+  ],
+);
+
+export const documents = pgTable(
+  'documents',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tournamentId: uuid('tournament_id').references(() => tournaments.id, {
+      onDelete: 'cascade',
+    }),
+    matchId: uuid('match_id').references(() => matches.id, {
+      onDelete: 'cascade',
+    }),
+    playerId: uuid('player_id').references(() => players.id, {
+      onDelete: 'cascade',
+    }),
+    type: documentTypeEnum('type').notNull(),
+    locale: appLocaleEnum('locale').notNull().default('fr'),
+    status: documentStatusEnum('status').notNull().default('PENDING'),
+    fileName: text('file_name').notNull(),
+    mimeType: text('mime_type').notNull().default('application/pdf'),
+    sizeBytes: integer('size_bytes'),
+    content: bytea('content'),
+    errorMessage: text('error_message'),
+    requestedByUserId: text('requested_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    generatedAt: timestamp('generated_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('documents_org_created_idx').on(t.organizationId, t.createdAt),
+    index('documents_match_type_locale_idx').on(t.matchId, t.type, t.locale),
+    index('documents_tournament_type_locale_idx').on(
+      t.tournamentId,
+      t.type,
+      t.locale,
+    ),
+    index('documents_player_type_locale_idx').on(t.playerId, t.type, t.locale),
+    index('documents_requested_by_idx').on(t.requestedByUserId),
+    check(
+      'documents_size_non_negative_check',
+      sql`${t.sizeBytes} IS NULL OR ${t.sizeBytes} >= 0`,
+    ),
+    check(
+      'documents_target_consistency_check',
+      sql`(${t.type} = 'MATCH_SHEET' AND ${t.matchId} IS NOT NULL) OR (${t.type} = 'PLAYER_LICENSE' AND ${t.playerId} IS NOT NULL) OR (${t.type} = 'TOURNAMENT_BRACKET' AND ${t.tournamentId} IS NOT NULL)`,
+    ),
+    check(
+      'documents_ready_payload_check',
+      sql`${t.status} <> 'READY' OR (${t.content} IS NOT NULL AND ${t.sizeBytes} IS NOT NULL AND ${t.sizeBytes} > 0)`,
+    ),
   ],
 );
