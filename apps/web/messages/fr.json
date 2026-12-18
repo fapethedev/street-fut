@@ -20,6 +20,20 @@
       "checking": "Vérification API…",
       "postgresqlOnly": "100 % PostgreSQL · Zéro Redis"
     },
+    "table": {
+      "searchPlaceholder": "Filtrer les résultats…",
+      "searchLabel": "Filtrer le tableau",
+      "empty": "Aucune donnée à afficher.",
+      "loading": "Chargement des données…",
+      "sortable": "Colonne triable",
+      "sortedAnnouncement": "Trié par {column} ({direction})",
+      "ascending": "croissant",
+      "descending": "décroissant",
+      "pageOf": "Page {page} sur {totalPages}",
+      "showingRange": "{from}–{to} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
     "actions": {
       "openDashboard": "Ouvrir le tableau de bord",
       "signIn": "Se connecter",
