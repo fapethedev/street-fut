@@ -74,7 +74,7 @@ flowchart LR
 
 - **Node.js** `>= 22.12.0`
 - **pnpm** `>= 10.0.0` (testé avec `12.15.0`)
-- **Docker** et **Docker Compose** (PostgreSQL `18.4` + Mailpit `v1.35.1`)
+- **Podman** (`podman compose`, recommandé en mode rootless) ou **Docker** + Compose (PostgreSQL `18.4` + Mailpit `v1.35.1`)
 
 ### Installation et lancement local
 
@@ -96,7 +96,7 @@ flowchart LR
 3. **Démarrer PostgreSQL 18 et Mailpit** :
 
    ```bash
-   pnpm docker:up
+   pnpm infra:up
    ```
 
 4. **Appliquer les migrations Drizzle** :
@@ -134,12 +134,13 @@ Toutes les commandes s'exécutent depuis la racine du dépôt :
 | `pnpm typecheck` | Exécute `next typegen` et la vérification TypeScript stricte sur tout le monorepo |
 | `pnpm lint` | Lance `oxlint --type-aware` (`apps/api`), `eslint` (`apps/web`) et `tsc --noEmit` (`packages/shared`) |
 | `pnpm test` | Exécute les suites de tests unitaires Vitest sur les 3 packages |
+| `pnpm test:integration` | Exécute les tests d'intégration API Vitest + Testcontainers PostgreSQL 18 (compatible Podman rootless) |
 | `pnpm test:e2e` | Exécute les suites E2E (Supertest côté API, Playwright en Phase 4) |
 | `pnpm db:generate` | Génère une nouvelle migration SQL Drizzle dans `apps/api/drizzle/` (`public` uniquement) |
 | `pnpm db:migrate` | Applique les migrations Drizzle sur PostgreSQL 18 |
 | `pnpm db:studio` | Ouvre Drizzle Studio |
 | `pnpm openapi:generate` | Émet `apps/api/openapi.json`, régénère `packages/shared/src/openapi/schema.d.ts` et rebuilde `@street-fut/shared` |
-| `pnpm docker:up` / `pnpm docker:down` | Démarre / arrête les conteneurs PostgreSQL 18 et Mailpit |
+| `pnpm infra:up` / `pnpm infra:down` | Démarre / arrête les conteneurs PostgreSQL 18 et Mailpit (`podman compose` ou `docker compose`) |
 
 > [!NOTE]
 > `pnpm openapi:generate` fonctionne entièrement hors-ligne (`PGBOSS_ENABLED=false`) sans nécessiter de base PostgreSQL démarrée. Exécutez cette commande après toute modification de contrôleur ou DTO NestJS.
@@ -180,7 +181,7 @@ Le dépôt suit le standard **Agent Skills** pour garantir la cohérence archite
 
 ## Feuille de route
 
-- [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, Docker PostgreSQL 18 + Mailpit, schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
-- [ ] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), classements & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18.
+- [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, PostgreSQL 18 + Mailpit (Podman/Docker Compose), schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
+- [x] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), cycle de vie d'arbitrage idempotent + litiges & `audit_logs`, classements (H2H + forme), meilleurs buteurs & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18 (Podman rootless).
 - [ ] **Phase 3 — Arbitrage PWA, Temps réel & PDF** : interface `/[locale]/referee/match/[id]` hors-ligne avec Serwist et mutations optimistes TanStack Query, flux SSE (`LISTEN/NOTIFY`), workers `pg-boss` générant les PDF multilingues (`@react-pdf/renderer`).
 - [ ] **Phase 4 — Portail public & E2E** : pages publiques SSR/ISR (`revalidateTag` + `hreflang`), tableaux TanStack Table, back-office `/[locale]/dashboard` et suite Playwright complète (changement de langue et simulation hors-ligne).

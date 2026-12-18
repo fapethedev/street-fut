@@ -1,13 +1,10 @@
-import {
-  ConsoleLogger,
-  Logger,
-  StandardSchemaValidationPipe,
-} from '@nestjs/common';
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import type { Request, Response } from 'express';
+import { configureApp } from './app.configure.js';
 import { AppModule } from './app.module.js';
 import type { AppEnv } from './config/env.schema.js';
 import { ObserveInstrument } from './observe.js';
@@ -29,9 +26,7 @@ async function bootstrap(): Promise<void> {
       : undefined,
   });
 
-  app.set('trust proxy', 1);
-  app.enableShutdownHooks();
-  app.useGlobalPipes(new StandardSchemaValidationPipe());
+  configureApp(app);
 
   const config = app.get<ConfigService<AppEnv, true>>(ConfigService);
   const port = config.get('PORT', { infer: true });

@@ -7,8 +7,10 @@ description: Conventions de tests d'intégration backend Vitest + Testcontainers
 
 ## Backend : Vitest 4 + Testcontainers PostgreSQL 18 (`apps/api`)
 
-1. **Vérité PostgreSQL réelle (jamais de mock SQL pour la logique métier)**
-   - Utiliser `@testcontainers/postgresql` avec l'image **`postgres:18-alpine`** pour les tests d'intégration (Phase 2+).
+1. **Vérité PostgreSQL réelle sur Podman rootless ou OCI (jamais de mock SQL pour la logique métier)**
+   - Utiliser `@testcontainers/postgresql` avec l'image OCI qualifiée **`docker.io/library/postgres:18.4`** (compatible Podman sans résolution interactive de noms courts).
+   - Auto-détecter le socket Podman rootless (`${XDG_RUNTIME_DIR}/podman/podman.sock`) : si `DOCKER_HOST` n'est pas défini et que `podman.sock` existe, configurer `DOCKER_HOST=unix://<podman.sock>` et `TESTCONTAINERS_RYUK_DISABLED=true`.
+   - Toujours arrêter explicitement le conteneur dans `afterAll(async () => { await container.stop(); })` afin de ne laisser aucun conteneur orphelin lorsque Ryuk est désactivé.
    - Appliquer les vraies migrations Drizzle (`migrate(db, { migrationsFolder: './drizzle' })`) au démarrage de la suite afin de valider la DDL réelle.
    - Isoler les cas de test par troncature contrôlée (`TRUNCATE ... RESTART IDENTITY CASCADE`) ou schéma/base par suite.
 2. **Invariants obligatoires à tester sur PostgreSQL 18**

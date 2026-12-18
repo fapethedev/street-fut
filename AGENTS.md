@@ -17,12 +17,13 @@ Plateforme multilingue (`fr`, `en`) de gestion de tournois et de ligues (**Sport
 
 | Commande | Action |
 | --- | --- |
-| `pnpm docker:up` / `pnpm docker:down` | Démarre / arrête PostgreSQL 18 + Mailpit |
+| `pnpm infra:up` / `pnpm infra:down` | Démarre / arrête PostgreSQL 18 + Mailpit via Podman Compose ou Docker Compose |
 | `pnpm dev` | Lance l'API (`:4000`), le Web (`:3000`) et le watch du workspace via Turborepo |
 | `pnpm build` | Compile `packages/shared`, `apps/api` et `apps/web` dans l'ordre du graphe |
 | `pnpm typecheck` | Vérification TypeScript stricte sur tout le monorepo |
 | `pnpm lint` | Lint oxlint (`apps/api`) et ESLint (`apps/web`) |
-| `pnpm test` | Exécute les tests Vitest du monorepo |
+| `pnpm test` | Exécute les tests unitaires Vitest du monorepo |
+| `pnpm test:integration` | Exécute les tests d'intégration API Vitest + Testcontainers PostgreSQL 18 sur Podman/OCI |
 | `pnpm test:e2e` | Exécute les suites E2E (Supertest / Playwright) |
 | `pnpm db:generate` | Génère une migration Drizzle SQL dans `apps/api/drizzle/` (`public` uniquement) |
 | `pnpm db:migrate` | Applique les migrations Drizzle sur PostgreSQL |
@@ -39,6 +40,20 @@ Plateforme multilingue (`fr`, `en`) de gestion de tournois et de ligues (**Sport
 4. **Zéro texte d'interface en dur** : toutes les chaînes UI dans `apps/web` passent par `next-intl` (`messages/fr.json` et `messages/en.json` en parité stricte de clés).
 5. **Contrats OpenAPI synchronisés** : après toute création ou modification de route/DTO NestJS, exécuter **`pnpm openapi:generate`** et vérifier `pnpm typecheck`.
 6. **ESM strict côté API** : `apps/api` est en `"type": "module"` (`NodeNext`). Les imports relatifs se terminent en `.js`, ne jamais utiliser `import type` sur un provider injecté par DI, et toujours utiliser `import.meta.dirname` au lieu de `__dirname`.
+
+---
+
+## Workflow Git & Conventions de commits
+
+1. **Modèle de branches** :
+   - `master` : branche stable, mise à jour **uniquement** par merge de `develop` (`git merge --no-ff develop`) une fois une phase complète terminée et explicitement approuvée.
+   - `develop` : branche d'intégration continue créée depuis `master`.
+   - **Une branche par étape et par feature** créée depuis `develop` (`feat/...`, `fix/...`, `chore/...`, `test/...`), vérifiée (`build`, `typecheck`, `lint`, `test`, `openapi:generate`), puis mergée dans `develop` avec `git merge --no-ff` et supprimée localement (`git branch -d`).
+2. **Messages de commit (Conventional Commits stricts)** :
+   - Format : `<type>: <description impérative concise>` (sans scope ni précision entre parenthèses, sans mention de numéro de phase).
+   - Exemple valide : `feat: ajouter les algorithmes round-robin` (jamais `feat(p2): ajouter... (Phase 2)`).
+3. **Runtime de conteneurs (Podman-first)** :
+   - Privilégier **Podman** (`podman compose`, socket rootless `$XDG_RUNTIME_DIR/podman/podman.sock`, `TESTCONTAINERS_RYUK_DISABLED=true`, images OCI qualifiées `docker.io/library/postgres:18.4`). Ne jamais supposer la présence d'un daemon Docker root.
 
 ---
 
