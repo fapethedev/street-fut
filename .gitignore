@@ -9,6 +9,8 @@ build/
 out/
 .turbo/
 *.tsbuildinfo
+apps/web/public/sw.js
+apps/web/public/sw.js.map
 
 # Environment files
 .env
