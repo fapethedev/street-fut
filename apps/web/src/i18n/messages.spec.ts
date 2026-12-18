@@ -49,6 +49,7 @@ describe('next-intl messages & proxy exclusions', () => {
     expect(regex.test('/en/tournaments/demo-cup')).toBe(true);
     expect(regex.test('/api/auth/get-session')).toBe(false);
     expect(regex.test('/api/health')).toBe(false);
+    expect(regex.test('/internal/revalidate')).toBe(false);
     expect(regex.test('/_next/static/chunk.js')).toBe(false);
     expect(regex.test('/sw.js')).toBe(false);
     expect(regex.test('/manifest.webmanifest')).toBe(false);

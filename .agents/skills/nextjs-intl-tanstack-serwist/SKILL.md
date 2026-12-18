@@ -18,7 +18,8 @@ description: Conventions frontend Next.js 16.5 App Router, next-intl v4, src/pro
    - Chaque page publique exporte `generateMetadata` traduit avec `alternates.languages` (`{ fr: '/fr/...', en: '/en/...' }`).
 4. **Next.js 16 `src/proxy.ts` & Exclusions critiques**
    - Next.js 16 utilise `src/proxy.ts` (remplaçant `middleware.ts`).
-   - Le `matcher` doit **impérativement exclure** `/api`, `/_next`, `/_vercel`, `/sw.js`, `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` et tout chemin avec extension (`.*\\..*`), afin de ne jamais casser les `rewrites` Better Auth ni le Service Worker Serwist.
+   - Le `matcher` doit **impérativement exclure** `/api`, `/internal`, `/_next`, `/_vercel`, `/sw.js`, `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` et tout chemin avec extension (`.*\\..*`), afin de ne jamais casser les `rewrites` Better Auth, la revalidation interne (`/internal/revalidate`) ni le Service Worker Serwist.
+   - La revalidation à la demande Next.js 16 dans `src/app/internal/revalidate/route.ts` utilise **`revalidateTag(tag, { expire: 0 })`** (la signature à 1 argument est obsolète en Next.js 16) avec vérification en temps constant (`timingSafeEqual`) sur `x-revalidate-secret`.
 5. **Compatibilité `cacheComponents: true` (Next.js 16.5)**
    - `src/app/[locale]/layout.tsx` est l'unique root layout et exporte `generateStaticParams()`.
    - `src/i18n/request.ts` s'appuie sur `next/root-params` (`locale()`).
@@ -44,10 +45,13 @@ description: Conventions frontend Next.js 16.5 App Router, next-intl v4, src/pro
 - Définir les colonnes dans des factories typées recevant la fonction `t` de `next-intl` (aucun en-tête codé en dur).
 - Activer le tri multi-colonnes, les filtres par URL (`searchParams`) et la pagination serveur (`manualPagination`, `manualSorting`) sur les tables volumineuses.
 
-## Serwist PWA & Hors-ligne (Phase 3)
+## Serwist PWA & Hors-ligne (Next.js 16 `cacheComponents: true`)
 
-- Rendre `/[locale]/referee/match/[id]` installable et fonctionnel sans réseau 4G :
-  - Pré-cacher le shell applicatif, les assets statiques et les catalogues `fr`/`en` critiques.
-  - Ne **jamais** cacher les réponses `/api/auth/*` ni les flux SSE (`text/event-stream`).
-  - Stocker les mutations arbitrales hors-ligne dans IndexedDB avec `clientEventId` et rejouer séquentiellement en FIFO au retour du réseau (`online` / Background Sync).
+- **Compilation compatible `cacheComponents: true` + Turbopack** : ne pas utiliser `@serwist/turbopack` `createSerwistRoute` (ses exports `dynamic`/`revalidate` sont incompatibles avec `cacheComponents: true`). Compiler `apps/web/src/sw.ts` vers `apps/web/public/sw.js` via `apps/web/scripts/build-sw.mjs` (`serwist` + `esbuild`) et typage séparé `apps/web/tsconfig.sw.json` (`lib: ["ES2022", "WebWorker"]`, `src/sw.ts` exclu du `tsconfig.json` principal).
+- Rendre `/[locale]/referee/match/[id]` installable (`/manifest.webmanifest`) et fonctionnel sans réseau 4G :
+  - Pré-cacher le manifeste, les icônes et `.next/static/*` dans `public/sw.js` (gitignored, régénéré par `pnpm build`).
+  - Ne **jamais** cacher `/api/auth/*`, `/api/realtime/*` (SSE) ni `/internal/*` (`NetworkOnly` strict).
+  - Mettre en cache `NetworkFirst` les routes `/{fr,en}/referee/*` et `GET /api/matches/*` pour la consultation hors-ligne.
+  - Stocker les mutations arbitrales hors-ligne dans IndexedDB (`apps/web/src/lib/offline-match-queue.ts`) avec `clientEventId` et rejouer séquentiellement en FIFO au retour du réseau (`online`).
+- **Contrats OpenAPI dans `@street-fut/shared`** : le build de `packages/shared` doit toujours copier `src/openapi/schema.d.ts` vers `dist/openapi/schema.d.ts` afin de préserver l'inférence stricte dans `apps/web`.
 - Consulter aussi les skills `next-cache-components-adoption`, `vercel-react-best-practices` et `modern-web-guidance`.

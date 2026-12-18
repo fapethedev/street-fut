@@ -3,14 +3,9 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { locale as getRootLocale } from 'next/root-params';
 import { Suspense } from 'react';
-import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { RefereeMatchConsole } from '@/components/referee/referee-match-console';
 import { routing } from '@/i18n/routing';
+import { getServerMatchDetail } from '@/lib/api-server';
 
 interface RefereeMatchPageProps {
   params: Promise<{ id: string }>;
@@ -26,7 +21,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'referee' });
 
   return {
-    title: t('metaTitle', { id }),
+    title: t('metaTitle', { id: id.slice(0, 8) }),
   };
 }
 
@@ -35,27 +30,34 @@ async function RefereeMatchContent({
 }: {
   paramsPromise: Promise<{ id: string }>;
 }) {
-  const [{ id }, t] = await Promise.all([
+  const [{ id }, currentLocale] = await Promise.all([
     paramsPromise,
-    getTranslations('referee'),
+    getRootLocale(),
   ]);
+  const locale = isAppLocale(currentLocale)
+    ? currentLocale
+    : routing.defaultLocale;
+  const initialMatch = await getServerMatchDetail(id, locale);
 
   return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader className="space-y-2">
-        <div>
-          <Badge variant="secondary">{t('matchLabel', { id })}</Badge>
-        </div>
-        <CardTitle>{t('heading')}</CardTitle>
-        <CardDescription>{t('phaseNotice')}</CardDescription>
-      </CardHeader>
-    </Card>
+    <RefereeMatchConsole
+      matchId={id}
+      locale={locale}
+      initialMatch={initialMatch}
+    />
   );
 }
 
 export default function RefereeMatchPage({ params }: RefereeMatchPageProps) {
   return (
-    <Suspense fallback={<div className="mx-auto h-40 max-w-md rounded-lg bg-muted/40" />}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-lg space-y-4">
+          <div className="h-40 animate-pulse rounded-xl bg-muted/50" />
+          <div className="h-48 animate-pulse rounded-xl bg-muted/40" />
+        </div>
+      }
+    >
       <RefereeMatchContent paramsPromise={params} />
     </Suspense>
   );

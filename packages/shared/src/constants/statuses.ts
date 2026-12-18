@@ -35,6 +35,16 @@ export type OrgRole = (typeof ORG_ROLES)[number];
 export const PLATFORM_ROLES = ['admin', 'user'] as const;
 export type PlatformRole = (typeof PLATFORM_ROLES)[number];
 
+export const DOCUMENT_TYPES = [
+  'MATCH_SHEET',
+  'PLAYER_LICENSE',
+  'TOURNAMENT_BRACKET',
+] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+export const DOCUMENT_STATUSES = ['PENDING', 'READY', 'FAILED'] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+
 export const JOB_QUEUES = {
   SEND_EMAIL: 'email.send',
   GENERATE_PDF: 'document.generate-pdf',

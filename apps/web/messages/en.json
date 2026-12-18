@@ -83,7 +83,100 @@
     "metaTitle": "Officiate match {id} — Street-Fut",
     "heading": "Field Referee Sheet",
     "matchLabel": "Match #{id}",
-    "phaseNotice": "2-tap mobile-first officiating, Serwist offline mode, and optimistic TanStack Query mutations will land in Phase 3."
+    "phaseNotice": "Offline-first mobile officiating with automatic sync and official PDF generation.",
+    "loading": "Loading match sheet…",
+    "loadError": "Unable to load this match. Check the match identifier or your connection.",
+    "authHint": "Sign in as a referee or organizer to record match events.",
+    "tbdTeam": "Team TBD",
+    "roundLeg": "Round {round} · Leg {leg}",
+    "elapsedMinute": "{minute}'",
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "LIVE": "Live",
+      "FINISHED": "Finished",
+      "DISPUTED": "Disputed"
+    },
+    "network": {
+      "online": "Online",
+      "offline": "Offline",
+      "sseConnected": "Live stream active",
+      "sseReconnecting": "Reconnecting live…",
+      "sseOffline": "Live paused",
+      "pendingCount": "{count, plural, one {# pending action} other {# pending actions}}",
+      "conflictCount": "{count, plural, one {# conflict to review} other {# conflicts to review}}",
+      "syncNow": "Sync now",
+      "syncing": "Syncing…",
+      "offlineSavedNotice": "Network lost: the action was saved locally and will sync automatically when back online.",
+      "syncedNotice": "{count, plural, one {# offline action synced.} other {# offline actions synced.}}"
+    },
+    "events": {
+      "GOAL": "Goal",
+      "ASSIST": "Assist",
+      "YELLOW_CARD": "Yellow card",
+      "RED_CARD": "Red card",
+      "PENALTY_SCORED": "Penalty scored",
+      "PENALTY_MISSED": "Penalty missed",
+      "OWN_GOAL": "Own goal",
+      "PERIOD_START": "Period start",
+      "PERIOD_END": "Period end",
+      "MATCH_START": "Kick-off",
+      "MATCH_END": "Full time",
+      "CUSTOM": "Other"
+    },
+    "pad": {
+      "title": "2-Tap Quick Entry",
+      "step1Hint": "1. Select team then tap event",
+      "step2Title": "2. Confirm ({event} — {team})",
+      "homeTeam": "Home",
+      "awayTeam": "Away",
+      "minuteLabel": "Minute",
+      "playerLabel": "Player (optional)",
+      "assistLabel": "Assist (optional)",
+      "noPlayer": "No player selected",
+      "confirmAction": "Record event",
+      "cancelStep": "Back",
+      "startRequired": "Start the match to unlock live event entry.",
+      "matchClosed": "This match is closed: live event entry is locked."
+    },
+    "lifecycle": {
+      "startMatch": "Kick off match",
+      "starting": "Starting…",
+      "finishMatch": "Finish match",
+      "finishing": "Finishing…",
+      "confirmTitle": "Officially finish this match?",
+      "confirmDescription": "The final score {homeScore} - {awayScore} will be locked, standings recomputed, and public pages revalidated.",
+      "knockoutWinnerLabel": "Knockout draw — select the advancing winner",
+      "knockoutWinnerPlaceholder": "Choose advancing team",
+      "knockoutWinnerRequired": "Select a winner to break the knockout tie.",
+      "confirmCancel": "Cancel",
+      "confirmSubmit": "Confirm closure"
+    },
+    "timeline": {
+      "title": "Match Timeline",
+      "empty": "No match events recorded yet.",
+      "pendingBadge": "Pending sync",
+      "assistPrefix": "Assist: {name}",
+      "voidAction": "Void",
+      "voidAriaLabel": "Void {event} event"
+    },
+    "pdf": {
+      "title": "Official Match Sheet (PDF)",
+      "description": "Generate and download the signed report in the active language ({locale}).",
+      "generateButton": "Generate PDF ({locale})",
+      "generating": "Queuing…",
+      "downloadButton": "Download",
+      "empty": "No match sheet generated for this match yet.",
+      "status": {
+        "PENDING": "Generating…",
+        "READY": "Ready",
+        "FAILED": "Failed"
+      }
+    },
+    "errors": {
+      "actionFailed": "Server rejected this action ({detail}).",
+      "pdfFailed": "Unable to request PDF generation ({detail}).",
+      "dismiss": "Dismiss"
+    }
   },
   "dashboard": {
     "metaTitle": "Organizer Dashboard — Street-Fut",

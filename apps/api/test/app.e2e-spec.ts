@@ -3,13 +3,15 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { configureApp } from '../src/app.configure.js';
-import { AppModule } from '../src/app.module.js';
 
-describe('API Phase 1 smoke (e2e)', () => {
+describe('API smoke (e2e)', () => {
   let app: NestExpressApplication;
 
   beforeAll(async () => {
     process.env.PGBOSS_ENABLED = 'false';
+    process.env.REALTIME_ENABLED = 'false';
+
+    const { AppModule } = await import('../src/app.module.js');
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],

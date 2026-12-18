@@ -14,6 +14,7 @@ import {
   type ListMatchesQuery,
 } from '@street-fut/shared';
 import { JobsService } from '../jobs/jobs.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import type {
   AuditLogDto,
   FinishMatchResponseDto,
@@ -105,6 +106,7 @@ export class MatchesService {
   constructor(
     private readonly repository: MatchesRepository,
     private readonly jobsService: JobsService,
+    private readonly realtimeService: RealtimeService,
   ) {}
 
   async listByTournament(
@@ -126,9 +128,18 @@ export class MatchesService {
       throw new NotFoundException('Match not found');
     }
 
-    const events = await this.repository.listEventsForMatch(matchId);
+    const [events, participants] = await Promise.all([
+      this.repository.listEventsForMatch(matchId),
+      this.repository.findMatchParticipants(context.match),
+    ]);
     const dto = toMatchDto(context.match);
     return Object.assign(dto, {
+      tournamentName: context.tournamentName,
+      tournamentSlug: context.tournamentSlug,
+      tournamentFormat: context.tournamentFormat,
+      refereeName: participants.refereeName,
+      homeTeam: participants.homeTeam,
+      awayTeam: participants.awayTeam,
       events: events.map(toMatchEventDto),
     });
   }
@@ -178,6 +189,15 @@ export class MatchesService {
     }
 
     const started = await this.repository.startMatch(matchId, userId);
+    await this.realtimeService.publish({
+      type: 'match.started',
+      tournamentId: started.tournamentId,
+      matchId: started.id,
+      status: started.status,
+      homeScore: started.homeScore,
+      awayScore: started.awayScore,
+      updatedAt: started.updatedAt.toISOString(),
+    });
     return toMatchDto(started);
   }
 
@@ -219,6 +239,19 @@ export class MatchesService {
       userId,
       input,
     );
+
+    if (!result.deduplicated) {
+      await this.realtimeService.publish({
+        type: 'match.event_recorded',
+        tournamentId: result.match.tournamentId,
+        matchId: result.match.id,
+        status: result.match.status,
+        homeScore: result.match.homeScore,
+        awayScore: result.match.awayScore,
+        eventId: result.event.id,
+        updatedAt: result.match.updatedAt.toISOString(),
+      });
+    }
 
     return {
       event: toMatchEventDto(result.event),
@@ -276,6 +309,17 @@ export class MatchesService {
       throw new NotFoundException('Active match event not found');
     }
 
+    await this.realtimeService.publish({
+      type: 'match.event_voided',
+      tournamentId: result.match.tournamentId,
+      matchId: result.match.id,
+      status: result.match.status,
+      homeScore: result.match.homeScore,
+      awayScore: result.match.awayScore,
+      eventId,
+      updatedAt: result.match.updatedAt.toISOString(),
+    });
+
     return toMatchDto(result.match);
   }
 
@@ -316,6 +360,15 @@ export class MatchesService {
       userId,
       input.reason,
     );
+    await this.realtimeService.publish({
+      type: 'match.disputed',
+      tournamentId: disputed.tournamentId,
+      matchId: disputed.id,
+      status: disputed.status,
+      homeScore: disputed.homeScore,
+      awayScore: disputed.awayScore,
+      updatedAt: disputed.updatedAt.toISOString(),
+    });
     return toMatchDto(disputed);
   }
 
@@ -381,6 +434,16 @@ export class MatchesService {
       },
       { singletonKey: `revalidate:tournament:${context.tournamentSlug}` },
     );
+
+    await this.realtimeService.publish({
+      type: 'match.corrected',
+      tournamentId: corrected.tournamentId,
+      matchId: corrected.id,
+      status: corrected.status,
+      homeScore: corrected.homeScore,
+      awayScore: corrected.awayScore,
+      updatedAt: corrected.updatedAt.toISOString(),
+    });
 
     return toMatchDto(corrected);
   }
@@ -448,6 +511,16 @@ export class MatchesService {
       },
       { singletonKey: `revalidate:tournament:${context.tournamentSlug}` },
     );
+
+    await this.realtimeService.publish({
+      type: 'match.finished',
+      tournamentId: result.match.tournamentId,
+      matchId: result.match.id,
+      status: result.match.status,
+      homeScore: result.match.homeScore,
+      awayScore: result.match.awayScore,
+      updatedAt: result.match.updatedAt.toISOString(),
+    });
 
     return {
       match: toMatchDto(result.match),

@@ -77,13 +77,29 @@ export async function startPostgresTestHarness(): Promise<PostgresTestHarness> {
 
 export async function createIntegrationApp(
   connectionUri: string,
-  options: { pgBossEnabled?: boolean } = {},
+  options: {
+    pgBossEnabled?: boolean;
+    realtimeEnabled?: boolean;
+    webAppUrl?: string;
+    revalidateSecret?: string;
+    smtpHost?: string;
+    smtpPort?: number;
+  } = {},
 ): Promise<NestExpressApplication> {
   process.env.NODE_ENV = 'test';
   process.env.DATABASE_URL = connectionUri;
   process.env.PGBOSS_ENABLED = options.pgBossEnabled ? 'true' : 'false';
+  process.env.REALTIME_ENABLED = options.realtimeEnabled ? 'true' : 'false';
   process.env.BETTER_AUTH_URL = TEST_ORIGIN;
-  process.env.WEB_APP_URL = TEST_ORIGIN;
+  process.env.WEB_APP_URL = options.webAppUrl ?? TEST_ORIGIN;
+  process.env.REVALIDATE_SECRET =
+    options.revalidateSecret ?? 'integration-revalidate-secret-key';
+  if (options.smtpHost) {
+    process.env.SMTP_HOST = options.smtpHost;
+  }
+  if (options.smtpPort !== undefined) {
+    process.env.SMTP_PORT = String(options.smtpPort);
+  }
   process.env.BETTER_AUTH_SECRET =
     'integration-test-secret-with-at-least-32-characters';
 

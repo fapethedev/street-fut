@@ -14,8 +14,9 @@ description: Conventions des files transactionnelles pg-boss v12 (schéma pgboss
 2. **Création explicite des files (requis en `pg-boss` v10+/v12)**
    - Enregistrer chaque nom de file dans `JOB_QUEUES` (`@street-fut/shared`).
    - Appeler `await boss.createQueue(queueName, { retryLimit, retryDelay, retryBackoff: true, deadLetter })` avant tout `send()` ou `work()`.
-3. **API Worker v12 (batch)**
+3. **Enregistrement modulaire des workers & API v12 (batch)**
    - En `pg-boss` v12, le callback de `boss.work<TPayload>(queue, async (jobs) => { ... })` reçoit un **tableau de jobs** (`Job<TPayload>[]`). Toujours itérer sur `jobs` ou déstructurer proprement.
+   - Pour éviter toute dépendance circulaire entre `JobsModule` (`@Global()`) et les modules métier (`DocumentsModule`, etc.), chaque worker enregistre son handler via `jobsService.registerWorker(queue, handler)` dans `onModuleInit()`, et `JobsService` attache tous les workers dans `onApplicationBootstrap()`.
 4. **Idempotence & Déduplication**
    - Les retries garantissent une livraison *at-least-once* : chaque worker doit être **idempotent**.
    - Utiliser `singletonKey` pour éviter les doublons (ex. `elo:${matchId}`, `pdf:match-sheet:${matchId}:${locale}`, `revalidate:tournament:${slug}`).
@@ -23,13 +24,14 @@ description: Conventions des files transactionnelles pg-boss v12 (schéma pgboss
 5. **Propagation obligatoire de la locale (`fr` | `en`)**
    - Tout job produisant un contenu destiné à un utilisateur (e-mails Magic Link, invitations d'organisation, feuilles de match PDF, licences, arbres de tournoi) doit embarquer explicitement `locale: AppLocale` (`'fr' | 'en'`), dérivé de `Accept-Language` ou de la préférence de l'utilisateur/tournoi.
 
-## Templates `@react-pdf/renderer` multilingues (Phase 3+)
+## Templates `@react-pdf/renderer` multilingues (NestJS 12 ESM)
 
-1. **Isolation de la boucle événementielle**
-   - La génération PDF (`renderToBuffer`) s'exécute exclusivement dans un worker `pg-boss` (et dans un `worker_threads` si les arbres de tournoi sont volumineux), **jamais** dans un contrôleur HTTP synchrone bloquant.
+1. **Isolation de la boucle événementielle & stockage PostgreSQL**
+   - La génération PDF (`renderToBuffer`) s'exécute exclusivement dans le worker `pg-boss` `DocumentPdfWorker` (`document.generate-pdf`), **jamais** dans un contrôleur HTTP synchrone bloquant.
+   - Les PDF générés sont persistés dans `public.documents` (`content bytea`, `size_bytes`, `status = 'READY'`) et servis via `StreamableFile` (`application/pdf`, `Content-Disposition` sanitisé). Ne jamais inclure `content` dans les requêtes de listing.
+   - `apps/api/tsconfig.json` active `"jsx": "react-jsx"` ; appeler directement les fonctions template retournant `<Document>` (ex. `renderToBuffer(MatchSheetDocument({ data }))`) pour respecter le typage strict `ReactElement<DocumentProps>`.
 2. **Traductions & Formatage**
-   - Charger un dictionnaire typé `fr` / `en` dédié aux documents officiels (en-têtes, colonnes de feuille de match, légendes cartons/buts, zones de signature arbitre et capitaines).
-   - Formater dates et scores avec `Intl.DateTimeFormat(locale, { timeZone })`.
+   - Maintenir la parité stricte `fr` / `en` dans `apps/api/src/modules/documents/i18n/pdf-messages.ts` (vérifiée par test unitaire) et formater dates/heures avec `Intl.DateTimeFormat(..., { timeZone: 'UTC' })`.
 3. **Contenu officiel & traçabilité**
-   - Inclure sur chaque feuille de match générée : identifiant unique du match, tournoi, date/heure UTC + locale, composition des équipes, chronologie complète issue de `match_events`, nom/ID de l'arbitre ayant clôturé et horodatage de génération.
-   - Stocker les métadonnées ou le flux généré de façon reproductible (même état de match + même locale -> même document).
+   - Inclure sur chaque feuille de match générée : identifiant unique du match, tournoi, organisation, compositions, chronologie complète issue de `match_events`, journal d'audit post-clôture le cas échéant, arbitre et cadres de signatures.
+   - Publier un événement `document.ready` via `RealtimeService` (`pg_notify`) dès passage à `READY` pour mettre à jour l'écran arbitre en direct.

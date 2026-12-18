@@ -16,8 +16,10 @@ import {
   matchEvents,
   matches,
   member,
+  players,
   teams,
   tournaments,
+  user,
 } from '../../database/schema/index.js';
 import { computeEloUpdate } from '../tournaments/scheduling/elo.js';
 
@@ -28,9 +30,27 @@ export type AuditLogRow = typeof auditLogs.$inferSelect;
 export interface MatchContext {
   match: MatchRow;
   organizationId: string;
+  tournamentName: string;
   tournamentSlug: string;
   tournamentFormat: TournamentFormat;
   eloKFactor: number;
+}
+
+export interface MatchParticipantTeam {
+  id: string;
+  name: string;
+  shortName: string | null;
+  players: Array<{
+    id: string;
+    displayName: string;
+    jerseyNumber: number | null;
+  }>;
+}
+
+export interface MatchParticipants {
+  homeTeam: MatchParticipantTeam | null;
+  awayTeam: MatchParticipantTeam | null;
+  refereeName: string | null;
 }
 
 type DbTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
@@ -81,6 +101,7 @@ export class MatchesRepository {
       .select({
         match: matches,
         organizationId: tournaments.organizationId,
+        tournamentName: tournaments.name,
         tournamentSlug: tournaments.slug,
         tournamentFormat: tournaments.format,
         eloKFactor: tournaments.eloKFactor,
@@ -91,6 +112,73 @@ export class MatchesRepository {
       .limit(1);
 
     return row ?? null;
+  }
+
+  async findMatchParticipants(match: MatchRow): Promise<MatchParticipants> {
+    const teamIds = [match.homeTeamId, match.awayTeamId].filter(
+      (id): id is string => Boolean(id),
+    );
+
+    const [teamRows, playerRows, refereeRows] = await Promise.all([
+      teamIds.length > 0
+        ? this.db
+            .select({
+              id: teams.id,
+              name: teams.name,
+              shortName: teams.shortName,
+            })
+            .from(teams)
+            .where(inArray(teams.id, teamIds))
+        : Promise.resolve([]),
+      teamIds.length > 0
+        ? this.db
+            .select({
+              id: players.id,
+              teamId: players.teamId,
+              displayName: players.displayName,
+              jerseyNumber: players.jerseyNumber,
+            })
+            .from(players)
+            .where(inArray(players.teamId, teamIds))
+            .orderBy(asc(players.jerseyNumber), asc(players.displayName))
+        : Promise.resolve([]),
+      match.refereeUserId
+        ? this.db
+            .select({ name: user.name })
+            .from(user)
+            .where(eq(user.id, match.refereeUserId))
+            .limit(1)
+        : Promise.resolve([]),
+    ]);
+
+    const playersByTeam = new Map<string, MatchParticipantTeam['players']>();
+    for (const p of playerRows) {
+      const list = playersByTeam.get(p.teamId) ?? [];
+      list.push({
+        id: p.id,
+        displayName: p.displayName,
+        jerseyNumber: p.jerseyNumber,
+      });
+      playersByTeam.set(p.teamId, list);
+    }
+
+    const buildTeam = (teamId: string | null): MatchParticipantTeam | null => {
+      if (!teamId) return null;
+      const found = teamRows.find((t) => t.id === teamId);
+      if (!found) return null;
+      return {
+        id: found.id,
+        name: found.name,
+        shortName: found.shortName,
+        players: playersByTeam.get(found.id) ?? [],
+      };
+    };
+
+    return {
+      homeTeam: buildTeam(match.homeTeamId),
+      awayTeam: buildTeam(match.awayTeamId),
+      refereeName: refereeRows[0]?.name ?? null,
+    };
   }
 
   async listEventsForMatch(

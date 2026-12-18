@@ -1,8 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { RealtimeController } from './realtime.controller.js';
+import { RealtimeService } from './realtime.service.js';
 
-/**
- * Server-Sent Events (SSE) backed by PostgreSQL LISTEN/NOTIFY.
- * Implemented in Phase 3.
- */
-@Module({})
+@Global()
+@Module({
+  controllers: [RealtimeController],
+  providers: [RealtimeService],
+  exports: [RealtimeService],
+})
 export class RealtimeModule {}

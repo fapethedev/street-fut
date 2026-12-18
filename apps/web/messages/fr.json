@@ -83,7 +83,100 @@
     "metaTitle": "Arbitrage match {id} — Street-Fut",
     "heading": "Feuille d'arbitrage terrain",
     "matchLabel": "Match #{id}",
-    "phaseNotice": "L'interface mobile-first en 2 actions, le mode hors-ligne Serwist et les mutations optimistes TanStack Query seront activés en Phase 3."
+    "phaseNotice": "Interface mobile-first hors-ligne avec synchronisation automatique et génération PDF officielle.",
+    "loading": "Chargement de la feuille de match…",
+    "loadError": "Impossible de charger ce match. Vérifiez l'identifiant ou votre connexion.",
+    "authHint": "Connectez-vous en tant qu'arbitre ou organisateur pour enregistrer les événements.",
+    "tbdTeam": "Équipe à déterminer",
+    "roundLeg": "Tour {round} · Manche {leg}",
+    "elapsedMinute": "{minute}'",
+    "status": {
+      "SCHEDULED": "Programmé",
+      "LIVE": "En cours",
+      "FINISHED": "Terminé",
+      "DISPUTED": "En litige"
+    },
+    "network": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "sseConnected": "Flux live actif",
+      "sseReconnecting": "Reconnexion live…",
+      "sseOffline": "Live en pause",
+      "pendingCount": "{count, plural, one {# action en attente} other {# actions en attente}}",
+      "conflictCount": "{count, plural, one {# conflit à vérifier} other {# conflits à vérifier}}",
+      "syncNow": "Synchroniser",
+      "syncing": "Synchronisation…",
+      "offlineSavedNotice": "Coupure réseau : l'action a été enregistrée localement et sera synchronisée automatiquement au retour du réseau.",
+      "syncedNotice": "{count, plural, one {# action hors-ligne synchronisée.} other {# actions hors-ligne synchronisées.}}"
+    },
+    "events": {
+      "GOAL": "But",
+      "ASSIST": "Passe décisive",
+      "YELLOW_CARD": "Carton jaune",
+      "RED_CARD": "Carton rouge",
+      "PENALTY_SCORED": "Penalty marqué",
+      "PENALTY_MISSED": "Penalty manqué",
+      "OWN_GOAL": "But c.s.c.",
+      "PERIOD_START": "Début période",
+      "PERIOD_END": "Fin période",
+      "MATCH_START": "Coup d'envoi",
+      "MATCH_END": "Fin du match",
+      "CUSTOM": "Autre"
+    },
+    "pad": {
+      "title": "Saisie rapide en 2 actions",
+      "step1Hint": "1. Choisissez l'équipe puis l'événement",
+      "step2Title": "2. Confirmez ({event} — {team})",
+      "homeTeam": "Domicile",
+      "awayTeam": "Extérieur",
+      "minuteLabel": "Minute",
+      "playerLabel": "Joueur (optionnel)",
+      "assistLabel": "Passeur (optionnel)",
+      "noPlayer": "Aucun joueur sélectionné",
+      "confirmAction": "Valider l'événement",
+      "cancelStep": "Retour",
+      "startRequired": "Démarrez le match pour activer la saisie des événements.",
+      "matchClosed": "Ce match est clôturé : la saisie directe est verrouillée."
+    },
+    "lifecycle": {
+      "startMatch": "Donner le coup d'envoi",
+      "starting": "Démarrage…",
+      "finishMatch": "Clôturer le match",
+      "finishing": "Clôture…",
+      "confirmTitle": "Clôturer officiellement le match ?",
+      "confirmDescription": "Le score final {homeScore} - {awayScore} sera verrouillé, le classement recalculé et le cache public revalidé.",
+      "knockoutWinnerLabel": "Égalité en élimination directe — sélectionner le vainqueur",
+      "knockoutWinnerPlaceholder": "Choisir l'équipe qualifiée",
+      "knockoutWinnerRequired": "Sélectionnez un vainqueur pour départager l'égalité.",
+      "confirmCancel": "Annuler",
+      "confirmSubmit": "Confirmer la clôture"
+    },
+    "timeline": {
+      "title": "Chronologie du match",
+      "empty": "Aucun événement enregistré pour le moment.",
+      "pendingBadge": "En attente de synchro",
+      "assistPrefix": "Passe : {name}",
+      "voidAction": "Annuler",
+      "voidAriaLabel": "Annuler l'événement {event}"
+    },
+    "pdf": {
+      "title": "Feuille de match officielle (PDF)",
+      "description": "Générez et téléchargez le rapport signé dans la langue active ({locale}).",
+      "generateButton": "Générer le PDF ({locale})",
+      "generating": "Mise en file…",
+      "downloadButton": "Télécharger",
+      "empty": "Aucune feuille de match générée pour ce match.",
+      "status": {
+        "PENDING": "Génération en cours…",
+        "READY": "Prêt",
+        "FAILED": "Échec"
+      }
+    },
+    "errors": {
+      "actionFailed": "L'action a été refusée par le serveur ({detail}).",
+      "pdfFailed": "Impossible de demander la génération PDF ({detail}).",
+      "dismiss": "Fermer"
+    }
   },
   "dashboard": {
     "metaTitle": "Tableau de bord organisateur — Street-Fut",
