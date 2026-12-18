@@ -33,7 +33,28 @@ export async function createServerApiClient(explicitLocale?: AppLocale) {
 export async function getServerAuthContext(locale: AppLocale) {
   try {
     const api = await createServerApiClient(locale);
-    const { data, response } = await api.GET('/api/auth-context/me');
+    const { data, response } = await api.GET('/api/auth-context/me', {
+      params: {
+        header: {
+          'accept-language': locale,
+        },
+      },
+    });
+    if (response.ok && data) {
+      return data;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getServerMatchDetail(matchId: string, locale: AppLocale) {
+  try {
+    const api = await createServerApiClient(locale);
+    const { data, response } = await api.GET('/api/matches/{id}', {
+      params: { path: { id: matchId } },
+    });
     if (response.ok && data) {
       return data;
     }
