@@ -7,6 +7,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { locale as getRootLocale } from 'next/root-params';
 import { Suspense, type ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { PwaRegistrar } from '@/components/pwa/pwa-registrar';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { QueryProvider } from '@/providers/query-provider';
@@ -71,6 +72,7 @@ export default async function LocaleLayout({
       <body className="min-h-full bg-background text-foreground flex flex-col">
         <NextIntlClientProvider locale={currentLocale} messages={messages}>
           <QueryProvider>
+            <PwaRegistrar />
             <header className="border-b border-border bg-card/80 backdrop-blur-xs">
               <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
                 <div className="flex items-center gap-6">
