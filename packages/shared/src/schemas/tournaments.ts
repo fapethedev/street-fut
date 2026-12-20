@@ -66,11 +66,24 @@ export const updateTournamentSchema = z
   });
 export type UpdateTournamentInput = z.infer<typeof updateTournamentSchema>;
 
+export const TOURNAMENT_SORT_FIELDS = [
+  'createdAt',
+  'name',
+  'status',
+  'startsAt',
+] as const;
+export type TournamentSortField = (typeof TOURNAMENT_SORT_FIELDS)[number];
+
+export const SORT_ORDERS = ['asc', 'desc'] as const;
+export type SortOrder = (typeof SORT_ORDERS)[number];
+
 export const listTournamentsQuerySchema = paginationQuerySchema.extend({
   status: tournamentStatusSchema.optional(),
   format: tournamentFormatSchema.optional(),
   organizationId: z.string().trim().min(1).optional(),
   search: z.string().trim().min(1).max(100).optional(),
+  sortBy: z.enum(TOURNAMENT_SORT_FIELDS).default('createdAt'),
+  sortOrder: z.enum(SORT_ORDERS).default('desc'),
 });
 export type ListTournamentsQuery = z.infer<typeof listTournamentsQuerySchema>;
 

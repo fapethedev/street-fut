@@ -3,6 +3,7 @@ import { ac, organizationRoles } from './auth/permissions.js';
 import { DEFAULT_LOCALE, isAppLocale, parseAcceptLanguage } from './constants/locales.js';
 import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from './constants/statuses.js';
 import { listDocumentsQuerySchema, requestDocumentSchema } from './schemas/documents.js';
+import { listTournamentsQuerySchema } from './schemas/tournaments.js';
 
 describe('@street-fut/shared', () => {
   describe('parseAcceptLanguage', () => {
@@ -57,6 +58,31 @@ describe('@street-fut/shared', () => {
         type: 'MATCH_SHEET',
         status: 'READY',
       });
+    });
+
+    it('defaults and validates server sorting parameters for tournaments', () => {
+      expect(listTournamentsQuerySchema.parse({})).toMatchObject({
+        page: 1,
+        limit: 20,
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
+      });
+      expect(
+        listTournamentsQuerySchema.parse({
+          sortBy: 'name',
+          sortOrder: 'asc',
+          page: '2',
+          limit: '10',
+        }),
+      ).toMatchObject({
+        page: 2,
+        limit: 10,
+        sortBy: 'name',
+        sortOrder: 'asc',
+      });
+      expect(
+        listTournamentsQuerySchema.safeParse({ sortBy: 'DROP TABLE' }).success,
+      ).toBe(false);
     });
   });
 });

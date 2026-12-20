@@ -2,7 +2,7 @@
   "common": {
     "appName": "Street-Fut",
     "tagline": "Sports & E-Sports Tournament and League Management Platform",
-    "phaseBadge": "Phase 1 · Foundation & Contracts",
+    "phaseBadge": "Tournaments Platform · Sports & E-Sports",
     "nav": {
       "home": "Home",
       "dashboard": "Dashboard",
@@ -19,6 +19,20 @@
       "apiOffline": "API offline",
       "checking": "Checking API…",
       "postgresqlOnly": "100% PostgreSQL · Zero Redis"
+    },
+    "table": {
+      "searchPlaceholder": "Filter results…",
+      "searchLabel": "Filter table",
+      "empty": "No data to display.",
+      "loading": "Loading data…",
+      "sortable": "Sortable column",
+      "sortedAnnouncement": "Sorted by {column} ({direction})",
+      "ascending": "ascending",
+      "descending": "descending",
+      "pageOf": "Page {page} of {totalPages}",
+      "showingRange": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
     },
     "actions": {
       "openDashboard": "Open dashboard",
@@ -39,8 +53,13 @@
         "sessionLocale": "Locale forwarded to API: {locale}",
         "contractsTitle": "OpenAPI Contract & API",
         "contractsDescription": "Typed openapi-fetch client auto-generated from @nestjs/swagger and Scalar.",
-        "mvpRoutesTitle": "Localized MVP Routes",
-        "mvpRoutesDescription": "Routes ready for Phases 2–4: SEO public portal, offline PWA referee view, and organizer back-office."
+        "mvpRoutesTitle": "Key Views",
+        "mvpRoutesDescription": "Open the SEO public portal, offline PWA referee view, and organizer back-office."
+      },
+      "publicTournaments": {
+        "heading": "Recent Public Tournaments",
+        "empty": "No tournaments published yet. Create your first tournament from the dashboard.",
+        "viewPortal": "View portal"
       }
     }
   },
@@ -71,13 +90,151 @@
       "magicLinkSent": "Magic link sent! Check your inbox (or Mailpit at http://localhost:8025 locally).",
       "signedIn": "Signed in successfully. Redirecting to dashboard…",
       "accountCreated": "Account created successfully. Redirecting…"
+    },
+    "acceptInvitation": {
+      "metaTitle": "Accept invitation — Street-Fut",
+      "heading": "Organization Invitation",
+      "description": "Confirm your membership in this league or tournament.",
+      "missingId": "Missing invitation identifier in link.",
+      "acceptButton": "Accept invitation",
+      "accepting": "Accepting…",
+      "accepted": "Invitation accepted! Redirecting to dashboard…",
+      "error": "Unable to accept invitation. Make sure you are signed in with the invited email address."
     }
   },
   "tournaments": {
-    "metaTitle": "Tournament {slug} — Street-Fut",
-    "metaDescription": "Official standings, schedule, knockout bracket, and player statistics.",
+    "metaTitle": "{name} — Street-Fut",
+    "metaDescription": "Official standings, schedule, knockout bracket, top scorers, and ELO ratings for {name}.",
+    "fallbackTitle": "Tournament {slug} — Street-Fut",
     "heading": "Tournament portal: {slug}",
-    "phaseNotice": "SQL Window Function standings, Round-Robin schedules, and interactive knockout brackets will land in Phases 2 and 4."
+    "phaseNotice": "Public SSR/ISR portal revalidated live on every match closure.",
+    "backToTournament": "Back to tournament",
+    "teamsCount": "{count, plural, one {# team} other {# teams}}",
+    "matchesCount": "{count, plural, one {# match} other {# matches}}",
+    "pointsRule": "Points: {win} / {draw} / {loss}",
+    "liveConnected": "Live updates active",
+    "tbdTeam": "TBD",
+    "formats": {
+      "LEAGUE": "League",
+      "KNOCKOUT": "Knockout"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "REGISTRATION": "Registration",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived"
+    },
+    "matchStatuses": {
+      "ALL": "All",
+      "SCHEDULED": "Scheduled",
+      "LIVE": "Live",
+      "FINISHED": "Finished",
+      "DISPUTED": "Disputed"
+    },
+    "tabs": {
+      "label": "Tournament sections",
+      "standings": "Standings",
+      "schedule": "Schedule",
+      "bracket": "Bracket",
+      "scorers": "Top Scorers",
+      "elo": "ELO"
+    },
+    "standings": {
+      "caption": "Official tournament standings",
+      "empty": "No teams registered in this tournament yet.",
+      "searchPlaceholder": "Search team…",
+      "colPos": "#",
+      "colTeam": "Team",
+      "colPlayed": "P",
+      "colWon": "W",
+      "colDrawn": "D",
+      "colLost": "L",
+      "colGoalsFor": "GF",
+      "colGoalsAgainst": "GA",
+      "colGoalDiff": "GD",
+      "colPoints": "Pts",
+      "colForm": "Form",
+      "form": {
+        "W": "W",
+        "D": "D",
+        "L": "L"
+      }
+    },
+    "scorers": {
+      "caption": "Top scorers and assist leaders",
+      "empty": "No goals or assists recorded yet.",
+      "searchPlaceholder": "Search player or team…",
+      "colRank": "#",
+      "colPlayer": "Player",
+      "colTeam": "Team",
+      "colGoals": "Goals",
+      "colAssists": "Assists",
+      "colYellow": "YC",
+      "colRed": "RC"
+    },
+    "elo": {
+      "caption": "Team ELO rankings",
+      "empty": "No ELO rankings available yet.",
+      "searchPlaceholder": "Search team…",
+      "colRank": "#",
+      "colTeam": "Team",
+      "colRating": "ELO",
+      "colCumulativeDelta": "Trend",
+      "colLastDelta": "Last match",
+      "colPeak": "Peak",
+      "colMatches": "Matches"
+    },
+    "schedule": {
+      "caption": "Tournament schedule and match results",
+      "empty": "No matches generated for this tournament yet.",
+      "searchPlaceholder": "Filter by team or round…",
+      "colRound": "Round",
+      "colMatch": "Matchup",
+      "colScore": "Score",
+      "colStatus": "Status",
+      "colAction": "Referee",
+      "roundLabel": "R{round} · L{leg}",
+      "openReferee": "Sheet"
+    },
+    "bracket": {
+      "empty": "No knockout bracket generated yet.",
+      "roundLabel": "Round {round}",
+      "finalLabel": "Final",
+      "semiFinalLabel": "Semi-finals",
+      "quarterFinalLabel": "Quarter-finals",
+      "seedBadge": "Seed #{seed}"
+    },
+    "teamProfile": {
+      "metaTitle": "{team} — {tournament} | Street-Fut",
+      "metaDescription": "Roster, stats, ELO rating, and match results for {team} in {tournament}.",
+      "rankLabel": "Position",
+      "pointsLabel": "Points",
+      "eloLabel": "ELO Rating",
+      "recordLabel": "Record (W-D-L)",
+      "rosterTitle": "Official Roster",
+      "rosterCaption": "Team player roster",
+      "rosterEmpty": "No players registered on this team yet.",
+      "colJersey": "#",
+      "colPlayer": "Player",
+      "colLicense": "License",
+      "matchesTitle": "Team Matches"
+    },
+    "playerProfile": {
+      "metaTitle": "{player} — {tournament} | Street-Fut",
+      "metaDescription": "Official player profile and stats for {player} ({team}) in {tournament}.",
+      "teamLabel": "Team",
+      "jerseyLabel": "Jersey",
+      "licenseLabel": "License code",
+      "notSpecified": "Not specified",
+      "goalsLabel": "Goals",
+      "assistsLabel": "Assists",
+      "yellowCardsLabel": "Yellow cards",
+      "redCardsLabel": "Red cards",
+      "rankLabel": "Scorer rank",
+      "unranked": "Unranked",
+      "viewTeam": "View team profile"
+    }
   },
   "referee": {
     "metaTitle": "Officiate match {id} — Street-Fut",
@@ -184,7 +341,153 @@
     "subtitle": "Manage leagues, registrations, schedules, referees, and printable PDF documents.",
     "authRequired": "Sign in to access the organizer dashboard.",
     "welcome": "Welcome, {name}",
-    "phaseNotice": "TanStack Table management views, team/referee rosters, and PDF downloads will land in Phases 2–4."
+    "phaseNotice": "Manage your organizations, tournaments, schedules, referees, and official documents.",
+    "org": {
+      "title": "Active Organization",
+      "activeBadge": "Active",
+      "noneSelected": "Create or select an organization to manage your tournaments.",
+      "selectLabel": "Switch organization",
+      "createHeading": "Create a new league / organization",
+      "nameLabel": "Organization name",
+      "namePlaceholder": "Urban League Paris",
+      "slugLabel": "URL slug",
+      "slugPlaceholder": "urban-league-paris",
+      "createButton": "Create organization",
+      "creating": "Creating…",
+      "createdNotice": "Organization created and activated.",
+      "error": "Unable to create or activate organization ({detail})."
+    },
+    "tournaments": {
+      "title": "Organization Tournaments",
+      "caption": "Server-paginated and sorted tournaments list",
+      "empty": "No tournaments in this organization yet.",
+      "searchPlaceholder": "Search by name, slug, or sport…",
+      "createHeading": "New Tournament",
+      "nameLabel": "Tournament name",
+      "namePlaceholder": "Summer Street Cup 2026",
+      "slugLabel": "Public slug",
+      "slugPlaceholder": "summer-street-cup-2026",
+      "sportLabel": "Sport / Game",
+      "sportPlaceholder": "5v5 Football",
+      "formatLabel": "Format",
+      "doubleRoundRobin": "Home & away double round-robin",
+      "createButton": "Create tournament",
+      "creating": "Creating…",
+      "createdNotice": "Tournament created successfully.",
+      "error": "Unable to create tournament ({detail}).",
+      "filterFormatAll": "All formats",
+      "colName": "Tournament",
+      "colFormat": "Format",
+      "colStatus": "Status",
+      "colSport": "Sport",
+      "colCreated": "Created",
+      "colActions": "Actions",
+      "manageAction": "Manage",
+      "publicPortalAction": "Public portal"
+    },
+    "members": {
+      "title": "Members & Invitations",
+      "subtitle": "Invite referees, captains, or co-organizers in the active language.",
+      "empty": "No members listed yet.",
+      "emailLabel": "Member email",
+      "emailPlaceholder": "referee@street-fut.local",
+      "roleLabel": "Organization role",
+      "inviteButton": "Send invitation",
+      "inviting": "Sending…",
+      "invitedNotice": "Invitation email sent (inspect in Mailpit locally).",
+      "error": "Unable to send invitation ({detail}).",
+      "roles": {
+        "organizer": "Organizer",
+        "referee": "Referee",
+        "captain": "Captain"
+      }
+    },
+    "ops": {
+      "backToDashboard": "Back to dashboard",
+      "metaTitle": "Manage {name} — Street-Fut",
+      "notFound": "Tournament not found or not owned by your active organization.",
+      "tabs": {
+        "label": "Tournament management",
+        "teams": "Teams & Rosters",
+        "schedule": "Schedule & Referees",
+        "documents": "PDF Documents",
+        "audit": "Disputes & Audit"
+      },
+      "teams": {
+        "addTeamHeading": "Register a Team",
+        "teamNameLabel": "Team name",
+        "teamNamePlaceholder": "FC Belleville",
+        "shortNameLabel": "Short code",
+        "shortNamePlaceholder": "BEL",
+        "seedLabel": "Seed (optional)",
+        "addTeamButton": "Add team",
+        "adding": "Adding…",
+        "addPlayerHeading": "Add a player to {team}",
+        "playerNameLabel": "Player name",
+        "playerNamePlaceholder": "Karim Benali",
+        "jerseyLabel": "Jersey #",
+        "licenseLabel": "License code",
+        "addPlayerButton": "Add player",
+        "generateLicensePdf": "License PDF",
+        "emptyTeams": "No teams registered yet. Add at least 2 teams to generate a schedule.",
+        "emptyPlayers": "No players on this roster yet.",
+        "selectTeamHint": "Select a team to manage its roster.",
+        "playersCount": "{count, plural, one {# player} other {# players}}"
+      },
+      "schedule": {
+        "generateButton": "Generate schedule",
+        "regenerateButton": "Regenerate scheduled matches",
+        "generating": "Generating…",
+        "generatedNotice": "{count, plural, one {# match generated.} other {# matches generated.}}",
+        "caption": "Tournament matches and referee assignments",
+        "empty": "No matches generated yet. Register at least 2 teams then generate the schedule.",
+        "colRound": "Round",
+        "colMatch": "Match",
+        "colScore": "Score",
+        "colStatus": "Status",
+        "colReferee": "Assigned Referee",
+        "colActions": "Actions",
+        "unassignedReferee": "Unassigned",
+        "openReferee": "Officiate",
+        "requestSheetPdf": "PDF"
+      },
+      "documents": {
+        "title": "Official PDF Documents Center",
+        "subtitle": "PDFs are generated in the active language ({locale}) via pg-boss and stored in PostgreSQL.",
+        "generateBracketButton": "Generate Bracket PDF ({locale})",
+        "generating": "Queuing…",
+        "caption": "Tournament PDF documents",
+        "empty": "No PDF documents generated for this tournament yet.",
+        "colFile": "File",
+        "colType": "Type",
+        "colLocale": "Locale",
+        "colStatus": "Status",
+        "colAction": "Download",
+        "download": "Download",
+        "types": {
+          "MATCH_SHEET": "Match sheet",
+          "PLAYER_LICENSE": "Player license",
+          "TOURNAMENT_BRACKET": "Tournament bracket"
+        }
+      },
+      "audit": {
+        "title": "Disputes & Post-Closure Corrections",
+        "subtitle": "Every post-closure correction is recorded in immutable audit_logs.",
+        "empty": "No finished or disputed matches yet.",
+        "selectMatchLabel": "Match to audit or correct",
+        "homeScoreLabel": "Home score",
+        "awayScoreLabel": "Away score",
+        "statusLabel": "Target status",
+        "reasonLabel": "Official reason (min. 5 characters)",
+        "reasonPlaceholder": "Score adjusted after reviewing the signed match sheet",
+        "submitCorrection": "Record correction",
+        "submitting": "Saving…",
+        "correctedNotice": "Correction saved and logged in audit_logs.",
+        "logsTitle": "Match audit_logs timeline",
+        "logsEmpty": "No audit entries for this match yet."
+      },
+      "error": "Operation rejected ({detail})."
+    }
   },
   "errors": {
     "notFoundTitle": "Page not found",

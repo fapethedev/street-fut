@@ -63,7 +63,7 @@ flowchart LR
 
 | Package | Rôle | Stack principale |
 | --- | --- | --- |
-| [`apps/web`](apps/web) | Frontend App Router multilingue, portail public SEO, arbitrage terrain & dashboard | Next.js 16.5, React 19, `next-intl` v4, Tailwind CSS 4, shadcn/ui, TanStack Query |
+| [`apps/web`](apps/web) | Frontend App Router multilingue, portail public SEO, arbitrage terrain & dashboard | Next.js 16.5, React 19, `next-intl` v4, Tailwind CSS 4, shadcn/ui, TanStack Query, TanStack Table v9, Serwist |
 | [`apps/api`](apps/api) | API REST/SSE modulaire, auth Better Auth, workers `pg-boss` et génération OpenAPI | NestJS 12 (ESM), Drizzle ORM, `pg-boss` v12, Better Auth, Zod 4, Scalar |
 | [`packages/shared`](packages/shared) | Constantes (`LOCALES`, statuts, files), schémas Zod, permissions RBAC et client HTTP typé | `openapi-typescript`, `openapi-fetch`, Zod 4, Better Auth Access Control |
 | [`.agents/skills`](.agents/skills) | Base de skills modulaires guidant les agents IA (indexés dans [`AGENTS.md`](AGENTS.md)) | Standard ouvert Agent Skills |
@@ -140,7 +140,8 @@ Toutes les commandes s'exécutent depuis la racine du dépôt :
 | `pnpm lint` | Lance `oxlint --type-aware` (`apps/api`), `eslint` (`apps/web`) et `tsc --noEmit` (`packages/shared`) |
 | `pnpm test` | Exécute les suites de tests unitaires Vitest sur les 3 packages |
 | `pnpm test:integration` | Exécute les tests d'intégration API Vitest + Testcontainers PostgreSQL 18 (compatible Podman rootless) |
-| `pnpm test:e2e` | Exécute les suites E2E (Supertest côté API, Playwright en Phase 4) |
+| `pnpm test:e2e` | Exécute les suites E2E complètes (Supertest côté API et Playwright Chromium multilingue/hors-ligne côté Web) |
+| `pnpm test:e2e:web` | Exécute uniquement la suite E2E Playwright (`apps/web/e2e/`) |
 | `pnpm db:generate` | Génère une nouvelle migration SQL Drizzle dans `apps/api/drizzle/` (`public` uniquement) |
 | `pnpm db:migrate` | Applique les migrations Drizzle sur PostgreSQL 18 |
 | `pnpm db:studio` | Ouvre Drizzle Studio |
@@ -189,4 +190,4 @@ Le dépôt suit le standard **Agent Skills** pour garantir la cohérence archite
 - [x] **Phase 1 — Socle, Skills, Auth, i18n & Contrats** : monorepo Turborepo/`pnpm`, `AGENTS.md` + 5 skills, PostgreSQL 18 + Mailpit (Podman/Docker Compose), schéma Drizzle initial (`public`) + isolation `pg-boss` (`pgboss`), Better Auth RBAC (`organization`/`admin`/`magicLink`), `next-intl` v4 + `proxy.ts` + `rewrites`, pipeline `@nestjs/swagger` -> Scalar -> `openapi-typescript`.
 - [x] **Phase 2 — Cœur métier & Tests SQL** : CRUD tournois/équipes/joueurs/matchs, génération *Round-Robin* et arbres éliminatoires (*seeding*), cycle de vie d'arbitrage idempotent + litiges & `audit_logs`, classements (H2H + forme), meilleurs buteurs & ELO par *Window Functions* SQL, tests d'intégration Vitest + Testcontainers PostgreSQL 18 (Podman rootless).
 - [x] **Phase 3 — Arbitrage PWA, Temps réel & PDF** : interface `/[locale]/referee/match/[id]` mobile-first hors-ligne avec Serwist (`public/sw.js` + file IndexedDB FIFO) et mutations optimistes TanStack Query, flux SSE live (`LISTEN/NOTIFY`), workers `pg-boss` v12 générant les PDF multilingues (`@react-pdf/renderer`, stockage PostgreSQL `bytea`), e-mails localisés et revalidation Next.js 16 (`/internal/revalidate`).
-- [ ] **Phase 4 — Portail public & E2E** : pages publiques SSR/ISR (`revalidateTag` + `hreflang`), tableaux TanStack Table, back-office `/[locale]/dashboard` et suite Playwright complète (changement de langue et simulation hors-ligne).
+- [x] **Phase 4 — Portail public & E2E** : pages publiques SSR/ISR (`'use cache'`, `revalidateTag`, `hreflang`, fiches équipes/joueurs et `/sitemap.xml`), tableaux TanStack Table v9, back-office organisateur `/[locale]/dashboard` (organisations, tournois triés serveur, inscriptions, arbitres, PDF, litiges/audit et invitations) et suite E2E Playwright Chromium (bascule `fr`/`en` et arbitrage mobile hors-ligne Serwist).

@@ -15,6 +15,7 @@ import {
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { getServerAuthContext } from '@/lib/api-server';
+import { getCachedPublicTournaments } from '@/lib/public-tournaments-cache';
 
 async function ServerSessionSummary({ locale }: { locale: AppLocale }) {
   const [t, authContext] = await Promise.all([
@@ -42,6 +43,54 @@ async function ServerSessionSummary({ locale }: { locale: AppLocale }) {
   }
 
   return <p className="text-sm text-muted-foreground">{t('sessionAnonymous')}</p>;
+}
+
+async function PublicTournamentsGrid({ locale }: { locale: AppLocale }) {
+  const [tHome, tTour, tournaments] = await Promise.all([
+    getTranslations('common.home.publicTournaments'),
+    getTranslations('tournaments'),
+    getCachedPublicTournaments(6, locale),
+  ]);
+
+  if (tournaments.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
+        {tHome('empty')}
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {tournaments.map((tour) => (
+        <Card key={tour.id} className="flex flex-col justify-between">
+          <CardHeader className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="default">{tTour(`formats.${tour.format}`)}</Badge>
+              <Badge variant="secondary">
+                {tTour(`statuses.${tour.status}`)}
+              </Badge>
+              <Badge variant="outline">{tour.sportOrGame}</Badge>
+            </div>
+            <CardTitle className="text-base">{tour.name}</CardTitle>
+            {tour.description && (
+              <CardDescription className="line-clamp-2">
+                {tour.description}
+              </CardDescription>
+            )}
+          </CardHeader>
+          <CardContent>
+            <Link
+              href={`/tournaments/${tour.slug}`}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {tHome('viewPortal')}
+            </Link>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
 }
 
 export default async function HomePage() {
@@ -78,19 +127,23 @@ export default async function HomePage() {
           >
             {t('actions.openDashboard')}
           </Link>
-          <Link
-            href="/tournaments/demo-cup"
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            {t('actions.previewTournament')}
-          </Link>
-          <Link
-            href="/referee/match/demo-match"
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            {t('actions.previewReferee')}
-          </Link>
         </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold tracking-tight text-foreground">
+          {t('home.publicTournaments.heading')}
+        </h2>
+        <Suspense
+          fallback={
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="h-36 animate-pulse rounded-xl bg-muted/40" />
+              <div className="h-36 animate-pulse rounded-xl bg-muted/40" />
+            </div>
+          }
+        >
+          <PublicTournamentsGrid locale={locale} />
+        </Suspense>
       </section>
 
       <section className="grid gap-6 md:grid-cols-3">
@@ -132,16 +185,16 @@ export default async function HomePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-2 text-sm">
             <Link
-              href="/tournaments/demo-cup"
+              href="/dashboard"
               className="text-primary underline-offset-4 hover:underline"
             >
-              {t('actions.previewTournament')}
+              {t('actions.openDashboard')}
             </Link>
             <Link
-              href="/referee/match/demo-match"
+              href="/auth/login"
               className="text-primary underline-offset-4 hover:underline"
             >
-              {t('actions.previewReferee')}
+              {t('actions.signIn')}
             </Link>
           </CardContent>
         </Card>

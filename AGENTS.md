@@ -24,7 +24,8 @@ Plateforme multilingue (`fr`, `en`) de gestion de tournois et de ligues (**Sport
 | `pnpm lint` | Lint oxlint (`apps/api`) et ESLint (`apps/web`) |
 | `pnpm test` | Exécute les tests unitaires Vitest du monorepo |
 | `pnpm test:integration` | Exécute les tests d'intégration API Vitest + Testcontainers PostgreSQL 18 sur Podman/OCI |
-| `pnpm test:e2e` | Exécute les suites E2E (Supertest / Playwright) |
+| `pnpm test:e2e` | Exécute les suites E2E (Supertest côté API + Playwright Chromium côté Web) |
+| `pnpm test:e2e:web` | Exécute uniquement la suite E2E Playwright (`apps/web/e2e/`) |
 | `pnpm db:generate` | Génère une migration Drizzle SQL dans `apps/api/drizzle/` (`public` uniquement) |
 | `pnpm db:migrate` | Applique les migrations Drizzle sur PostgreSQL |
 | `pnpm db:studio` | Ouvre Drizzle Studio |
@@ -46,7 +47,7 @@ Plateforme multilingue (`fr`, `en`) de gestion de tournois et de ligues (**Sport
 ## Workflow Git & Conventions de commits
 
 1. **Modèle de branches** :
-   - `master` : branche stable, mise à jour **uniquement** par merge de `develop` (`git merge --no-ff develop`) une fois une phase complète terminée et explicitement approuvée.
+   - `master` : branche stable, mise à jour **uniquement via Pull Request sur GitHub depuis `develop`** une fois une phase complète terminée et explicitement approuvée. Ne jamais merger localement `develop` dans `master`.
    - `develop` : branche d'intégration continue créée depuis `master`.
    - **Une branche par étape et par feature** créée depuis `develop` (`feat/...`, `fix/...`, `chore/...`, `test/...`), vérifiée (`build`, `typecheck`, `lint`, `test`, `openapi:generate`), puis mergée dans `develop` avec `git merge --no-ff` et supprimée localement (`git branch -d`).
 2. **Messages de commit (Conventional Commits stricts)** :

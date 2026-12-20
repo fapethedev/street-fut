@@ -12,7 +12,9 @@
     "SMTP_PORT",
     "SMTP_FROM",
     "REVALIDATE_SECRET",
-    "PGBOSS_ENABLED"
+    "PGBOSS_ENABLED",
+    "REALTIME_ENABLED",
+    "NEXT_PUBLIC_SW_ENABLED"
   ],
   "tasks": {
     "build": {
@@ -30,7 +32,12 @@
       "dependsOn": ["^build"]
     },
     "test:e2e": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "@street-fut/web#test:e2e": {
+      "dependsOn": ["build", "@street-fut/api#build"],
+      "cache": false
     },
     "format": {
       "cache": false

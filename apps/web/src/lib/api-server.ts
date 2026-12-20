@@ -63,3 +63,21 @@ export async function getServerMatchDetail(matchId: string, locale: AppLocale) {
     return null;
   }
 }
+
+export async function getServerTournamentBySlug(
+  slug: string,
+  locale: AppLocale,
+) {
+  try {
+    const api = await createServerApiClient(locale);
+    const { data, response } = await api.GET('/api/tournaments/{slug}', {
+      params: { path: { slug } },
+    });
+    if (response.ok && data) {
+      return data;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
