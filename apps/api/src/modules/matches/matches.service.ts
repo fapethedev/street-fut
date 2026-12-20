@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   JOB_QUEUES,
+  TEAM_REQUIRED_SCORING_EVENTS,
   type CorrectMatchInput,
   type CreateMatchEventInput,
   type DisputeMatchInput,
@@ -31,8 +32,6 @@ import {
   type MatchRow,
 } from './matches.repository.js';
 
-const SCORING_EVENT_TYPES = new Set(['GOAL', 'PENALTY_SCORED', 'OWN_GOAL']);
-
 export function toMatchDto(row: MatchRow): MatchDto {
   return {
     id: row.id,
@@ -52,6 +51,7 @@ export function toMatchDto(row: MatchRow): MatchDto {
     status: row.status,
     homeScore: row.homeScore,
     awayScore: row.awayScore,
+    periodScores: row.periodScores ?? [],
     scheduledAt: row.scheduledAt ? row.scheduledAt.toISOString() : null,
     startedAt: row.startedAt ? row.startedAt.toISOString() : null,
     finishedAt: row.finishedAt ? row.finishedAt.toISOString() : null,
@@ -137,6 +137,9 @@ export class MatchesService {
       tournamentName: context.tournamentName,
       tournamentSlug: context.tournamentSlug,
       tournamentFormat: context.tournamentFormat,
+      sportCategory: context.sportCategory,
+      sportVariant: context.sportVariant,
+      rulesConfig: context.rulesConfig,
       refereeName: participants.refereeName,
       homeTeam: participants.homeTeam,
       awayTeam: participants.awayTeam,
@@ -219,6 +222,15 @@ export class MatchesService {
       );
     }
 
+    if (
+      context.rulesConfig?.allowedEvents &&
+      !context.rulesConfig.allowedEvents.includes(input.type)
+    ) {
+      throw new BadRequestException(
+        `Event type "${input.type}" is not enabled for sport variant "${context.sportVariant}"`,
+      );
+    }
+
     if (input.teamId) {
       if (
         input.teamId !== context.match.homeTeamId &&
@@ -228,7 +240,7 @@ export class MatchesService {
           'Event teamId must belong to one of the two teams playing this match',
         );
       }
-    } else if (SCORING_EVENT_TYPES.has(input.type)) {
+    } else if (TEAM_REQUIRED_SCORING_EVENTS.has(input.type)) {
       throw new BadRequestException(
         `Event type "${input.type}" requires a teamId`,
       );
@@ -485,13 +497,17 @@ export class MatchesService {
       );
     }
 
+    const drawDisallowed =
+      context.tournamentFormat === 'KNOCKOUT' ||
+      context.rulesConfig?.allowDraw === false;
+
     if (
-      context.tournamentFormat === 'KNOCKOUT' &&
+      drawDisallowed &&
       context.match.homeScore === context.match.awayScore &&
       !input.winnerTeamId
     ) {
       throw new BadRequestException(
-        'Knockout match ending in a draw requires an explicit winnerTeamId',
+        'A match that cannot end in a draw requires an explicit winnerTeamId',
       );
     }
 

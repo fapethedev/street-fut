@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import {
+  sportCategorySchema,
+  sportRulesConfigPatchSchema,
+  sportVariantSchema,
+} from '../sports/schemas.js';
+import {
   localeSchema,
   paginationQuerySchema,
   tournamentFormatSchema,
@@ -24,12 +29,15 @@ export const createTournamentSchema = z
     slug: tournamentSlugSchema,
     description: z.string().trim().max(2000).nullable().optional(),
     sportOrGame: z.string().trim().min(2).max(80).default('football'),
+    sportCategory: sportCategorySchema.optional(),
+    sportVariant: sportVariantSchema.default('football_5v5'),
+    rulesConfig: sportRulesConfigPatchSchema.optional(),
     format: tournamentFormatSchema.default('LEAGUE'),
     defaultLocale: localeSchema.default('fr'),
     isDoubleRoundRobin: z.boolean().default(false),
-    pointsWin: z.number().int().min(0).max(100).default(3),
-    pointsDraw: z.number().int().min(0).max(100).default(1),
-    pointsLoss: z.number().int().min(0).max(100).default(0),
+    pointsWin: z.number().int().min(0).max(100).optional(),
+    pointsDraw: z.number().int().min(0).max(100).optional(),
+    pointsLoss: z.number().int().min(0).max(100).optional(),
     eloKFactor: z.number().int().min(1).max(200).default(32),
     startsAt: z.iso.datetime().nullable().optional(),
     endsAt: z.iso.datetime().nullable().optional(),
@@ -49,6 +57,9 @@ export const updateTournamentSchema = z
     slug: tournamentSlugSchema,
     description: z.string().trim().max(2000).nullable(),
     sportOrGame: z.string().trim().min(2).max(80),
+    sportCategory: sportCategorySchema,
+    sportVariant: sportVariantSchema,
+    rulesConfig: sportRulesConfigPatchSchema,
     format: tournamentFormatSchema,
     status: tournamentStatusSchema,
     defaultLocale: localeSchema,
@@ -80,6 +91,8 @@ export type SortOrder = (typeof SORT_ORDERS)[number];
 export const listTournamentsQuerySchema = paginationQuerySchema.extend({
   status: tournamentStatusSchema.optional(),
   format: tournamentFormatSchema.optional(),
+  sportCategory: sportCategorySchema.optional(),
+  sportVariant: sportVariantSchema.optional(),
   organizationId: z.string().trim().min(1).optional(),
   search: z.string().trim().min(1).max(100).optional(),
   sortBy: z.enum(TOURNAMENT_SORT_FIELDS).default('createdAt'),

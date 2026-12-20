@@ -118,6 +118,31 @@
       "LEAGUE": "League",
       "KNOCKOUT": "Knockout"
     },
+    "sports": {
+      "categories": {
+        "FOOTBALL": "Football",
+        "BASKETBALL": "Basketball",
+        "VOLLEYBALL": "Volleyball",
+        "HANDBALL": "Handball"
+      },
+      "variants": {
+        "football_11v11": "Football 11v11",
+        "futsal": "Futsal",
+        "beach_soccer": "Beach Soccer",
+        "super_7": "Super 7",
+        "football_5v5": "5-a-side Football",
+        "basketball_5v5": "Basketball 5v5",
+        "basketball_3v3": "Basketball 3x3",
+        "basketball_1v1": "Basketball 1v1",
+        "beach_volley": "Beach Volleyball",
+        "soft_volley": "Soft Volleyball",
+        "snow_volley": "Snow Volleyball",
+        "handball_7v7": "Handball 7v7",
+        "beach_hand": "Beach Handball",
+        "handball_4v4": "Handball 4v4",
+        "handball_11v11": "Field Handball 11v11"
+      }
+    },
     "statuses": {
       "DRAFT": "Draft",
       "REGISTRATION": "Registration",
@@ -274,11 +299,33 @@
       "PENALTY_SCORED": "Penalty scored",
       "PENALTY_MISSED": "Penalty missed",
       "OWN_GOAL": "Own goal",
+      "SUBSTITUTION": "Substitution",
       "PERIOD_START": "Period start",
       "PERIOD_END": "Period end",
       "MATCH_START": "Kick-off",
       "MATCH_END": "Full time",
-      "CUSTOM": "Other"
+      "TIMEOUT": "Timeout",
+      "CUSTOM": "Other",
+      "FREE_THROW_1PT": "Free throw (+1)",
+      "FIELD_GOAL_2PT": "2-pointer (+2)",
+      "THREE_POINTER_3PT": "3-pointer (+3)",
+      "REBOUND": "Rebound",
+      "STEAL": "Steal",
+      "BLOCK": "Block",
+      "PERSONAL_FOUL": "Personal foul",
+      "TECHNICAL_FOUL": "Technical foul",
+      "UNSPORTSMANLIKE_FOUL": "Unsportsmanlike foul",
+      "POINT_SCORED": "Point (+1)",
+      "ACE": "Ace (+1)",
+      "BLOCK_POINT": "Block point (+1)",
+      "ATTACK_KILL": "Attack kill (+1)",
+      "SERVICE_ERROR": "Service error",
+      "SET_END": "Close set",
+      "DOUBLE_GOAL_2PT": "2-pt goal (+2)",
+      "SEVEN_METER_SCORED": "7m scored",
+      "SEVEN_METER_MISSED": "7m missed",
+      "TWO_MINUTE_SUSPENSION": "2-min suspension",
+      "BLUE_CARD": "Blue card"
     },
     "pad": {
       "title": "2-Tap Quick Entry",

@@ -118,6 +118,31 @@
       "LEAGUE": "Championnat",
       "KNOCKOUT": "Élimination directe"
     },
+    "sports": {
+      "categories": {
+        "FOOTBALL": "Football",
+        "BASKETBALL": "Basketball",
+        "VOLLEYBALL": "Volleyball",
+        "HANDBALL": "Handball"
+      },
+      "variants": {
+        "football_11v11": "Football 11 vs 11",
+        "futsal": "Futsal",
+        "beach_soccer": "Beach Soccer",
+        "super_7": "Super 7",
+        "football_5v5": "Foot à 5",
+        "basketball_5v5": "Basketball 5 vs 5",
+        "basketball_3v3": "Basketball 3 vs 3",
+        "basketball_1v1": "Basketball 1 vs 1",
+        "beach_volley": "Beach Volley",
+        "soft_volley": "Soft Volley",
+        "snow_volley": "Snow Volley",
+        "handball_7v7": "Handball 7 vs 7",
+        "beach_hand": "Beach Handball",
+        "handball_4v4": "Handball 4 vs 4",
+        "handball_11v11": "Handball à 11"
+      }
+    },
     "statuses": {
       "DRAFT": "Brouillon",
       "REGISTRATION": "Inscriptions",
@@ -274,11 +299,33 @@
       "PENALTY_SCORED": "Penalty marqué",
       "PENALTY_MISSED": "Penalty manqué",
       "OWN_GOAL": "But c.s.c.",
+      "SUBSTITUTION": "Remplacement",
       "PERIOD_START": "Début période",
       "PERIOD_END": "Fin période",
       "MATCH_START": "Coup d'envoi",
       "MATCH_END": "Fin du match",
-      "CUSTOM": "Autre"
+      "TIMEOUT": "Temps mort",
+      "CUSTOM": "Autre",
+      "FREE_THROW_1PT": "Lancer franc (+1)",
+      "FIELD_GOAL_2PT": "Panier (+2)",
+      "THREE_POINTER_3PT": "Tir 3 pts (+3)",
+      "REBOUND": "Rebond",
+      "STEAL": "Interception",
+      "BLOCK": "Contre",
+      "PERSONAL_FOUL": "Faute",
+      "TECHNICAL_FOUL": "Faute technique",
+      "UNSPORTSMANLIKE_FOUL": "Faute antisportive",
+      "POINT_SCORED": "Point (+1)",
+      "ACE": "Ace (+1)",
+      "BLOCK_POINT": "Contre gagnant (+1)",
+      "ATTACK_KILL": "Smash (+1)",
+      "SERVICE_ERROR": "Faute service",
+      "SET_END": "Clôturer le set",
+      "DOUBLE_GOAL_2PT": "But double (+2)",
+      "SEVEN_METER_SCORED": "Jet 7m marqué",
+      "SEVEN_METER_MISSED": "Jet 7m manqué",
+      "TWO_MINUTE_SUSPENSION": "Exclusion 2 min",
+      "BLUE_CARD": "Carton bleu"
     },
     "pad": {
       "title": "Saisie rapide en 2 actions",

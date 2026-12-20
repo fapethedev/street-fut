@@ -1,3 +1,4 @@
+import { getDefaultRulesForVariant } from '@street-fut/shared';
 import { describe, expect, it } from 'vitest';
 import {
   applyOptimisticEvent,
@@ -13,6 +14,9 @@ function makeMatch(): MatchDetail {
     tournamentName: 'Street Cup',
     tournamentSlug: 'street-cup',
     tournamentFormat: 'LEAGUE',
+    sportCategory: 'FOOTBALL',
+    sportVariant: 'football_5v5',
+    rulesConfig: getDefaultRulesForVariant('football_5v5'),
     homeTeamId: 'team-h',
     awayTeamId: 'team-a',
     winnerTeamId: null,
@@ -26,6 +30,7 @@ function makeMatch(): MatchDetail {
     status: 'LIVE',
     homeScore: 0,
     awayScore: 0,
+    periodScores: [],
     scheduledAt: null,
     startedAt: '2026-12-18T12:00:00.000Z',
     finishedAt: null,
@@ -86,6 +91,29 @@ describe('referee optimistic helpers', () => {
       'optimistic:00000000-0000-4000-8000-000000000001',
     );
     expect(match.homeScore).toBe(0);
+    expect(match.awayScore).toBe(2);
+  });
+
+  it('computes basketball 3v3 optimistic points (+2 / +3) accurately', () => {
+    let match: MatchDetail = {
+      ...makeMatch(),
+      sportCategory: 'BASKETBALL',
+      sportVariant: 'basketball_3v3',
+      rulesConfig: getDefaultRulesForVariant('basketball_3v3'),
+    };
+    match = applyOptimisticEvent(match, {
+      clientEventId: '00000000-0000-4000-8000-000000000011',
+      type: 'THREE_POINTER_3PT',
+      teamId: 'team-h',
+      minute: 2,
+    });
+    match = applyOptimisticEvent(match, {
+      clientEventId: '00000000-0000-4000-8000-000000000012',
+      type: 'FIELD_GOAL_2PT',
+      teamId: 'team-a',
+      minute: 3,
+    });
+    expect(match.homeScore).toBe(3);
     expect(match.awayScore).toBe(2);
   });
 

@@ -204,6 +204,45 @@
             }
           },
           {
+            "name": "sportCategory",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FOOTBALL",
+                "BASKETBALL",
+                "VOLLEYBALL",
+                "HANDBALL"
+              ]
+            }
+          },
+          {
+            "name": "sportVariant",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "football_11v11",
+                "futsal",
+                "beach_soccer",
+                "super_7",
+                "football_5v5",
+                "basketball_5v5",
+                "basketball_3v3",
+                "basketball_1v1",
+                "beach_volley",
+                "soft_volley",
+                "snow_volley",
+                "handball_7v7",
+                "beach_hand",
+                "handball_4v4",
+                "handball_11v11"
+              ]
+            }
+          },
+          {
             "name": "organizationId",
             "required": false,
             "in": "query",
@@ -300,6 +339,194 @@
                     "minLength": 2,
                     "maxLength": 80
                   },
+                  "sportCategory": {
+                    "type": "string",
+                    "enum": [
+                      "FOOTBALL",
+                      "BASKETBALL",
+                      "VOLLEYBALL",
+                      "HANDBALL"
+                    ]
+                  },
+                  "sportVariant": {
+                    "default": "football_5v5",
+                    "type": "string",
+                    "enum": [
+                      "football_11v11",
+                      "futsal",
+                      "beach_soccer",
+                      "super_7",
+                      "football_5v5",
+                      "basketball_5v5",
+                      "basketball_3v3",
+                      "basketball_1v1",
+                      "beach_volley",
+                      "soft_volley",
+                      "snow_volley",
+                      "handball_7v7",
+                      "beach_hand",
+                      "handball_4v4",
+                      "handball_11v11"
+                    ]
+                  },
+                  "rulesConfig": {
+                    "type": "object",
+                    "properties": {
+                      "scoringMode": {
+                        "type": "string",
+                        "enum": [
+                          "GOALS",
+                          "POINTS",
+                          "SETS"
+                        ]
+                      },
+                      "periodsCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "periodDurationMinutes": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60
+                      },
+                      "targetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "setsToWin": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3
+                      },
+                      "winByTwo": {
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "tieBreakTargetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      },
+                      "allowDraw": {
+                        "type": "boolean"
+                      },
+                      "hasOvertime": {
+                        "type": "boolean"
+                      },
+                      "hasShootout": {
+                        "type": "boolean"
+                      },
+                      "startersCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 15
+                      },
+                      "maxSubstitutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "pointsWin": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsDraw": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsLoss": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "allowedEvents": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "GOAL",
+                            "ASSIST",
+                            "YELLOW_CARD",
+                            "RED_CARD",
+                            "PENALTY_SCORED",
+                            "PENALTY_MISSED",
+                            "OWN_GOAL",
+                            "SUBSTITUTION",
+                            "PERIOD_START",
+                            "PERIOD_END",
+                            "MATCH_START",
+                            "MATCH_END",
+                            "TIMEOUT",
+                            "CUSTOM",
+                            "FREE_THROW_1PT",
+                            "FIELD_GOAL_2PT",
+                            "THREE_POINTER_3PT",
+                            "REBOUND",
+                            "STEAL",
+                            "BLOCK",
+                            "PERSONAL_FOUL",
+                            "TECHNICAL_FOUL",
+                            "UNSPORTSMANLIKE_FOUL",
+                            "POINT_SCORED",
+                            "ACE",
+                            "BLOCK_POINT",
+                            "ATTACK_KILL",
+                            "SERVICE_ERROR",
+                            "SET_END",
+                            "DOUBLE_GOAL_2PT",
+                            "SEVEN_METER_SCORED",
+                            "SEVEN_METER_MISSED",
+                            "TWO_MINUTE_SUSPENSION",
+                            "BLUE_CARD"
+                          ]
+                        }
+                      },
+                      "disciplinary": {
+                        "type": "object",
+                        "properties": {
+                          "yellowCardsForSuspension": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "directRedSuspensionMatches": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "blueCardSuspensionMatches": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "twoMinuteExclusionsForRed": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          "personalFoulsLimit": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          }
+                        }
+                      }
+                    }
+                  },
                   "format": {
                     "default": "LEAGUE",
                     "type": "string",
@@ -321,19 +548,16 @@
                     "type": "boolean"
                   },
                   "pointsWin": {
-                    "default": 3,
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100
                   },
                   "pointsDraw": {
-                    "default": 1,
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100
                   },
                   "pointsLoss": {
-                    "default": 0,
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100
@@ -395,6 +619,31 @@
           }
         ],
         "summary": "Create a tournament within the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/sports/presets": {
+      "get": {
+        "operationId": "listSportPresets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SportPresetDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List all configurable multi-sport disciplines and their 15 JSONB rule presets",
         "tags": [
           "tournaments"
         ]
@@ -479,6 +728,193 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 80
+                  },
+                  "sportCategory": {
+                    "type": "string",
+                    "enum": [
+                      "FOOTBALL",
+                      "BASKETBALL",
+                      "VOLLEYBALL",
+                      "HANDBALL"
+                    ]
+                  },
+                  "sportVariant": {
+                    "type": "string",
+                    "enum": [
+                      "football_11v11",
+                      "futsal",
+                      "beach_soccer",
+                      "super_7",
+                      "football_5v5",
+                      "basketball_5v5",
+                      "basketball_3v3",
+                      "basketball_1v1",
+                      "beach_volley",
+                      "soft_volley",
+                      "snow_volley",
+                      "handball_7v7",
+                      "beach_hand",
+                      "handball_4v4",
+                      "handball_11v11"
+                    ]
+                  },
+                  "rulesConfig": {
+                    "type": "object",
+                    "properties": {
+                      "scoringMode": {
+                        "type": "string",
+                        "enum": [
+                          "GOALS",
+                          "POINTS",
+                          "SETS"
+                        ]
+                      },
+                      "periodsCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "periodDurationMinutes": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60
+                      },
+                      "targetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "setsToWin": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3
+                      },
+                      "winByTwo": {
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "tieBreakTargetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      },
+                      "allowDraw": {
+                        "type": "boolean"
+                      },
+                      "hasOvertime": {
+                        "type": "boolean"
+                      },
+                      "hasShootout": {
+                        "type": "boolean"
+                      },
+                      "startersCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 15
+                      },
+                      "maxSubstitutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "pointsWin": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsDraw": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsLoss": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "allowedEvents": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "GOAL",
+                            "ASSIST",
+                            "YELLOW_CARD",
+                            "RED_CARD",
+                            "PENALTY_SCORED",
+                            "PENALTY_MISSED",
+                            "OWN_GOAL",
+                            "SUBSTITUTION",
+                            "PERIOD_START",
+                            "PERIOD_END",
+                            "MATCH_START",
+                            "MATCH_END",
+                            "TIMEOUT",
+                            "CUSTOM",
+                            "FREE_THROW_1PT",
+                            "FIELD_GOAL_2PT",
+                            "THREE_POINTER_3PT",
+                            "REBOUND",
+                            "STEAL",
+                            "BLOCK",
+                            "PERSONAL_FOUL",
+                            "TECHNICAL_FOUL",
+                            "UNSPORTSMANLIKE_FOUL",
+                            "POINT_SCORED",
+                            "ACE",
+                            "BLOCK_POINT",
+                            "ATTACK_KILL",
+                            "SERVICE_ERROR",
+                            "SET_END",
+                            "DOUBLE_GOAL_2PT",
+                            "SEVEN_METER_SCORED",
+                            "SEVEN_METER_MISSED",
+                            "TWO_MINUTE_SUSPENSION",
+                            "BLUE_CARD"
+                          ]
+                        }
+                      },
+                      "disciplinary": {
+                        "type": "object",
+                        "properties": {
+                          "yellowCardsForSuspension": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "directRedSuspensionMatches": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "blueCardSuspensionMatches": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "twoMinuteExclusionsForRed": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          "personalFoulsLimit": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          }
+                        }
+                      }
+                    }
                   },
                   "format": {
                     "type": "string",
@@ -1407,11 +1843,33 @@
                       "PENALTY_SCORED",
                       "PENALTY_MISSED",
                       "OWN_GOAL",
+                      "SUBSTITUTION",
                       "PERIOD_START",
                       "PERIOD_END",
                       "MATCH_START",
                       "MATCH_END",
-                      "CUSTOM"
+                      "TIMEOUT",
+                      "CUSTOM",
+                      "FREE_THROW_1PT",
+                      "FIELD_GOAL_2PT",
+                      "THREE_POINTER_3PT",
+                      "REBOUND",
+                      "STEAL",
+                      "BLOCK",
+                      "PERSONAL_FOUL",
+                      "TECHNICAL_FOUL",
+                      "UNSPORTSMANLIKE_FOUL",
+                      "POINT_SCORED",
+                      "ACE",
+                      "BLOCK_POINT",
+                      "ATTACK_KILL",
+                      "SERVICE_ERROR",
+                      "SET_END",
+                      "DOUBLE_GOAL_2PT",
+                      "SEVEN_METER_SCORED",
+                      "SEVEN_METER_MISSED",
+                      "TWO_MINUTE_SUSPENSION",
+                      "BLUE_CARD"
                     ]
                   },
                   "teamId": {
@@ -2613,6 +3071,180 @@
           "timestamp"
         ]
       },
+      "DisciplinaryRulesDto": {
+        "type": "object",
+        "properties": {
+          "yellowCardsForSuspension": {
+            "type": "number",
+            "nullable": true,
+            "example": 3
+          },
+          "directRedSuspensionMatches": {
+            "type": "number",
+            "example": 1
+          },
+          "blueCardSuspensionMatches": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "twoMinuteExclusionsForRed": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "personalFoulsLimit": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "yellowCardsForSuspension",
+          "directRedSuspensionMatches",
+          "blueCardSuspensionMatches",
+          "twoMinuteExclusionsForRed",
+          "personalFoulsLimit"
+        ]
+      },
+      "SportRulesConfigDto": {
+        "type": "object",
+        "properties": {
+          "scoringMode": {
+            "type": "string",
+            "enum": [
+              "GOALS",
+              "POINTS",
+              "SETS"
+            ],
+            "example": "GOALS"
+          },
+          "periodsCount": {
+            "type": "number",
+            "example": 2
+          },
+          "periodDurationMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 15
+          },
+          "targetScore": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "setsToWin": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "winByTwo": {
+            "type": "boolean",
+            "example": false
+          },
+          "tieBreakTargetScore": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "allowDraw": {
+            "type": "boolean",
+            "example": true
+          },
+          "hasOvertime": {
+            "type": "boolean",
+            "example": false
+          },
+          "hasShootout": {
+            "type": "boolean",
+            "example": true
+          },
+          "startersCount": {
+            "type": "number",
+            "example": 5
+          },
+          "maxSubstitutes": {
+            "type": "number",
+            "example": 3
+          },
+          "pointsWin": {
+            "type": "number",
+            "example": 3
+          },
+          "pointsDraw": {
+            "type": "number",
+            "example": 1
+          },
+          "pointsLoss": {
+            "type": "number",
+            "example": 0
+          },
+          "allowedEvents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GOAL",
+                "ASSIST",
+                "YELLOW_CARD",
+                "RED_CARD",
+                "PENALTY_SCORED",
+                "PENALTY_MISSED",
+                "OWN_GOAL",
+                "SUBSTITUTION",
+                "PERIOD_START",
+                "PERIOD_END",
+                "MATCH_START",
+                "MATCH_END",
+                "TIMEOUT",
+                "CUSTOM",
+                "FREE_THROW_1PT",
+                "FIELD_GOAL_2PT",
+                "THREE_POINTER_3PT",
+                "REBOUND",
+                "STEAL",
+                "BLOCK",
+                "PERSONAL_FOUL",
+                "TECHNICAL_FOUL",
+                "UNSPORTSMANLIKE_FOUL",
+                "POINT_SCORED",
+                "ACE",
+                "BLOCK_POINT",
+                "ATTACK_KILL",
+                "SERVICE_ERROR",
+                "SET_END",
+                "DOUBLE_GOAL_2PT",
+                "SEVEN_METER_SCORED",
+                "SEVEN_METER_MISSED",
+                "TWO_MINUTE_SUSPENSION",
+                "BLUE_CARD"
+              ]
+            }
+          },
+          "disciplinary": {
+            "$ref": "#/components/schemas/DisciplinaryRulesDto"
+          }
+        },
+        "required": [
+          "scoringMode",
+          "periodsCount",
+          "periodDurationMinutes",
+          "targetScore",
+          "setsToWin",
+          "winByTwo",
+          "tieBreakTargetScore",
+          "allowDraw",
+          "hasOvertime",
+          "hasShootout",
+          "startersCount",
+          "maxSubstitutes",
+          "pointsWin",
+          "pointsDraw",
+          "pointsLoss",
+          "allowedEvents",
+          "disciplinary"
+        ]
+      },
       "TournamentDto": {
         "type": "object",
         "properties": {
@@ -2638,6 +3270,40 @@
           "sportOrGame": {
             "type": "string",
             "example": "football"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "rulesConfig": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
           },
           "format": {
             "type": "string",
@@ -2712,6 +3378,9 @@
           "slug",
           "description",
           "sportOrGame",
+          "sportCategory",
+          "sportVariant",
+          "rulesConfig",
           "format",
           "status",
           "defaultLocale",
@@ -2755,6 +3424,64 @@
           "total"
         ]
       },
+      "SportPresetDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ]
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ]
+          },
+          "labelFr": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "descriptionFr": {
+            "type": "string"
+          },
+          "descriptionEn": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
+          }
+        },
+        "required": [
+          "category",
+          "variant",
+          "labelFr",
+          "labelEn",
+          "descriptionFr",
+          "descriptionEn",
+          "rules"
+        ]
+      },
       "TournamentDetailDto": {
         "type": "object",
         "properties": {
@@ -2780,6 +3507,40 @@
           "sportOrGame": {
             "type": "string",
             "example": "football"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "rulesConfig": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
           },
           "format": {
             "type": "string",
@@ -2862,6 +3623,9 @@
           "slug",
           "description",
           "sportOrGame",
+          "sportCategory",
+          "sportVariant",
+          "rulesConfig",
           "format",
           "status",
           "defaultLocale",
@@ -3078,6 +3842,33 @@
           "updatedAt"
         ]
       },
+      "PeriodScoreDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "number",
+            "example": 1
+          },
+          "home": {
+            "type": "number",
+            "example": 21
+          },
+          "away": {
+            "type": "number",
+            "example": 18
+          },
+          "completed": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "period",
+          "home",
+          "away",
+          "completed"
+        ]
+      },
       "MatchDto": {
         "type": "object",
         "properties": {
@@ -3151,6 +3942,12 @@
             "type": "number",
             "example": 0
           },
+          "periodScores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodScoreDto"
+            }
+          },
           "scheduledAt": {
             "type": "string",
             "nullable": true,
@@ -3190,6 +3987,7 @@
           "status",
           "homeScore",
           "awayScore",
+          "periodScores",
           "scheduledAt",
           "startedAt",
           "finishedAt",
@@ -3289,11 +4087,33 @@
               "PENALTY_SCORED",
               "PENALTY_MISSED",
               "OWN_GOAL",
+              "SUBSTITUTION",
               "PERIOD_START",
               "PERIOD_END",
               "MATCH_START",
               "MATCH_END",
-              "CUSTOM"
+              "TIMEOUT",
+              "CUSTOM",
+              "FREE_THROW_1PT",
+              "FIELD_GOAL_2PT",
+              "THREE_POINTER_3PT",
+              "REBOUND",
+              "STEAL",
+              "BLOCK",
+              "PERSONAL_FOUL",
+              "TECHNICAL_FOUL",
+              "UNSPORTSMANLIKE_FOUL",
+              "POINT_SCORED",
+              "ACE",
+              "BLOCK_POINT",
+              "ATTACK_KILL",
+              "SERVICE_ERROR",
+              "SET_END",
+              "DOUBLE_GOAL_2PT",
+              "SEVEN_METER_SCORED",
+              "SEVEN_METER_MISSED",
+              "TWO_MINUTE_SUSPENSION",
+              "BLUE_CARD"
             ],
             "example": "GOAL"
           },
@@ -3408,6 +4228,12 @@
             "type": "number",
             "example": 0
           },
+          "periodScores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodScoreDto"
+            }
+          },
           "scheduledAt": {
             "type": "string",
             "nullable": true,
@@ -3444,6 +4270,40 @@
               "KNOCKOUT"
             ],
             "example": "LEAGUE"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "rulesConfig": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
           },
           "refereeName": {
             "type": "string",
@@ -3489,6 +4349,7 @@
           "status",
           "homeScore",
           "awayScore",
+          "periodScores",
           "scheduledAt",
           "startedAt",
           "finishedAt",
@@ -3497,6 +4358,9 @@
           "tournamentName",
           "tournamentSlug",
           "tournamentFormat",
+          "sportCategory",
+          "sportVariant",
+          "rulesConfig",
           "refereeName",
           "homeTeam",
           "awayTeam",
