@@ -24,17 +24,23 @@ description: Conventions de tests d'intégration backend Vitest + Testcontainers
    - Imports relatifs avec extension `.js`.
    - Conserver des tests unitaires rapides (`*.spec.ts`) sans Docker pour les utilitaires purs (env schema, locale parser, algorithme Round-Robin, seeding bracket, parité des fichiers `messages/fr.json` & `messages/en.json`).
 
-## Frontend & E2E : Playwright (`apps/web` / `e2e/`)
+## Frontend & E2E : Playwright (`apps/web/e2e/`)
 
-1. **Parcours critiques obligatoires (Phase 4)**
-   - **Création de tournoi & organisation** (rôle `organizer`) et génération du calendrier.
-   - **Multilingue (`fr` / `en`)** : bascule de langue via le sélecteur UI, vérification des URL `/fr/...` et `/en/...`, absence de clés brutes non traduites et présence des balises `hreflang`.
+1. **Configuration production-build & Service Worker (`apps/web/playwright.config.ts`)**
+   - Exécuter contre le vrai build compilé : `node ../api/dist/main.js` (avec `NODE_ENV=development` pour accepter les cookies Better Auth sur `http://localhost:3000` sans TLS et désactiver le rate-limit, tout en activant `PGBOSS_ENABLED=true` et `REALTIME_ENABLED=true`) et `pnpm exec next start -p 3000` (avec `NEXT_PUBLIC_SW_ENABLED=true` pour activer `public/sw.js`).
+   - Appliquer les migrations Drizzle dans `apps/web/e2e/global-setup.ts` (`pnpm --filter @street-fut/api db:migrate`) avant le démarrage des serveurs.
+   - Toujours activer `serviceWorkers: 'allow'` dans `use` pour permettre l'enregistrement Serwist et vérifier `navigator.serviceWorker.ready`.
+   - Garder `apps/web/vitest.config.ts` scoppé sur `include: ['src/**/*.spec.ts']` afin que Vitest n'exécute jamais `e2e/*.spec.ts`.
+2. **Parcours critiques obligatoires**
+   - **Création de tournoi & organisation** (rôle `organizer`), inscription équipes/joueurs, génération du calendrier, tri/filtre TanStack Table, portail public + fiches équipes/joueurs + `/sitemap.xml`.
+   - **Multilingue (`fr` / `en`)** : bascule de langue via le sélecteur UI (`LocaleSwitcher`), vérification des URL `/fr/...` et `/en/...`, absence de clés brutes non traduites et présence des balises `<link rel="alternate" hreflang="fr|en">`.
    - **Arbitrage mobile hors-ligne (Serwist)** :
-     - Viewport mobile (`390x844`).
-     - Charger `/fr/referee/match/[id]`, basculer hors-ligne avec `await context.setOffline(true)`.
-     - Enregistrer 2 événements de match (but, carton), vérifier la mise à jour optimiste immédiate et la file locale.
-     - Rétablir le réseau (`await context.setOffline(false)`), vérifier la synchronisation automatique sans doublon (`clientEventId`), puis la clôture du match.
-   - **Post-clôture** : génération et téléchargement de la feuille de match PDF (vérifier `Content-Type: application/pdf` et taille non nulle) et mise à jour immédiate du classement sur la page publique `/[locale]/tournaments/[slug]` après `revalidateTag`.
-2. **Bonnes pratiques anti-flakiness**
+     - Pré-chauffer `/fr/tournaments/[slug]` **avant** le match afin de prouver ensuite l'invalidation réelle du cache ISR par `revalidateTag`.
+     - Viewport mobile (`390x844`, `hasTouch: true`), vérifier `navigator.serviceWorker.ready`.
+     - Basculer hors-ligne avec `await context.setOffline(true)`, enregistrer 2 événements (but + carton), vérifier la mise à jour optimiste immédiate et la file locale (`2 actions en attente`).
+     - Rétablir le réseau (`await context.setOffline(false)`), vérifier la synchronisation FIFO automatique sans doublon (`clientEventId`) après `page.reload()`, puis la clôture du match via `<dialog>`.
+   - **Post-clôture** : génération et téléchargement de la feuille de match PDF (vérifier HTTP 200, `Content-Type: application/pdf`, taille > 1 Ko et octets `%PDF-`) et mise à jour immédiate du classement & des buteurs sur `/fr/tournaments/[slug]`.
+3. **Bonnes pratiques anti-flakiness**
+   - Isoler chaque run avec un identifiant unique (`Date.now().toString(36)` + suffixe aléatoire) pour les e-mails et slugs, et exécuter `workers: 1` sur la base locale partagée.
    - Toujours localiser par rôle accessible (`getByRole`, `getByLabel`) ou `data-testid` stable — jamais sur du texte dépendant d'une seule langue sans l'associer au test i18n.
    - Consulter aussi les skills `nestjs-testing` et `playwright-best-practices`.

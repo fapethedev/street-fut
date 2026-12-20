@@ -31,19 +31,24 @@ description: Conventions frontend Next.js 16.5 App Router, next-intl v4, src/pro
 - **Server Components** : utiliser `@/lib/api-server` (`createServerApiClient(locale)`) qui appelle `API_INTERNAL_URL` en transférant explicitement les en-têtes `Cookie` et `Accept-Language`.
 - Ne jamais créer de route `/api/auth` dans `apps/web` : NestJS reste l'unique source de vérité auth.
 
-## TanStack Query & Mises à jour optimistes (Phase 3+)
+## TanStack Query, Mises à jour optimistes & Cache public (`'use cache'`)
 
 - Toutes les requêtes client passent par TanStack Query + le client typé `@street-fut/shared`.
 - Clés de cache structurées par domaine et locale : `['tournaments', slug, locale]`, `['match', matchId]`, `['standings', tournamentId]`.
+- **Pages publiques SSR/ISR (`apps/web/src/lib/public-tournaments-cache.ts`)** : utiliser `'use cache'`, `cacheLife('minutes')` et `cacheTag('tournaments', 'tournament:<slug>', 'tournament-id:<id>')` — en correspondance exacte avec `RevalidateWorker` (`POST /internal/revalidate` -> `revalidateTag(tag, { expire: 0 })`).
+- **Back-office authentifié (`/dashboard/tournaments/[slug]`)** : utiliser `createServerApiClient(locale)` directement dans `<Suspense>` (sans `'use cache'`) afin de toujours lire l'état frais sans délai de cache.
 - Sur l'interface arbitre (`/[locale]/referee/match/[id]`) :
   - Utiliser `onMutate` (`cancelQueries` + snapshot + mise à jour optimiste du score/timeline), `onError` (rollback uniquement sur erreur serveur définitive, pas sur mise en file hors-ligne), et `onSettled` / événements SSE pour réconcilier l'état canonique.
   - Chaque événement arbitral génère un `clientEventId` (UUID) côté client pour garantir l'idempotence lors de la resynchronisation.
+  - **Piège reconnexion `online`** : dans le gestionnaire d'événement `window.addEventListener('online', ...)`, vérifier `navigator.onLine` (jamais une closure React `isOnline` potentiellement obsolète avant le re-render) avec un `useRef` anti-réentrance afin de vider la file IndexedDB immédiatement au retour du réseau.
 
-## TanStack Table (Phase 4)
+## TanStack Table v9 (`@tanstack/react-table` 9.x)
 
-- Pilote classements, stats joueurs, journaux de matchs et back-office `/[locale]/dashboard`.
-- Définir les colonnes dans des factories typées recevant la fonction `t` de `next-intl` (aucun en-tête codé en dur).
-- Activer le tri multi-colonnes, les filtres par URL (`searchParams`) et la pagination serveur (`manualPagination`, `manualSorting`) sur les tables volumineuses.
+- Pilote classements, stats joueurs, journaux de matchs et back-office `/[locale]/dashboard` via la primitive partagée `apps/web/src/components/data-table/data-table.tsx`.
+- Utiliser la nouvelle API v9 `useTable({ features: dataTableFeatures, data, columns, ... })` (clé `features`, pas `_features`) + `<table.FlexRender header={header} />` / `<table.FlexRender cell={cell} />`, 100 % compatible React 19 + React Compiler sans avertissement ESLint.
+- Définir les colonnes via `createDataTableColumnHelper<TRow>()` avec les libellés issus de `next-intl` (et `info.row.original.<field>` dans les cellules pour conserver le typage strict des enums/clés `next-intl`).
+- Accessibilité tableaux : `<caption className="sr-only">`, `<th scope="col" aria-sort={...}>`, `<button aria-describedby={sortHintId}>` (ne pas utiliser `aria-description`, rejeté par `jsx-a11y`), région scrollable `role="region" tabIndex={0}` et annonce `role="status"`.
+- Activer `manualSorting`, `manualPagination`, `manualFiltering` pour les tables pilotées par l'API (`GET /api/tournaments` avec `sortBy`/`sortOrder`/`search`/`format`/`page`/`limit`).
 
 ## Serwist PWA & Hors-ligne (Next.js 16 `cacheComponents: true`)
 

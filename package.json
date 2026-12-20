@@ -15,6 +15,7 @@
     "test": "turbo run test",
     "test:integration": "pnpm --filter @street-fut/api test:integration",
     "test:e2e": "turbo run test:e2e",
+    "test:e2e:web": "pnpm --filter @street-fut/web test:e2e",
     "format": "turbo run format",
     "db:generate": "pnpm --filter @street-fut/api db:generate",
     "db:migrate": "pnpm --filter @street-fut/api db:migrate",

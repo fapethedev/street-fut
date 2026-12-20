@@ -6,7 +6,7 @@ import type {
   FinishMatchInput,
 } from '@street-fut/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNetworkStatus } from '@/hooks/use-network-status';
 import { createBrowserApiClient } from '@/lib/api-client';
 import {
@@ -56,6 +56,7 @@ export function useRefereeMatch(
 
   const [sseState, setSseState] = useState<SseConnectionState>('reconnecting');
   const [isSyncing, setIsSyncing] = useState(false);
+  const syncingRef = useRef(false);
   const [feedback, setFeedback] = useState<MutationFeedback | null>(null);
 
   const matchQueryKey = useMemo(() => ['match', matchId] as const, [matchId]);
@@ -229,7 +230,10 @@ export function useRefereeMatch(
 
   // Flush FIFO queue on reconnect or manual sync
   const syncPendingQueue = useCallback(async () => {
-    if (!isOnline || isSyncing) {
+    if (
+      (typeof navigator !== 'undefined' && !navigator.onLine) ||
+      syncingRef.current
+    ) {
       return;
     }
     const current = await offlineMatchQueue.listActions(matchId);
@@ -238,6 +242,7 @@ export function useRefereeMatch(
       return;
     }
 
+    syncingRef.current = true;
     setIsSyncing(true);
     try {
       const summary = await offlineMatchQueue.flush(
@@ -250,12 +255,11 @@ export function useRefereeMatch(
         await queryClient.invalidateQueries({ queryKey: matchQueryKey });
       }
     } finally {
+      syncingRef.current = false;
       setIsSyncing(false);
     }
   }, [
     executeQueuedAction,
-    isOnline,
-    isSyncing,
     matchId,
     matchQueryKey,
     queryClient,

@@ -3,13 +3,16 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import type {
-  CreateTournamentInput,
-  GenerateScheduleInput,
-  ListTournamentsQuery,
-  UpdateTournamentInput,
+import {
+  JOB_QUEUES,
+  type CreateTournamentInput,
+  type GenerateScheduleInput,
+  type ListTournamentsQuery,
+  type UpdateTournamentInput,
 } from '@street-fut/shared';
+import { JobsService } from '../jobs/jobs.service.js';
 import type {
   GeneratedMatchSummaryDto,
   GenerateScheduleResponseDto,
@@ -67,7 +70,23 @@ function toGeneratedMatchDto(row: MatchRow): GeneratedMatchSummaryDto {
 
 @Injectable()
 export class TournamentsService {
-  constructor(private readonly repository: TournamentsRepository) {}
+  constructor(
+    private readonly repository: TournamentsRepository,
+    @Optional() private readonly jobsService?: JobsService,
+  ) {}
+
+  private async triggerCacheRevalidation(
+    tournamentId: string,
+    tournamentSlug: string,
+  ): Promise<void> {
+    if (!this.jobsService) return;
+    await this.jobsService
+      .send(JOB_QUEUES.REVALIDATE_CACHE, {
+        tournamentId,
+        tournamentSlug,
+      })
+      .catch(() => undefined);
+  }
 
   async list(query: ListTournamentsQuery): Promise<PaginatedTournamentsDto> {
     const { items, total } = await this.repository.list(query);
@@ -97,6 +116,7 @@ export class TournamentsService {
     input: CreateTournamentInput,
   ): Promise<TournamentDto> {
     const created = await this.repository.create(organizationId, input);
+    await this.triggerCacheRevalidation(created.id, created.slug);
     return toTournamentDto(created);
   }
 
@@ -113,6 +133,7 @@ export class TournamentsService {
     if (!updated) {
       throw new NotFoundException('Tournament not found');
     }
+    await this.triggerCacheRevalidation(updated.id, updated.slug);
     return toTournamentDto(updated);
   }
 
@@ -179,6 +200,8 @@ export class TournamentsService {
         input.replaceScheduled,
       );
     }
+
+    await this.triggerCacheRevalidation(tournament.id, tournament.slug);
 
     return {
       tournamentId,
