@@ -32,7 +32,11 @@
       "dependsOn": ["^build"]
     },
     "test:e2e": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "@street-fut/web#test:e2e": {
+      "dependsOn": ["build", "@street-fut/api#build"],
       "cache": false
     },
     "format": {
