@@ -1982,6 +1982,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "last-event-id",
+            "required": false,
+            "in": "header",
+            "description": "Optional SSE event ID to replay missed live events on reconnect",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2005,6 +2014,15 @@
             "in": "path",
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "last-event-id",
+            "required": false,
+            "in": "header",
+            "description": "Optional SSE event ID to replay missed tournament live events on reconnect",
+            "schema": {
               "type": "string"
             }
           }

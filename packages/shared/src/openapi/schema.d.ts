@@ -2460,7 +2460,10 @@ export interface operations {
     RealtimeController_streamMatch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional SSE event ID to replay missed live events on reconnect */
+                "last-event-id"?: string;
+            };
             path: {
                 matchId: string;
             };
@@ -2480,7 +2483,10 @@ export interface operations {
     RealtimeController_streamTournament: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional SSE event ID to replay missed tournament live events on reconnect */
+                "last-event-id"?: string;
+            };
             path: {
                 tournamentId: string;
             };

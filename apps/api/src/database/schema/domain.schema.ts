@@ -400,3 +400,23 @@ export const documents = pgTable(
     ),
   ],
 );
+
+export const throttlerEntries = pgTable(
+  'throttler_entries',
+  {
+    key: text('key').primaryKey(),
+    hits: integer('hits').notNull().default(1),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
+    blockedUntil: timestamp('blocked_until', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+  },
+  (t) => [
+    index('throttler_entries_expires_at_idx').on(t.expiresAt),
+    check('throttler_entries_hits_positive_check', sql`${t.hits} >= 1`),
+  ],
+);

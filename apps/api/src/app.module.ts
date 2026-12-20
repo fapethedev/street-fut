@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER } from '@nestjs/core';
+import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -8,6 +10,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MatchesModule } from './modules/matches/matches.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { SecurityModule } from './modules/security/security.module.js';
 import { StandingsModule } from './modules/standings/standings.module.js';
 import { TournamentsModule } from './modules/tournaments/tournaments.module.js';
 import { ObserveModule } from './observe.js';
@@ -33,12 +36,20 @@ import { ObserveModule } from './observe.js';
     DatabaseModule,
     JobsModule,
     AuthModule,
+    // Imported strictly AFTER AuthModule so per-user rate limiting can read req.session/req.user
+    SecurityModule,
     HealthModule,
     TournamentsModule,
     MatchesModule,
     StandingsModule,
     RealtimeModule,
     DocumentsModule,
+  ],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: ProblemDetailsFilter,
+    },
   ],
 })
 export class AppModule {}
