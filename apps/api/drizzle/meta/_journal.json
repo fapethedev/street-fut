@@ -22,6 +22,13 @@
       "when": 1797563998359,
       "tag": "0002_documents_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797809469440,
+      "tag": "0003_security_throttler",
+      "breakpoints": true
     }
   ]
 }

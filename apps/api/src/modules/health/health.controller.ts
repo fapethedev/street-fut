@@ -1,5 +1,6 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import { sql } from 'drizzle-orm';
 import { API_PREFIX } from '../../common/constants.js';
@@ -10,6 +11,7 @@ import { HealthResponseDto, ReadyResponseDto } from './dto/health.dto.js';
 
 @ApiTags('health')
 @AllowAnonymous()
+@SkipThrottle()
 @Controller(API_PREFIX)
 export class HealthController {
   constructor(
