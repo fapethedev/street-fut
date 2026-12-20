@@ -1,3 +1,8 @@
+import {
+  getDefaultRulesForVariant,
+  type PeriodScore,
+  type SportRulesConfig,
+} from '@street-fut/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -20,9 +25,14 @@ import {
   documentTypeEnum,
   matchEventTypeEnum,
   matchStatusEnum,
+  sportCategoryEnum,
+  sportVariantEnum,
   tournamentFormatEnum,
   tournamentStatusEnum,
 } from './enums.js';
+
+const DEFAULT_FOOTBALL_5V5_RULES: SportRulesConfig =
+  getDefaultRulesForVariant('football_5v5');
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
@@ -46,6 +56,16 @@ export const tournaments = pgTable(
     slug: text('slug').notNull().unique(),
     description: text('description'),
     sportOrGame: text('sport_or_game').notNull().default('football'),
+    sportCategory: sportCategoryEnum('sport_category')
+      .notNull()
+      .default('FOOTBALL'),
+    sportVariant: sportVariantEnum('sport_variant')
+      .notNull()
+      .default('football_5v5'),
+    rulesConfig: jsonb('rules_config')
+      .$type<SportRulesConfig>()
+      .notNull()
+      .default(DEFAULT_FOOTBALL_5V5_RULES),
     format: tournamentFormatEnum('format').notNull().default('LEAGUE'),
     status: tournamentStatusEnum('status').notNull().default('DRAFT'),
     defaultLocale: appLocaleEnum('default_locale').notNull().default('fr'),
@@ -68,6 +88,8 @@ export const tournaments = pgTable(
   (t) => [
     index('tournaments_org_id_idx').on(t.organizationId),
     index('tournaments_status_idx').on(t.status),
+    index('tournaments_sport_category_idx').on(t.sportCategory),
+    index('tournaments_sport_variant_idx').on(t.sportVariant),
     check(
       'tournaments_points_non_negative_check',
       sql`${t.pointsWin} >= 0 AND ${t.pointsDraw} >= 0 AND ${t.pointsLoss} >= 0`,
@@ -177,6 +199,10 @@ export const matches = pgTable(
     status: matchStatusEnum('status').notNull().default('SCHEDULED'),
     homeScore: integer('home_score').notNull().default(0),
     awayScore: integer('away_score').notNull().default(0),
+    periodScores: jsonb('period_scores')
+      .$type<PeriodScore[]>()
+      .notNull()
+      .default([]),
     scheduledAt: timestamp('scheduled_at', {
       withTimezone: true,
       mode: 'date',

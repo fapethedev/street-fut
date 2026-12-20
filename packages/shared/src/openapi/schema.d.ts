@@ -107,6 +107,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/sports/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all configurable multi-sport disciplines and their 15 JSONB rule presets */
+        get: operations["listSportPresets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{slug}": {
         parameters: {
             query?: never;
@@ -670,6 +687,55 @@ export interface components {
             /** @example 2026-12-16T16:30:00.000Z */
             timestamp: string;
         };
+        DisciplinaryRulesDto: {
+            /** @example 3 */
+            yellowCardsForSuspension: number | null;
+            /** @example 1 */
+            directRedSuspensionMatches: number;
+            /** @example null */
+            blueCardSuspensionMatches: number | null;
+            /** @example null */
+            twoMinuteExclusionsForRed: number | null;
+            /** @example null */
+            personalFoulsLimit: number | null;
+        };
+        SportRulesConfigDto: {
+            /**
+             * @example GOALS
+             * @enum {string}
+             */
+            scoringMode: "GOALS" | "POINTS" | "SETS";
+            /** @example 2 */
+            periodsCount: number;
+            /** @example 15 */
+            periodDurationMinutes: number | null;
+            /** @example null */
+            targetScore: number | null;
+            /** @example null */
+            setsToWin: number | null;
+            /** @example false */
+            winByTwo: boolean;
+            /** @example null */
+            tieBreakTargetScore: number | null;
+            /** @example true */
+            allowDraw: boolean;
+            /** @example false */
+            hasOvertime: boolean;
+            /** @example true */
+            hasShootout: boolean;
+            /** @example 5 */
+            startersCount: number;
+            /** @example 3 */
+            maxSubstitutes: number;
+            /** @example 3 */
+            pointsWin: number;
+            /** @example 1 */
+            pointsDraw: number;
+            /** @example 0 */
+            pointsLoss: number;
+            allowedEvents: ("GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD")[];
+            disciplinary: components["schemas"]["DisciplinaryRulesDto"];
+        };
         TournamentDto: {
             /** Format: uuid */
             id: string;
@@ -681,6 +747,17 @@ export interface components {
             description: string | null;
             /** @example football */
             sportOrGame: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            rulesConfig: components["schemas"]["SportRulesConfigDto"];
             /**
              * @example LEAGUE
              * @enum {string}
@@ -724,6 +801,17 @@ export interface components {
             /** @example 1 */
             total: number;
         };
+        SportPresetDto: {
+            /** @enum {string} */
+            category: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /** @enum {string} */
+            variant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            labelFr: string;
+            labelEn: string;
+            descriptionFr: string;
+            descriptionEn: string;
+            rules: components["schemas"]["SportRulesConfigDto"];
+        };
         TournamentDetailDto: {
             /** Format: uuid */
             id: string;
@@ -735,6 +823,17 @@ export interface components {
             description: string | null;
             /** @example football */
             sportOrGame: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            rulesConfig: components["schemas"]["SportRulesConfigDto"];
             /**
              * @example LEAGUE
              * @enum {string}
@@ -840,6 +939,16 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        PeriodScoreDto: {
+            /** @example 1 */
+            period: number;
+            /** @example 21 */
+            home: number;
+            /** @example 18 */
+            away: number;
+            /** @example true */
+            completed: boolean;
+        };
         MatchDto: {
             /** Format: uuid */
             id: string;
@@ -870,6 +979,7 @@ export interface components {
             homeScore: number;
             /** @example 0 */
             awayScore: number;
+            periodScores: components["schemas"]["PeriodScoreDto"][];
             /** Format: date-time */
             scheduledAt: string | null;
             /** Format: date-time */
@@ -912,7 +1022,7 @@ export interface components {
              * @example GOAL
              * @enum {string}
              */
-            type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "CUSTOM";
+            type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD";
             /** @example 23 */
             minute: number | null;
             payload: Record<string, never>;
@@ -953,6 +1063,7 @@ export interface components {
             homeScore: number;
             /** @example 0 */
             awayScore: number;
+            periodScores: components["schemas"]["PeriodScoreDto"][];
             /** Format: date-time */
             scheduledAt: string | null;
             /** Format: date-time */
@@ -970,6 +1081,17 @@ export interface components {
              * @enum {string}
              */
             tournamentFormat: "LEAGUE" | "KNOCKOUT";
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            rulesConfig: components["schemas"]["SportRulesConfigDto"];
             refereeName: string | null;
             homeTeam: components["schemas"]["MatchTeamSummaryDto"] | null;
             awayTeam: components["schemas"]["MatchTeamSummaryDto"] | null;
@@ -1342,6 +1464,8 @@ export interface operations {
                 limit?: number;
                 status?: "DRAFT" | "REGISTRATION" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
                 format?: "LEAGUE" | "KNOCKOUT";
+                sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+                sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
                 organizationId?: string;
                 search?: string;
                 sortBy?: "createdAt" | "name" | "status" | "startsAt";
@@ -1378,6 +1502,41 @@ export interface operations {
                     description?: string | null;
                     /** @default football */
                     sportOrGame?: string;
+                    /** @enum {string} */
+                    sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+                    /**
+                     * @default football_5v5
+                     * @enum {string}
+                     */
+                    sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+                    rulesConfig?: {
+                        /** @enum {string} */
+                        scoringMode?: "GOALS" | "POINTS" | "SETS";
+                        periodsCount?: number;
+                        periodDurationMinutes?: number | null;
+                        targetScore?: number | null;
+                        setsToWin?: number | null;
+                        /** @default false */
+                        winByTwo?: boolean;
+                        tieBreakTargetScore?: number | null;
+                        allowDraw?: boolean;
+                        hasOvertime?: boolean;
+                        hasShootout?: boolean;
+                        startersCount?: number;
+                        maxSubstitutes?: number;
+                        pointsWin?: number;
+                        pointsDraw?: number;
+                        pointsLoss?: number;
+                        allowedEvents?: ("GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD")[];
+                        disciplinary?: {
+                            yellowCardsForSuspension?: number | null;
+                            /** @default 1 */
+                            directRedSuspensionMatches?: number;
+                            blueCardSuspensionMatches?: number | null;
+                            twoMinuteExclusionsForRed?: number | null;
+                            personalFoulsLimit?: number | null;
+                        };
+                    };
                     /**
                      * @default LEAGUE
                      * @enum {string}
@@ -1390,11 +1549,8 @@ export interface operations {
                     defaultLocale?: "fr" | "en";
                     /** @default false */
                     isDoubleRoundRobin?: boolean;
-                    /** @default 3 */
                     pointsWin?: number;
-                    /** @default 1 */
                     pointsDraw?: number;
-                    /** @default 0 */
                     pointsLoss?: number;
                     /** @default 32 */
                     eloKFactor?: number;
@@ -1441,6 +1597,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listSportPresets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SportPresetDto"][];
+                };
             };
         };
     };
@@ -1515,6 +1690,38 @@ export interface operations {
                     slug?: string;
                     description?: string | null;
                     sportOrGame?: string;
+                    /** @enum {string} */
+                    sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+                    /** @enum {string} */
+                    sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+                    rulesConfig?: {
+                        /** @enum {string} */
+                        scoringMode?: "GOALS" | "POINTS" | "SETS";
+                        periodsCount?: number;
+                        periodDurationMinutes?: number | null;
+                        targetScore?: number | null;
+                        setsToWin?: number | null;
+                        /** @default false */
+                        winByTwo?: boolean;
+                        tieBreakTargetScore?: number | null;
+                        allowDraw?: boolean;
+                        hasOvertime?: boolean;
+                        hasShootout?: boolean;
+                        startersCount?: number;
+                        maxSubstitutes?: number;
+                        pointsWin?: number;
+                        pointsDraw?: number;
+                        pointsLoss?: number;
+                        allowedEvents?: ("GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD")[];
+                        disciplinary?: {
+                            yellowCardsForSuspension?: number | null;
+                            /** @default 1 */
+                            directRedSuspensionMatches?: number;
+                            blueCardSuspensionMatches?: number | null;
+                            twoMinuteExclusionsForRed?: number | null;
+                            personalFoulsLimit?: number | null;
+                        };
+                    };
                     /** @enum {string} */
                     format?: "LEAGUE" | "KNOCKOUT";
                     /** @enum {string} */
@@ -2089,7 +2296,7 @@ export interface operations {
                     /** Format: uuid */
                     clientEventId: string;
                     /** @enum {string} */
-                    type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "CUSTOM";
+                    type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD";
                     /** Format: uuid */
                     teamId?: string | null;
                     /** Format: uuid */

@@ -24,6 +24,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
+  SPORT_PRESETS,
   createTournamentSchema,
   generateScheduleSchema,
   listTournamentsQuerySchema,
@@ -46,6 +47,7 @@ import { requireActiveOrganizationId } from '../auth/session.util.js';
 import {
   GenerateScheduleResponseDto,
   PaginatedTournamentsDto,
+  SportPresetDto,
   TournamentDetailDto,
   TournamentDto,
 } from './dto/tournament.dto.js';
@@ -67,6 +69,25 @@ export class TournamentsController {
     @Query({ schema: listTournamentsQuerySchema }) query: ListTournamentsQuery,
   ): Promise<PaginatedTournamentsDto> {
     return this.tournamentsService.list(query);
+  }
+
+  @Get('sports/presets')
+  @AllowAnonymous()
+  @ApiOperation({
+    operationId: 'listSportPresets',
+    summary:
+      'List all configurable multi-sport disciplines and their 15 JSONB rule presets',
+  })
+  @ApiOkResponse({ type: [SportPresetDto] })
+  listSportPresets(): SportPresetDto[] {
+    return SPORT_PRESETS.map((preset) => ({
+      ...preset,
+      rules: {
+        ...preset.rules,
+        allowedEvents: [...preset.rules.allowedEvents],
+        disciplinary: { ...preset.rules.disciplinary },
+      },
+    }));
   }
 
   @Get(':slug')

@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
+import { getDefaultRulesForVariant } from '@street-fut/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { JobsService } from '../jobs/jobs.service.js';
 import type { RealtimeService } from '../realtime/realtime.service.js';
@@ -15,6 +16,9 @@ function makeContext(overrides: Partial<MatchContext['match']> = {}): MatchConte
     tournamentName: 'Cup 2026',
     tournamentSlug: 'cup-2026',
     tournamentFormat: 'LEAGUE',
+    sportCategory: 'FOOTBALL',
+    sportVariant: 'football_5v5',
+    rulesConfig: getDefaultRulesForVariant('football_5v5'),
     eloKFactor: 32,
     match: {
       id: 'm1',
@@ -31,6 +35,7 @@ function makeContext(overrides: Partial<MatchContext['match']> = {}): MatchConte
       status: 'LIVE',
       homeScore: 1,
       awayScore: 1,
+      periodScores: [],
       scheduledAt: null,
       startedAt: new Date(),
       finishedAt: null,
@@ -149,6 +154,22 @@ describe('MatchesService', () => {
         reason: 'Score sheet fix',
       }),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('rejects event types disallowed by the tournament sport rulesConfig', async () => {
+    const repo = {
+      findMatchContext: vi.fn().mockResolvedValue(makeContext()),
+      getOrganizationMemberRole: vi.fn().mockResolvedValue('referee'),
+    } as unknown as MatchesRepository;
+
+    const service = new MatchesService(repo, jobs, realtime);
+    await expect(
+      service.recordEvent('m1', 'org-1', 'ref-1', {
+        clientEventId: '00000000-0000-4000-8000-000000000099',
+        type: 'THREE_POINTER_3PT',
+        teamId: 'team-a',
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('publishes a live notification only when a recorded event is not deduplicated', async () => {
