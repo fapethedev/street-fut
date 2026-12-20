@@ -53,7 +53,9 @@ Plateforme multilingue (`fr`, `en`) de gestion de tournois et de ligues (**Sport
 2. **Messages de commit (Conventional Commits stricts)** :
    - Format : `<type>: <description impérative concise>` (sans scope ni précision entre parenthèses, sans mention de numéro de phase).
    - Exemple valide : `feat: ajouter les algorithmes round-robin` (jamais `feat(p2): ajouter... (Phase 2)`).
-3. **Runtime de conteneurs (Podman-first)** :
+3. **Changelog produit (`CHANGELOG.md`)** :
+   - Maintenir [CHANGELOG.md](CHANGELOG.md) à jour en fin de chaque jalon à l'aide du skill `changelog-generator` (notes orientées produit en français) avant d'ouvrir la Pull Request GitHub `develop` → `master`.
+4. **Runtime de conteneurs (Podman-first)** :
    - Privilégier **Podman** (`podman compose`, socket rootless `$XDG_RUNTIME_DIR/podman/podman.sock`, `TESTCONTAINERS_RYUK_DISABLED=true`, images OCI qualifiées `docker.io/library/postgres:18.4`). Ne jamais supposer la présence d'un daemon Docker root.
 
 ---
