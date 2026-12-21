@@ -18,6 +18,7 @@
     "THROTTLE_TTL_MS",
     "THROTTLE_LIMIT",
     "ENABLE_API_DOCS",
+    "STORAGE_DRIVER",
     "NEXT_PUBLIC_SW_ENABLED"
   ],
   "tasks": {
