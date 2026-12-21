@@ -1,4 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import {
+  SPORT_CATEGORIES,
+  SPORT_VARIANTS,
+  type SportCategory,
+  type SportVariant,
+} from '@street-fut/shared';
 
 export class TeamDto {
   @ApiProperty({ format: 'uuid' })
@@ -27,4 +33,21 @@ export class TeamDto {
 
   @ApiProperty({ format: 'date-time' })
   updatedAt: string;
+}
+
+export class MyTeamSummaryDto extends TeamDto {
+  @ApiProperty({ example: 'Street Cup 2026' })
+  tournamentName: string;
+
+  @ApiProperty({ example: 'street-cup-2026' })
+  tournamentSlug: string;
+
+  @ApiProperty({ enum: SPORT_CATEGORIES, example: 'FOOTBALL' })
+  sportCategory: SportCategory;
+
+  @ApiProperty({ enum: SPORT_VARIANTS, example: 'football_5v5' })
+  sportVariant: SportVariant;
+
+  @ApiProperty({ example: 8 })
+  playersCount: number;
 }

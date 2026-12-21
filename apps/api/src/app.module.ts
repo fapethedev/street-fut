@@ -4,6 +4,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './database/database.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { BrandingModule } from './modules/branding/branding.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
@@ -42,6 +43,7 @@ import { ObserveModule } from './observe.js';
     // Imported strictly AFTER AuthModule so per-user rate limiting can read req.session/req.user
     SecurityModule,
     HealthModule,
+    AdminModule,
     BrandingModule,
     TournamentsModule,
     MatchesModule,

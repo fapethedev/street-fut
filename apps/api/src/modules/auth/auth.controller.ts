@@ -14,7 +14,7 @@ import {
   type UserSession,
 } from '@thallesp/nestjs-better-auth';
 import { API_PREFIX } from '../../common/constants.js';
-import { resolveRequestLocale } from '../../common/locale.util.js';
+import { AuthContextService } from './auth-context.service.js';
 import {
   AuthContextResponseDto,
   RoleCheckResponseDto,
@@ -24,37 +24,21 @@ import {
 @ApiCookieAuth('better-auth.session_token')
 @Controller(`${API_PREFIX}/auth-context`)
 export class AuthContextController {
+  constructor(private readonly authContextService: AuthContextService) {}
+
   @Get('me')
   @ApiOperation({
     operationId: 'getAuthContext',
-    summary: 'Return current authenticated user, active organization and locale',
+    summary:
+      'Return current authenticated user, active organization, memberships, capabilities and locale',
   })
   @ApiOkResponse({ type: AuthContextResponseDto })
   @ApiUnauthorizedResponse({ description: 'Authentication required' })
   getMe(
     @Session() session: UserSession,
     @Headers('accept-language') acceptLanguage?: string,
-  ): AuthContextResponseDto {
-    const userRecord = session.user as UserSession['user'] & {
-      role?: string | null;
-    };
-    const sessionRecord = session.session as UserSession['session'] & {
-      activeOrganizationId?: string | null;
-    };
-
-    return {
-      user: {
-        id: userRecord.id,
-        email: userRecord.email,
-        name: userRecord.name,
-        role: userRecord.role ?? null,
-      },
-      session: {
-        id: sessionRecord.id,
-        activeOrganizationId: sessionRecord.activeOrganizationId ?? null,
-      },
-      locale: resolveRequestLocale(acceptLanguage),
-    };
+  ): Promise<AuthContextResponseDto> {
+    return this.authContextService.buildAuthContext(session, acceptLanguage);
   }
 
   @Get('admin-check')

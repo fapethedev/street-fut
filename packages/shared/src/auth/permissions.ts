@@ -12,6 +12,9 @@ export const organizationStatement = {
   match: ['create', 'read', 'update', 'officiate', 'close', 'resolve-dispute'],
   matchEvent: ['create', 'void'],
   document: ['generate', 'download'],
+  commentary: ['create', 'delete'],
+  playerSelf: ['read', 'rsvp'],
+  branding: ['read', 'update'],
 } as const;
 
 export const ac = createAccessControl(organizationStatement);
@@ -32,6 +35,8 @@ export const organizer = ac.newRole({
   match: ['create', 'read', 'update', 'officiate', 'close', 'resolve-dispute'],
   matchEvent: ['create', 'void'],
   document: ['generate', 'download'],
+  commentary: ['create', 'delete'],
+  branding: ['read', 'update'],
 });
 
 export const referee = ac.newRole({
@@ -41,6 +46,7 @@ export const referee = ac.newRole({
   match: ['read', 'officiate', 'close'],
   matchEvent: ['create', 'void'],
   document: ['generate', 'download'],
+  branding: ['read'],
 });
 
 export const captain = ac.newRole({
@@ -49,10 +55,82 @@ export const captain = ac.newRole({
   team: ['read', 'manage-roster'],
   match: ['read'],
   document: ['download'],
+  branding: ['read'],
+});
+
+export const player = ac.newRole({
+  ac: ['read'],
+  tournament: ['read'],
+  team: ['read'],
+  match: ['read'],
+  playerSelf: ['read', 'rsvp'],
+  document: ['download'],
+  branding: ['read'],
+});
+
+export const commentator = ac.newRole({
+  ac: ['read'],
+  tournament: ['read'],
+  team: ['read'],
+  match: ['read'],
+  commentary: ['create', 'delete'],
+  branding: ['read'],
 });
 
 export const organizationRoles = {
   organizer,
   referee,
   captain,
+  player,
+  commentator,
 } as const;
+
+export interface RoleCapabilities {
+  canManageOrganization: boolean;
+  canManageTournaments: boolean;
+  canOfficiate: boolean;
+  canManageCaptainTeam: boolean;
+  canViewPlayerSpace: boolean;
+  canCommentate: boolean;
+  canAccessAdmin: boolean;
+}
+
+export interface ComputeCapabilitiesOptions {
+  hasLinkedPlayer?: boolean;
+  hasCaptainedTeam?: boolean;
+}
+
+/**
+ * Computes strict role-isolated UI & API capabilities for an authenticated user.
+ * Used identically on NestJS (`GET /api/auth-context/me`) and Next.js (`/dashboard/*`).
+ */
+export function computeRoleCapabilities(
+  organizationRole: string | null | undefined,
+  platformRole: string | null | undefined,
+  options: ComputeCapabilitiesOptions = {},
+): RoleCapabilities {
+  const tokens = new Set(
+    (organizationRole ?? '')
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  );
+
+  const isOrganizer =
+    tokens.has('organizer') || tokens.has('owner') || tokens.has('admin');
+  const isReferee = tokens.has('referee');
+  const isCaptain = tokens.has('captain');
+  const isPlayer = tokens.has('player');
+  const isCommentator = tokens.has('commentator');
+  const isPlatformAdmin = (platformRole ?? '').trim().toLowerCase() === 'admin';
+
+  return {
+    canManageOrganization: isOrganizer,
+    canManageTournaments: isOrganizer,
+    canOfficiate: isOrganizer || isReferee,
+    canManageCaptainTeam: isCaptain || Boolean(options.hasCaptainedTeam),
+    canViewPlayerSpace: isPlayer || Boolean(options.hasLinkedPlayer),
+    canCommentate: isOrganizer || isCommentator,
+    canAccessAdmin: isPlatformAdmin,
+  };
+}

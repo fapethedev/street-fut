@@ -430,12 +430,122 @@
     }
   },
   "dashboard": {
-    "metaTitle": "Organizer Dashboard — Street-Fut",
-    "heading": "Organizer Back-Office",
-    "subtitle": "Manage leagues, registrations, schedules, referees, and printable PDF documents.",
-    "authRequired": "Sign in to access the organizer dashboard.",
+    "metaTitle": "My Workspace — Street-Fut",
+    "heading": "Competition Workspace",
+    "subtitle": "Access your role-tailored tools: organization, refereeing, team management, player card or media.",
+    "authRequired": "Sign in to access your Street-Fut workspace.",
     "welcome": "Welcome, {name}",
-    "phaseNotice": "Manage your organizations, tournaments, schedules, referees, and official documents.",
+    "phaseNotice": "Manage your organizations, tournaments, assigned matches, squads and personal profile.",
+    "sidebar": {
+      "label": "Workspace navigation",
+      "overview": "Overview",
+      "referee": "Refereeing",
+      "captain": "My Team",
+      "player": "Player Space",
+      "media": "Media & Live",
+      "admin": "Super-Admin",
+      "profile": "My Profile",
+      "noOrg": "No active organization",
+      "restrictedTitle": "Restricted to another profile",
+      "restrictedDescription": "Your active role in this organization does not grant access to this section."
+    },
+    "roleHub": {
+      "title": "Your Authorized Spaces",
+      "subtitle": "Actions displayed here are strictly scoped to your active role.",
+      "openSpace": "Open space",
+      "refereeDesc": "View your assigned matches and launch the offline-first PWA referee sheet.",
+      "captainDesc": "Manage your squad roster, jersey numbers and official player licenses.",
+      "playerDesc": "Access your player card, official competition stats and PDF license.",
+      "mediaDesc": "Follow live matches and jump straight into public tournament portals.",
+      "profileDesc": "Review your roles, organization memberships and theme/audio preferences."
+    },
+    "branding": {
+      "title": "Identity & White-Label",
+      "subtitle": "Customize the color palette and logo displayed on your public tournament portals.",
+      "primaryLabel": "Primary color",
+      "secondaryLabel": "Background / surface color",
+      "accentLabel": "Signal / accent color",
+      "logoLabel": "Organization logo (PNG, JPEG or WebP · max 2 MB)",
+      "uploadButton": "Upload logo",
+      "uploading": "Uploading logo…",
+      "removeLogo": "Remove logo",
+      "saveButton": "Save brand identity",
+      "saving": "Saving…",
+      "resetButton": "Reset to Street-Fut",
+      "savedNotice": "Brand identity saved and applied to public portals.",
+      "previewBadge": "Portal preview",
+      "previewTitle": "Your official league banner",
+      "previewLive": "LIVE",
+      "error": "Unable to update white-label branding ({detail})."
+    },
+    "profile": {
+      "metaTitle": "My Profile — Street-Fut",
+      "heading": "Personal Profile",
+      "subtitle": "Account identity, organization roles and interface preferences.",
+      "accountTitle": "Account details",
+      "platformRole": "Platform role",
+      "activeOrg": "Active organization",
+      "noActiveOrg": "None",
+      "membershipsTitle": "My organizations & roles",
+      "membershipsEmpty": "You are not a member of any organization yet.",
+      "switchOrg": "Activate",
+      "activeBadge": "Active",
+      "preferencesTitle": "Display & Audio Preferences",
+      "preferencesDesc": "Switch between Night Stadium dark / Warm Chalk light mode, field audio and language."
+    },
+    "refereeSpace": {
+      "metaTitle": "My Assigned Matches — Street-Fut",
+      "heading": "Referee Space",
+      "subtitle": "Track your live, upcoming and finished matches with 1-tap PWA officiating launch.",
+      "empty": "No matches are assigned to you in this organization yet.",
+      "liveGroup": "Live right now",
+      "scheduledGroup": "Scheduled matches",
+      "finishedGroup": "Finished matches",
+      "assignedBadge": "Assigned",
+      "launchSheet": "Open field sheet"
+    },
+    "captainSpace": {
+      "metaTitle": "My Team — Street-Fut",
+      "heading": "Captain Space",
+      "subtitle": "Manage your official squad roster, jersey numbers and PDF player licenses.",
+      "empty": "No teams are assigned to you as captain in this organization yet.",
+      "rosterTitle": "{team} Roster",
+      "openPortal": "Tournament portal"
+    },
+    "playerSpace": {
+      "metaTitle": "Player Space — Street-Fut",
+      "heading": "Player Space",
+      "subtitle": "Your official player card, competition stats and downloadable PDF license.",
+      "empty": "No player record is linked to your account yet.",
+      "goalsOrPoints": "Goals / Points",
+      "assists": "Assists",
+      "yellowCards": "Yellow cards",
+      "redCards": "Red cards",
+      "viewPublicCard": "Public profile"
+    },
+    "mediaSpace": {
+      "metaTitle": "Media & Commentator Space — Street-Fut",
+      "heading": "Media & Live Coverage",
+      "subtitle": "Access live tournaments and public portals in your organization for match coverage.",
+      "empty": "No active tournaments in this organization yet.",
+      "openLivePortal": "Open live portal"
+    },
+    "adminSpace": {
+      "metaTitle": "Super-Admin — Street-Fut",
+      "heading": "Platform Super-Admin Console",
+      "subtitle": "Cross-organization platform metrics and PostgreSQL transactional queue health (pg-boss).",
+      "orgsMetric": "Organizations",
+      "usersMetric": "User accounts",
+      "tournamentsMetric": "Tournaments",
+      "matchesMetric": "Matches",
+      "liveMatchesMetric": "Live matches",
+      "mediaMetric": "Stored media",
+      "queuesTitle": "PostgreSQL Queues (pg-boss)",
+      "queuesEmpty": "No jobs recorded in pgboss.job yet.",
+      "colQueue": "Queue",
+      "colState": "State",
+      "colCount": "Count"
+    },
     "org": {
       "title": "Active Organization",
       "activeBadge": "Active",
@@ -463,6 +573,9 @@
       "slugPlaceholder": "summer-street-cup-2026",
       "sportLabel": "Sport / Game",
       "sportPlaceholder": "5v5 Football",
+      "sportCategoryLabel": "Sport",
+      "sportVariantLabel": "Variant & rules",
+      "rulesPreview": "{starters} starters · {win}/{draw}/{loss} pts",
       "formatLabel": "Format",
       "doubleRoundRobin": "Home & away double round-robin",
       "createButton": "Create tournament",
@@ -493,7 +606,9 @@
       "roles": {
         "organizer": "Organizer",
         "referee": "Referee",
-        "captain": "Captain"
+        "captain": "Captain",
+        "player": "Player",
+        "commentator": "Commentator / Media"
       }
     },
     "ops": {

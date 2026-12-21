@@ -244,3 +244,62 @@ export class AuditLogDto {
   @ApiProperty({ format: 'date-time' })
   createdAt: string;
 }
+
+export class AssignedMatchSummaryDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ format: 'uuid' })
+  tournamentId: string;
+
+  @ApiProperty({ example: 'Street Cup 2026' })
+  tournamentName: string;
+
+  @ApiProperty({ example: 'street-cup-2026' })
+  tournamentSlug: string;
+
+  @ApiProperty({ enum: SPORT_CATEGORIES, example: 'FOOTBALL' })
+  sportCategory: SportCategory;
+
+  @ApiProperty({ enum: SPORT_VARIANTS, example: 'football_5v5' })
+  sportVariant: SportVariant;
+
+  @ApiProperty({ example: 1 })
+  round: number;
+
+  @ApiProperty({ example: 1 })
+  leg: number;
+
+  @ApiProperty({ enum: MATCH_STATUSES, example: 'SCHEDULED' })
+  status: MatchStatus;
+
+  @ApiProperty({ nullable: true, type: String })
+  homeTeamName: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  homeTeamShortName: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  awayTeamName: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  awayTeamShortName: string | null;
+
+  @ApiProperty({ example: 0 })
+  homeScore: number;
+
+  @ApiProperty({ example: 0 })
+  awayScore: number;
+
+  @ApiProperty({ nullable: true, type: String })
+  refereeUserId: string | null;
+
+  @ApiProperty({ example: true })
+  assignedDirectly: boolean;
+
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' })
+  scheduledAt: string | null;
+
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' })
+  startedAt: string | null;
+}

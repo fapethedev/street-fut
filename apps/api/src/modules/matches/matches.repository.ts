@@ -103,6 +103,84 @@ export class MatchesRepository {
       );
   }
 
+  async listAssignedToUser(
+    organizationId: string,
+    userId: string,
+    includeAllInOrg: boolean,
+  ): Promise<
+    Array<{
+      match: MatchRow;
+      tournamentName: string;
+      tournamentSlug: string;
+      sportCategory: SportCategory;
+      sportVariant: SportVariant;
+      homeTeamName: string | null;
+      homeTeamShortName: string | null;
+      awayTeamName: string | null;
+      awayTeamShortName: string | null;
+    }>
+  > {
+    const conditions: SQL[] = [eq(tournaments.organizationId, organizationId)];
+    if (!includeAllInOrg) {
+      conditions.push(eq(matches.refereeUserId, userId));
+    }
+
+    const rows = await this.db
+      .select({
+        match: matches,
+        tournamentName: tournaments.name,
+        tournamentSlug: tournaments.slug,
+        sportCategory: tournaments.sportCategory,
+        sportVariant: tournaments.sportVariant,
+      })
+      .from(matches)
+      .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
+      .where(and(...conditions))
+      .orderBy(
+        sql`CASE ${matches.status} WHEN 'LIVE' THEN 0 WHEN 'SCHEDULED' THEN 1 WHEN 'DISPUTED' THEN 2 ELSE 3 END`,
+        asc(matches.scheduledAt),
+        desc(matches.updatedAt),
+      )
+      .limit(100);
+
+    const teamIds = Array.from(
+      new Set(
+        rows
+          .flatMap((r) => [r.match.homeTeamId, r.match.awayTeamId])
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+
+    const teamRows =
+      teamIds.length > 0
+        ? await this.db
+            .select({
+              id: teams.id,
+              name: teams.name,
+              shortName: teams.shortName,
+            })
+            .from(teams)
+            .where(inArray(teams.id, teamIds))
+        : [];
+    const teamsMap = new Map(teamRows.map((t) => [t.id, t]));
+
+    return rows.map((row) => {
+      const home = row.match.homeTeamId
+        ? teamsMap.get(row.match.homeTeamId)
+        : undefined;
+      const away = row.match.awayTeamId
+        ? teamsMap.get(row.match.awayTeamId)
+        : undefined;
+      return {
+        ...row,
+        homeTeamName: home?.name ?? null,
+        homeTeamShortName: home?.shortName ?? null,
+        awayTeamName: away?.name ?? null,
+        awayTeamShortName: away?.shortName ?? null,
+      };
+    });
+  }
+
   async findMatchContext(matchId: string): Promise<MatchContext | null> {
     const [row] = await this.db
       .select({

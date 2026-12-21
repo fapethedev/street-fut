@@ -138,7 +138,7 @@
             "better-auth.session_token": []
           }
         ],
-        "summary": "Return current authenticated user, active organization and locale",
+        "summary": "Return current authenticated user, active organization, memberships, capabilities and locale",
         "tags": [
           "auth-context"
         ]
@@ -251,6 +251,39 @@
         "summary": "Readiness probe checking PostgreSQL and pg-boss status",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/admin/overview": {
+      "get": {
+        "operationId": "getAdminPlatformOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Platform admin role required"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Return platform-wide metrics and pg-boss queue summary (super-admin only)",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -1307,6 +1340,36 @@
         ]
       }
     },
+    "/api/teams/my-teams": {
+      "get": {
+        "operationId": "listMyTeams",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyTeamSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List teams captained by the current user (or all organization teams for organizers)",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
     "/api/tournaments/{tournamentId}/teams": {
       "get": {
         "operationId": "listTournamentTeams",
@@ -1544,6 +1607,36 @@
           }
         ],
         "summary": "Remove a team from a tournament within the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/players/me": {
+      "get": {
+        "operationId": "listMyPlayerProfiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyPlayerProfileDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List all tournament player cards linked to the authenticated user",
         "tags": [
           "tournaments"
         ]
@@ -1857,6 +1950,36 @@
           }
         },
         "summary": "List matches in a tournament with optional status and round filters",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/assigned-to-me": {
+      "get": {
+        "operationId": "listMyAssignedMatches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignedMatchSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List matches assigned to the current referee (or all organization matches for organizers)",
         "tags": [
           "matches"
         ]
@@ -3223,11 +3346,98 @@
             "type": "string",
             "example": "org_01J...",
             "nullable": true
+          },
+          "activeOrganizationName": {
+            "type": "string",
+            "example": "Ligue Urbaine Paris",
+            "nullable": true
+          },
+          "activeOrganizationSlug": {
+            "type": "string",
+            "example": "ligue-urbaine-paris",
+            "nullable": true
+          },
+          "activeOrganizationRole": {
+            "type": "string",
+            "example": "organizer",
+            "nullable": true
           }
         },
         "required": [
           "id",
-          "activeOrganizationId"
+          "activeOrganizationId",
+          "activeOrganizationName",
+          "activeOrganizationSlug",
+          "activeOrganizationRole"
+        ]
+      },
+      "AuthMembershipDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "example": "org_01J..."
+          },
+          "organizationName": {
+            "type": "string",
+            "example": "Ligue Urbaine Paris"
+          },
+          "organizationSlug": {
+            "type": "string",
+            "example": "ligue-urbaine-paris"
+          },
+          "role": {
+            "type": "string",
+            "example": "organizer"
+          }
+        },
+        "required": [
+          "organizationId",
+          "organizationName",
+          "organizationSlug",
+          "role"
+        ]
+      },
+      "RoleCapabilitiesDto": {
+        "type": "object",
+        "properties": {
+          "canManageOrganization": {
+            "type": "boolean",
+            "example": true
+          },
+          "canManageTournaments": {
+            "type": "boolean",
+            "example": true
+          },
+          "canOfficiate": {
+            "type": "boolean",
+            "example": true
+          },
+          "canManageCaptainTeam": {
+            "type": "boolean",
+            "example": false
+          },
+          "canViewPlayerSpace": {
+            "type": "boolean",
+            "example": false
+          },
+          "canCommentate": {
+            "type": "boolean",
+            "example": true
+          },
+          "canAccessAdmin": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "canManageOrganization",
+          "canManageTournaments",
+          "canOfficiate",
+          "canManageCaptainTeam",
+          "canViewPlayerSpace",
+          "canCommentate",
+          "canAccessAdmin"
         ]
       },
       "AuthContextResponseDto": {
@@ -3238,6 +3448,15 @@
           },
           "session": {
             "$ref": "#/components/schemas/AuthContextSessionDto"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthMembershipDto"
+            }
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/RoleCapabilitiesDto"
           },
           "locale": {
             "type": "string",
@@ -3251,6 +3470,8 @@
         "required": [
           "user",
           "session",
+          "memberships",
+          "capabilities",
           "locale"
         ]
       },
@@ -3334,6 +3555,72 @@
           "database",
           "pgBoss",
           "timestamp"
+        ]
+      },
+      "AdminQueueStatDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "document.generate-pdf"
+          },
+          "state": {
+            "type": "string",
+            "example": "completed"
+          },
+          "count": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "count"
+        ]
+      },
+      "AdminOverviewDto": {
+        "type": "object",
+        "properties": {
+          "organizationsCount": {
+            "type": "number",
+            "example": 4
+          },
+          "usersCount": {
+            "type": "number",
+            "example": 28
+          },
+          "tournamentsCount": {
+            "type": "number",
+            "example": 9
+          },
+          "matchesCount": {
+            "type": "number",
+            "example": 64
+          },
+          "liveMatchesCount": {
+            "type": "number",
+            "example": 2
+          },
+          "mediaAssetsCount": {
+            "type": "number",
+            "example": 15
+          },
+          "jobQueues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminQueueStatDto"
+            }
+          }
+        },
+        "required": [
+          "organizationsCount",
+          "usersCount",
+          "tournamentsCount",
+          "matchesCount",
+          "liveMatchesCount",
+          "mediaAssetsCount",
+          "jobQueues"
         ]
       },
       "OrganizationBrandingDto": {
@@ -4068,6 +4355,108 @@
           "matches"
         ]
       },
+      "MyTeamSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "captainUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "example": "FC Street Paris"
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true,
+            "example": "FSP"
+          },
+          "seed": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "eloRating": {
+            "type": "number",
+            "example": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tournamentName": {
+            "type": "string",
+            "example": "Street Cup 2026"
+          },
+          "tournamentSlug": {
+            "type": "string",
+            "example": "street-cup-2026"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "playersCount": {
+            "type": "number",
+            "example": 8
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "captainUserId",
+          "name",
+          "shortName",
+          "seed",
+          "eloRating",
+          "createdAt",
+          "updatedAt",
+          "tournamentName",
+          "tournamentSlug",
+          "sportCategory",
+          "sportVariant",
+          "playersCount"
+        ]
+      },
       "TeamDto": {
         "type": "object",
         "properties": {
@@ -4120,6 +4509,134 @@
           "eloRating",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "MyPlayerProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Kylian Dupont"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "licenseCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "LIC-2026-0042"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Belleville"
+          },
+          "teamShortName": {
+            "type": "string",
+            "nullable": true,
+            "example": "BEL"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentName": {
+            "type": "string",
+            "example": "Street Cup 2026"
+          },
+          "tournamentSlug": {
+            "type": "string",
+            "example": "street-cup-2026"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "goalsOrPoints": {
+            "type": "number",
+            "example": 4
+          },
+          "assists": {
+            "type": "number",
+            "example": 2
+          },
+          "yellowCards": {
+            "type": "number",
+            "example": 1
+          },
+          "redCards": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "teamId",
+          "userId",
+          "displayName",
+          "jerseyNumber",
+          "licenseCode",
+          "createdAt",
+          "updatedAt",
+          "teamName",
+          "teamShortName",
+          "tournamentId",
+          "tournamentName",
+          "tournamentSlug",
+          "sportCategory",
+          "sportVariant",
+          "goalsOrPoints",
+          "assists",
+          "yellowCards",
+          "redCards"
         ]
       },
       "PlayerDto": {
@@ -4322,6 +4839,139 @@
           "finishedAt",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "AssignedMatchSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentName": {
+            "type": "string",
+            "example": "Street Cup 2026"
+          },
+          "tournamentSlug": {
+            "type": "string",
+            "example": "street-cup-2026"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "round": {
+            "type": "number",
+            "example": 1
+          },
+          "leg": {
+            "type": "number",
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "FINISHED",
+              "DISPUTED"
+            ],
+            "example": "SCHEDULED"
+          },
+          "homeTeamName": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeTeamShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "awayTeamName": {
+            "type": "string",
+            "nullable": true
+          },
+          "awayTeamShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeScore": {
+            "type": "number",
+            "example": 0
+          },
+          "awayScore": {
+            "type": "number",
+            "example": 0
+          },
+          "refereeUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedDirectly": {
+            "type": "boolean",
+            "example": true
+          },
+          "scheduledAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "tournamentName",
+          "tournamentSlug",
+          "sportCategory",
+          "sportVariant",
+          "round",
+          "leg",
+          "status",
+          "homeTeamName",
+          "homeTeamShortName",
+          "awayTeamName",
+          "awayTeamShortName",
+          "homeScore",
+          "awayScore",
+          "refereeUserId",
+          "assignedDirectly",
+          "scheduledAt",
+          "startedAt"
         ]
       },
       "MatchPlayerSummaryDto": {

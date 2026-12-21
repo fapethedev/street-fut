@@ -47,6 +47,7 @@ import {
 import { API_PREFIX } from '../../common/constants.js';
 import { requireActiveOrganizationId } from '../auth/session.util.js';
 import {
+  AssignedMatchSummaryDto,
   AuditLogDto,
   FinishMatchResponseDto,
   MatchDetailDto,
@@ -73,6 +74,22 @@ export class MatchesController {
     @Query({ schema: listMatchesQuerySchema }) query: ListMatchesQuery,
   ): Promise<MatchDto[]> {
     return this.matchesService.listByTournament(tournamentId, query);
+  }
+
+  @Get('matches/assigned-to-me')
+  @OrgRoles(['referee', 'organizer'])
+  @ApiCookieAuth('better-auth.session_token')
+  @ApiOperation({
+    operationId: 'listMyAssignedMatches',
+    summary:
+      'List matches assigned to the current referee (or all organization matches for organizers)',
+  })
+  @ApiOkResponse({ type: [AssignedMatchSummaryDto] })
+  listAssignedToMe(
+    @Session() session: UserSession,
+  ): Promise<AssignedMatchSummaryDto[]> {
+    const organizationId = requireActiveOrganizationId(session);
+    return this.matchesService.listAssignedToMe(organizationId, session.user.id);
   }
 
   @Get('matches/:id')
