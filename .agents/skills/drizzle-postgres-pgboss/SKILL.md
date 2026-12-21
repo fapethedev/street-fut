@@ -25,10 +25,12 @@ description: Conventions PostgreSQL 18, Drizzle ORM et isolation du schéma pg-b
      - `sql\`${t.homeScore} >= 0 AND ${t.awayScore} >= 0\``
      - `sql\`${t.minute} IS NULL OR ${t.minute} >= 0\``
    - Toujours combiner `CHECK` avec `NOT NULL` quand `NULL` n'est pas souhaité (en SQL, `NULL` passe les `CHECK`).
-5. **Traçabilité & Audit**
+5. **Traçabilité, Multi-Sports JSONB, Médias & Rate-Limiting 100 % PostgreSQL**
    - Chaque action arbitrale est insérée dans `match_events` avec `refereeUserId` et `occurredAt`.
-   - Le score officiel d'un match découle de l'agrégation transactionnelle de ses `match_events` actifs.
+   - Le score officiel d'un match (`home_score`, `away_score`, `period_scores jsonb`) découle du moteur pur partagé `computeMatchScoreFromEvents` (`@street-fut/shared`) appliqué à `rules_config jsonb` du tournoi (`GOALS`, `POINTS`, `SETS` sur 4 sports / 15 variantes).
    - Toute modification post-clôture (`FINISHED` / `DISPUTED`) écrit impérativement une entrée dans `audit_logs` dans la même transaction Drizzle (`db.transaction(async (tx) => ...)`).
+   - **Stockage médias & marque blanche** : `media_assets` stocke par défaut les images validées (magic bytes PNG/JPEG/WebP, max 5 Mo, contrainte `CHECK` sur `size_bytes`) en `bytea` PostgreSQL (`StorageAdapter` abstrait basculable vers S3/R2 via `STORAGE_DRIVER=s3`) ; `organization_branding` stocke les couleurs `#RRGGBB` validées par `CHECK (~ '^#[0-9a-fA-F]{6}$')`.
+   - **Rate-limiting sans Redis** : `throttler_entries` persiste les fenêtres `@nestjs/throttler` directement dans PostgreSQL (`PgThrottlerStorage` avec UPSERT atomique et fallback mémoire en mode hors-ligne).
 
 ## Patterns SQL *Window Functions* (classements & stats)
 

@@ -5,6 +5,8 @@ const databaseUrl =
   'postgresql://postgres:postgres@localhost:5432/street_fut';
 const revalidateSecret =
   process.env.REVALIDATE_SECRET ?? 'dev-only-revalidate-secret-key';
+const webPort = process.env.PLAYWRIGHT_WEB_PORT ?? '3100';
+const webOrigin = `http://localhost:${webPort}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -18,7 +20,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: './e2e/global-setup.ts',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: webOrigin,
     serviceWorkers: 'allow',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
@@ -35,7 +37,7 @@ export default defineConfig({
     {
       command: 'node ../api/dist/main.js',
       url: 'http://127.0.0.1:4000/api/health',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 60_000,
       env: {
         ...process.env,
@@ -45,8 +47,8 @@ export default defineConfig({
         BETTER_AUTH_SECRET:
           process.env.BETTER_AUTH_SECRET ??
           'dev-only-change-me-32-chars-minimum-secret-key',
-        BETTER_AUTH_URL: 'http://localhost:3000',
-        WEB_APP_URL: 'http://localhost:3000',
+        BETTER_AUTH_URL: webOrigin,
+        WEB_APP_URL: webOrigin,
         REVALIDATE_SECRET: revalidateSecret,
         PGBOSS_ENABLED: 'true',
         REALTIME_ENABLED: 'true',
@@ -55,14 +57,15 @@ export default defineConfig({
       },
     },
     {
-      command: 'pnpm exec next start -p 3000',
-      url: 'http://localhost:3000/fr',
-      reuseExistingServer: !process.env.CI,
+      command: `pnpm exec next start -p ${webPort}`,
+      url: `${webOrigin}/fr`,
+      reuseExistingServer: false,
       timeout: 60_000,
       env: {
         ...process.env,
         NODE_ENV: 'production',
         API_INTERNAL_URL: 'http://127.0.0.1:4000',
+        WEB_APP_URL: webOrigin,
         NEXT_PUBLIC_SW_ENABLED: 'true',
         REVALIDATE_SECRET: revalidateSecret,
       },
