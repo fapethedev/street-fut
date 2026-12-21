@@ -1,6 +1,110 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/media/upload": {
+      "post": {
+        "operationId": "uploadMediaAsset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "enum": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp"
+                    ]
+                  },
+                  "purpose": {
+                    "default": "ORG_LOGO",
+                    "type": "string",
+                    "enum": [
+                      "ORG_LOGO",
+                      "SPONSOR_LOGO",
+                      "MATCH_PHOTO",
+                      "AVATAR"
+                    ]
+                  },
+                  "dataBase64": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 8000000
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "mimeType",
+                  "dataBase64"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image payload or magic bytes"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Upload a validated PNG/JPEG/WebP image asset via the configured StorageAdapter",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/media/{id}": {
+      "get": {
+        "operationId": "getMediaAssetBinary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary image stream (PNG/JPEG/WebP)"
+          },
+          "404": {
+            "description": "Media asset not found"
+          }
+        },
+        "summary": "Stream a stored organization logo or media image asset",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/api/auth-context/me": {
       "get": {
         "operationId": "getAuthContext",
@@ -147,6 +251,105 @@
         "summary": "Readiness probe checking PostgreSQL and pg-boss status",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/organizations/{organizationId}/branding": {
+      "get": {
+        "operationId": "getOrganizationBranding",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationBrandingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization not found"
+          }
+        },
+        "summary": "Retrieve white-label palette and logo for an organization (defaults to official Street-Fut brand)",
+        "tags": [
+          "branding"
+        ]
+      }
+    },
+    "/api/organizations/branding": {
+      "patch": {
+        "operationId": "updateOrganizationBranding",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "primaryColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "secondaryColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "logoMediaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tagline": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 160
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationBrandingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hex color or logoMediaId"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Configure custom white-label colors, logo and tagline for the active organization",
+        "tags": [
+          "branding"
         ]
       }
     },
@@ -2919,6 +3122,68 @@
       }
     },
     "schemas": {
+      "MediaAssetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "ORG_LOGO",
+              "SPONSOR_LOGO",
+              "MATCH_PHOTO",
+              "AVATAR"
+            ],
+            "example": "ORG_LOGO"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "club-logo.png"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "example": "image/png"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 24512
+          },
+          "storageDriver": {
+            "type": "string",
+            "example": "postgres"
+          },
+          "url": {
+            "type": "string",
+            "example": "/api/media/01950000-0000-7000-8000-000000000001"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "purpose",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "storageDriver",
+          "url",
+          "createdAt"
+        ]
+      },
       "AuthContextUserDto": {
         "type": "object",
         "properties": {
@@ -3069,6 +3334,70 @@
           "database",
           "pgBoss",
           "timestamp"
+        ]
+      },
+      "OrganizationBrandingDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "primaryColor": {
+            "type": "string",
+            "example": "#4ab18b"
+          },
+          "primaryForeground": {
+            "type": "string",
+            "example": "#16201c"
+          },
+          "secondaryColor": {
+            "type": "string",
+            "example": "#f6f2e8"
+          },
+          "accentColor": {
+            "type": "string",
+            "example": "#c43d25"
+          },
+          "accentForeground": {
+            "type": "string",
+            "example": "#f6f2e8"
+          },
+          "logoMediaId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/api/media/..."
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true
+          },
+          "isCustom": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "organizationId",
+          "primaryColor",
+          "primaryForeground",
+          "secondaryColor",
+          "accentColor",
+          "accentForeground",
+          "logoMediaId",
+          "logoUrl",
+          "tagline",
+          "isCustom",
+          "updatedAt"
         ]
       },
       "DisciplinaryRulesDto": {

@@ -446,3 +446,73 @@ export const throttlerEntries = pgTable(
     check('throttler_entries_hits_positive_check', sql`${t.hits} >= 1`),
   ],
 );
+
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    purpose: text('purpose').notNull().default('ORG_LOGO'),
+    fileName: text('file_name').notNull(),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    storageDriver: text('storage_driver').notNull().default('postgres'),
+    storageKey: text('storage_key').notNull(),
+    content: bytea('content'),
+    sha256: text('sha256').notNull(),
+    uploadedByUserId: text('uploaded_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('media_assets_org_purpose_idx').on(t.organizationId, t.purpose),
+    check(
+      'media_assets_size_bounds_check',
+      sql`${t.sizeBytes} > 0 AND ${t.sizeBytes} <= 5242880`,
+    ),
+    check(
+      'media_assets_pg_content_check',
+      sql`${t.storageDriver} <> 'postgres' OR ${t.content} IS NOT NULL`,
+    ),
+  ],
+);
+
+export const organizationBranding = pgTable(
+  'organization_branding',
+  {
+    organizationId: text('organization_id')
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    primaryColor: text('primary_color').notNull().default('#4ab18b'),
+    secondaryColor: text('secondary_color').notNull().default('#f6f2e8'),
+    accentColor: text('accent_color').notNull().default('#c43d25'),
+    logoMediaId: uuid('logo_media_id').references(() => mediaAssets.id, {
+      onDelete: 'set null',
+    }),
+    tagline: text('tagline'),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      'org_branding_primary_hex_check',
+      sql`${t.primaryColor} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
+    check(
+      'org_branding_secondary_hex_check',
+      sql`${t.secondaryColor} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
+    check(
+      'org_branding_accent_hex_check',
+      sql`${t.accentColor} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
+  ],
+);

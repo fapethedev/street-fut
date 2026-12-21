@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/media/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a validated PNG/JPEG/WebP image asset via the configured StorageAdapter */
+        post: operations["uploadMediaAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream a stored organization logo or media image asset */
+        get: operations["getMediaAssetBinary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth-context/me": {
         parameters: {
             query?: never;
@@ -87,6 +121,40 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{organizationId}/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve white-label palette and logo for an organization (defaults to official Street-Fut brand) */
+        get: operations["getOrganizationBranding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Configure custom white-label colors, logo and tagline for the active organization */
+        patch: operations["updateOrganizationBranding"];
         trace?: never;
     };
     "/api/tournaments": {
@@ -626,6 +694,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MediaAssetDto: {
+            /** Format: uuid */
+            id: string;
+            organizationId: string;
+            /**
+             * @example ORG_LOGO
+             * @enum {string}
+             */
+            purpose: "ORG_LOGO" | "SPONSOR_LOGO" | "MATCH_PHOTO" | "AVATAR";
+            /** @example club-logo.png */
+            fileName: string;
+            /**
+             * @example image/png
+             * @enum {string}
+             */
+            mimeType: "image/png" | "image/jpeg" | "image/webp";
+            /** @example 24512 */
+            sizeBytes: number;
+            /** @example postgres */
+            storageDriver: string;
+            /** @example /api/media/01950000-0000-7000-8000-000000000001 */
+            url: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AuthContextUserDto: {
             /** @example usr_01J... */
             id: string;
@@ -686,6 +779,28 @@ export interface components {
             pgBoss: "up" | "disabled" | "down";
             /** @example 2026-12-16T16:30:00.000Z */
             timestamp: string;
+        };
+        OrganizationBrandingDto: {
+            organizationId: string;
+            /** @example #4ab18b */
+            primaryColor: string;
+            /** @example #16201c */
+            primaryForeground: string;
+            /** @example #f6f2e8 */
+            secondaryColor: string;
+            /** @example #c43d25 */
+            accentColor: string;
+            /** @example #f6f2e8 */
+            accentForeground: string;
+            /** Format: uuid */
+            logoMediaId: string | null;
+            /** @example /api/media/... */
+            logoUrl: string | null;
+            tagline: string | null;
+            /** @example false */
+            isCustom: boolean;
+            /** Format: date-time */
+            updatedAt: string | null;
         };
         DisciplinaryRulesDto: {
             /** @example 3 */
@@ -1325,6 +1440,73 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    uploadMediaAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    fileName: string;
+                    /** @enum {string} */
+                    mimeType: "image/png" | "image/jpeg" | "image/webp";
+                    /**
+                     * @default ORG_LOGO
+                     * @enum {string}
+                     */
+                    purpose?: "ORG_LOGO" | "SPONSOR_LOGO" | "MATCH_PHOTO" | "AVATAR";
+                    dataBase64: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+            /** @description Invalid image payload or magic bytes */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMediaAssetBinary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Binary image stream (PNG/JPEG/WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Media asset not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getAuthContext: {
         parameters: {
             query?: never;
@@ -1454,6 +1636,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadyResponseDto"];
                 };
+            };
+        };
+    };
+    getOrganizationBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationBrandingDto"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateOrganizationBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    primaryColor?: string;
+                    secondaryColor?: string;
+                    accentColor?: string;
+                    /** Format: uuid */
+                    logoMediaId?: string | null;
+                    tagline?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationBrandingDto"];
+                };
+            };
+            /** @description Invalid hex color or logoMediaId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

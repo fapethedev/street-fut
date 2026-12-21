@@ -238,10 +238,10 @@ export class TournamentsRepository {
           ? mergeSportRules(nextVariant, input.rulesConfig)
           : mergeSportRules(nextVariant, {
               ...existing.rulesConfig,
-              ...(input.rulesConfig ?? {}),
+              ...input.rulesConfig,
               disciplinary: {
                 ...existing.rulesConfig.disciplinary,
-                ...(input.rulesConfig?.disciplinary ?? {}),
+                ...input.rulesConfig?.disciplinary,
               },
             });
       values.rulesConfig = base;
