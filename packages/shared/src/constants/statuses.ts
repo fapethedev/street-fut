@@ -55,7 +55,13 @@ export const MATCH_EVENT_TYPES = [
 ] as const;
 export type MatchEventType = (typeof MATCH_EVENT_TYPES)[number];
 
-export const ORG_ROLES = ['organizer', 'referee', 'captain'] as const;
+export const ORG_ROLES = [
+  'organizer',
+  'referee',
+  'captain',
+  'player',
+  'commentator',
+] as const;
 export type OrgRole = (typeof ORG_ROLES)[number];
 
 export const PLATFORM_ROLES = ['admin', 'user'] as const;

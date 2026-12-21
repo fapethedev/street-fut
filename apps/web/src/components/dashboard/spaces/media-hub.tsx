@@ -1,0 +1,100 @@
+'use client';
+
+import type { AppLocale } from '@street-fut/shared';
+import { useQuery } from '@tanstack/react-query';
+import { ExternalLink, Radio } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Link } from '@/i18n/navigation';
+import { createBrowserApiClient } from '@/lib/api-client';
+import { extractApiErrorMessage } from '@/lib/utils';
+
+interface MediaHubProps {
+  locale: AppLocale;
+  organizationId: string;
+}
+
+export function MediaHub({ locale, organizationId }: MediaHubProps) {
+  const t = useTranslations('dashboard.mediaSpace');
+  const tTournaments = useTranslations('tournaments');
+  const tCommon = useTranslations('common.table');
+
+  const query = useQuery({
+    queryKey: ['media-org-tournaments', organizationId],
+    queryFn: async () => {
+      const api = createBrowserApiClient(locale);
+      const { data, error, response } = await api.GET('/api/tournaments', {
+        params: {
+          query: {
+            organizationId,
+            page: 1,
+            limit: 24,
+            sortBy: 'createdAt',
+            sortOrder: 'desc',
+          },
+        },
+      });
+      if (!response.ok || !data) {
+        throw new Error(extractApiErrorMessage(error, response.statusText));
+      }
+      return data.items;
+    },
+  });
+
+  if (query.isLoading) {
+    return <p className="text-sm text-muted-foreground">{tCommon('loading')}</p>;
+  }
+
+  const tournaments = query.data ?? [];
+  if (tournaments.length === 0) {
+    return (
+      <Card data-testid="media-hub-empty">
+        <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          {t('empty')}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2" data-testid="media-hub">
+      {tournaments.map((tournament) => (
+        <article
+          key={tournament.id}
+          className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-2xs"
+        >
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="default">
+                {tTournaments(`formats.${tournament.format}`)}
+              </Badge>
+              <Badge variant="outline">
+                {tTournaments(`sports.variants.${tournament.sportVariant}`)}
+              </Badge>
+              <Badge variant="secondary">
+                {tTournaments(`statuses.${tournament.status}`)}
+              </Badge>
+            </div>
+            <h2 className="text-lg font-extrabold text-foreground">
+              {tournament.name}
+            </h2>
+            <p className="font-mono text-xs text-muted-foreground">
+              /{tournament.slug}
+            </p>
+          </div>
+
+          <Link
+            href={`/tournaments/${tournament.slug}`}
+            className={buttonVariants({ size: 'sm' })}
+          >
+            <Radio className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            {t('openLivePortal')}
+            <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </article>
+      ))}
+    </div>
+  );
+}

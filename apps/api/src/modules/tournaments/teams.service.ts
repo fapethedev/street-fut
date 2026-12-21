@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CreateTeamInput, UpdateTeamInput } from '@street-fut/shared';
-import type { TeamDto } from './dto/team.dto.js';
+import type { MyTeamSummaryDto, TeamDto } from './dto/team.dto.js';
 import { TeamsRepository, type TeamRow } from './teams.repository.js';
 
 function toTeamDto(row: TeamRow): TeamDto {
@@ -29,6 +29,42 @@ export class TeamsService {
 
     const rows = await this.repository.listByTournament(tournamentId);
     return rows.map(toTeamDto);
+  }
+
+  async listMyTeams(
+    organizationId: string,
+    userId: string,
+  ): Promise<MyTeamSummaryDto[]> {
+    const memberRole = await this.repository.getOrganizationMemberRole(
+      organizationId,
+      userId,
+    );
+    const isOrganizer = (memberRole ?? '')
+      .split(',')
+      .map((r) => r.trim())
+      .includes('organizer');
+
+    const rows = await this.repository.listForCaptainOrOrg(
+      organizationId,
+      userId,
+      isOrganizer,
+    );
+    return rows.map((row) => ({
+      id: row.team.id,
+      tournamentId: row.team.tournamentId,
+      captainUserId: row.team.captainUserId,
+      name: row.team.name,
+      shortName: row.team.shortName,
+      seed: row.team.seed,
+      eloRating: row.team.eloRating,
+      createdAt: row.team.createdAt.toISOString(),
+      updatedAt: row.team.updatedAt.toISOString(),
+      tournamentName: row.tournamentName,
+      tournamentSlug: row.tournamentSlug,
+      sportCategory: row.sportCategory,
+      sportVariant: row.sportVariant,
+      playersCount: row.playersCount,
+    }));
   }
 
   async create(

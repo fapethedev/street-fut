@@ -1,12 +1,17 @@
 'use client';
 
-import type {
-  AppLocale,
-  TournamentFormat,
-  TournamentSortField,
-  components,
+import {
+  SPORT_CATEGORIES,
+  SPORT_PRESETS,
+  TOURNAMENT_SORT_FIELDS,
+  getSportPreset,
+  type AppLocale,
+  type SportCategory,
+  type SportVariant,
+  type TournamentFormat,
+  type TournamentSortField,
+  type components,
 } from '@street-fut/shared';
-import { TOURNAMENT_SORT_FIELDS } from '@street-fut/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PaginationState, SortingState } from '@tanstack/react-table';
 import { ExternalLink, Plus, Settings2 } from 'lucide-react';
@@ -30,6 +35,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Link } from '@/i18n/navigation';
 import { createBrowserApiClient } from '@/lib/api-client';
+import { playSoundEffect } from '@/lib/sound-engine';
 import { extractApiErrorMessage, slugify } from '@/lib/utils';
 
 type TournamentRow = components['schemas']['TournamentDto'];
@@ -55,6 +61,8 @@ export function TournamentsManager({
 
   const nameId = useId();
   const slugId = useId();
+  const sportCategoryId = useId();
+  const sportVariantId = useId();
   const sportId = useId();
   const formatId = useId();
   const doubleRrId = useId();
@@ -76,12 +84,24 @@ export function TournamentsManager({
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
+  const [sportCategory, setSportCategory] = useState<SportCategory>('FOOTBALL');
+  const [sportVariant, setSportVariant] =
+    useState<SportVariant>('football_5v5');
   const [sportOrGame, setSportOrGame] = useState('Football 5v5');
   const [tournamentFormat, setTournamentFormat] =
     useState<TournamentFormat>('LEAGUE');
   const [isDoubleRoundRobin, setIsDoubleRoundRobin] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const variantsForCategory = useMemo(
+    () => SPORT_PRESETS.filter((preset) => preset.category === sportCategory),
+    [sportCategory],
+  );
+  const activePreset = useMemo(
+    () => getSportPreset(sportVariant),
+    [sportVariant],
+  );
 
   const activeSort = sorting[0];
   const sortBy: TournamentSortField =
@@ -134,20 +154,23 @@ export function TournamentsManager({
     mutationFn: async () => {
       const api = createBrowserApiClient(locale);
       const resolvedSlug = slugify(slug || name);
+      const presetRules = activePreset.rules;
       const { data, error: apiError, response } = await api.POST(
         '/api/tournaments',
         {
           body: {
             name: name.trim(),
             slug: resolvedSlug,
-            sportOrGame: sportOrGame.trim() || 'Football 5v5',
+            sportOrGame: sportOrGame.trim() || activePreset.labelFr,
+            sportCategory,
+            sportVariant,
             format: tournamentFormat,
             defaultLocale: locale,
             isDoubleRoundRobin:
               tournamentFormat === 'LEAGUE' ? isDoubleRoundRobin : false,
-            pointsWin: 3,
-            pointsDraw: 1,
-            pointsLoss: 0,
+            pointsWin: presetRules.pointsWin,
+            pointsDraw: presetRules.pointsDraw,
+            pointsLoss: presetRules.pointsLoss,
             eloKFactor: 32,
           },
         },
@@ -164,6 +187,7 @@ export function TournamentsManager({
       setIsDoubleRoundRobin(false);
       setError(null);
       setNotice(t('createdNotice'));
+      playSoundEffect('tapConfirm');
       await queryClient.invalidateQueries({
         queryKey: ['dashboard-tournaments', organizationId],
       });
@@ -173,6 +197,23 @@ export function TournamentsManager({
       setError(t('error', { detail: extractApiErrorMessage(err) }));
     },
   });
+
+  function handleCategoryChange(nextCategory: SportCategory) {
+    setSportCategory(nextCategory);
+    const firstVariant = SPORT_PRESETS.find((p) => p.category === nextCategory);
+    if (firstVariant) {
+      setSportVariant(firstVariant.variant);
+      setSportOrGame(
+        locale === 'en' ? firstVariant.labelEn : firstVariant.labelFr,
+      );
+    }
+  }
+
+  function handleVariantChange(nextVariant: SportVariant) {
+    setSportVariant(nextVariant);
+    const preset = getSportPreset(nextVariant);
+    setSportOrGame(locale === 'en' ? preset.labelEn : preset.labelFr);
+  }
 
   function handleCreateSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -198,10 +239,20 @@ export function TournamentsManager({
           );
         },
       }),
-      columnHelper.accessor('sportOrGame', {
-        id: 'sportOrGame',
+      columnHelper.accessor('sportVariant', {
+        id: 'sportVariant',
         header: t('colSport'),
         enableSorting: false,
+        cell: (info) => (
+          <div className="flex flex-col gap-0.5">
+            <span className="text-sm font-medium text-foreground">
+              {tTournaments(`sports.variants.${info.row.original.sportVariant}`)}
+            </span>
+            <span className="text-[11px] text-muted-foreground">
+              {info.row.original.sportOrGame}
+            </span>
+          </div>
+        ),
       }),
       columnHelper.accessor('format', {
         id: 'format',
@@ -279,7 +330,7 @@ export function TournamentsManager({
             className="space-y-4"
             data-testid="create-tournament-form"
           >
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor={nameId}>{t('nameLabel')}</Label>
                 <Input
@@ -317,19 +368,6 @@ export function TournamentsManager({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor={sportId}>{t('sportLabel')}</Label>
-                <Input
-                  id={sportId}
-                  type="text"
-                  required
-                  minLength={2}
-                  value={sportOrGame}
-                  onChange={(e) => setSportOrGame(e.target.value)}
-                  placeholder={t('sportPlaceholder')}
-                />
-              </div>
-
-              <div className="space-y-1.5">
                 <Label htmlFor={formatId}>{t('formatLabel')}</Label>
                 <select
                   id={formatId}
@@ -347,6 +385,79 @@ export function TournamentsManager({
                   </option>
                 </select>
               </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor={sportCategoryId}>
+                  {t('sportCategoryLabel')}
+                </Label>
+                <select
+                  id={sportCategoryId}
+                  value={sportCategory}
+                  onChange={(e) =>
+                    handleCategoryChange(e.target.value as SportCategory)
+                  }
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {SPORT_CATEGORIES.map((category) => (
+                    <option key={category} value={category}>
+                      {tTournaments(`sports.categories.${category}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor={sportVariantId}>{t('sportVariantLabel')}</Label>
+                <select
+                  id={sportVariantId}
+                  value={sportVariant}
+                  onChange={(e) =>
+                    handleVariantChange(e.target.value as SportVariant)
+                  }
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {variantsForCategory.map((preset) => (
+                    <option key={preset.variant} value={preset.variant}>
+                      {tTournaments(`sports.variants.${preset.variant}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor={sportId}>{t('sportLabel')}</Label>
+                <Input
+                  id={sportId}
+                  type="text"
+                  required
+                  minLength={2}
+                  value={sportOrGame}
+                  onChange={(e) => setSportOrGame(e.target.value)}
+                  placeholder={t('sportPlaceholder')}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/80 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <Badge variant="outline">
+                {tTournaments(
+                  `scoringModes.${activePreset.rules.scoringMode}`,
+                )}
+              </Badge>
+              <span>
+                {t('rulesPreview', {
+                  starters: activePreset.rules.startersCount,
+                  win: activePreset.rules.pointsWin,
+                  draw: activePreset.rules.pointsDraw,
+                  loss: activePreset.rules.pointsLoss,
+                })}
+              </span>
+              <span className="hidden sm:inline">·</span>
+              <span className="text-foreground">
+                {locale === 'en'
+                  ? activePreset.descriptionEn
+                  : activePreset.descriptionFr}
+              </span>
             </div>
 
             {tournamentFormat === 'LEAGUE' && (

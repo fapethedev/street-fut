@@ -35,13 +35,27 @@ import {
 } from '@thallesp/nestjs-better-auth';
 import { API_PREFIX } from '../../common/constants.js';
 import { requireActiveOrganizationId } from '../auth/session.util.js';
-import { TeamDto } from './dto/team.dto.js';
+import { MyTeamSummaryDto, TeamDto } from './dto/team.dto.js';
 import { TeamsService } from './teams.service.js';
 
 @ApiTags('tournaments')
 @Controller(API_PREFIX)
 export class TeamsController {
   constructor(private readonly teamsService: TeamsService) {}
+
+  @Get('teams/my-teams')
+  @OrgRoles(['captain', 'organizer'])
+  @ApiCookieAuth('better-auth.session_token')
+  @ApiOperation({
+    operationId: 'listMyTeams',
+    summary:
+      'List teams captained by the current user (or all organization teams for organizers)',
+  })
+  @ApiOkResponse({ type: [MyTeamSummaryDto] })
+  listMyTeams(@Session() session: UserSession): Promise<MyTeamSummaryDto[]> {
+    const organizationId = requireActiveOrganizationId(session);
+    return this.teamsService.listMyTeams(organizationId, session.user.id);
+  }
 
   @Get('tournaments/:tournamentId/teams')
   @AllowAnonymous()

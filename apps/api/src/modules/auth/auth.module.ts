@@ -5,6 +5,7 @@ import type { AppEnv } from '../../config/env.schema.js';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
 import { JobsService } from '../jobs/jobs.service.js';
+import { AuthContextService } from './auth-context.service.js';
 import { createBetterAuth } from './auth.config.js';
 import { AuthContextController } from './auth.controller.js';
 
@@ -38,6 +39,7 @@ import { AuthContextController } from './auth.controller.js';
     }),
   ],
   controllers: [AuthContextController],
-  exports: [BetterAuthModule],
+  providers: [AuthContextService],
+  exports: [BetterAuthModule, AuthContextService],
 })
 export class AuthModule {}

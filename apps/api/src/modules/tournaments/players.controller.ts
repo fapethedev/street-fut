@@ -36,13 +36,25 @@ import {
 } from '@thallesp/nestjs-better-auth';
 import { API_PREFIX } from '../../common/constants.js';
 import { requireActiveOrganizationId } from '../auth/session.util.js';
-import { PlayerDto } from './dto/player.dto.js';
+import { MyPlayerProfileDto, PlayerDto } from './dto/player.dto.js';
 import { PlayersService } from './players.service.js';
 
 @ApiTags('tournaments')
 @Controller(API_PREFIX)
 export class PlayersController {
   constructor(private readonly playersService: PlayersService) {}
+
+  @Get('players/me')
+  @ApiCookieAuth('better-auth.session_token')
+  @ApiOperation({
+    operationId: 'listMyPlayerProfiles',
+    summary:
+      'List all tournament player cards linked to the authenticated user',
+  })
+  @ApiOkResponse({ type: [MyPlayerProfileDto] })
+  listMyProfiles(@Session() session: UserSession): Promise<MyPlayerProfileDto[]> {
+    return this.playersService.listMyProfiles(session.user.id);
+  }
 
   @Get('teams/:teamId/players')
   @AllowAnonymous()

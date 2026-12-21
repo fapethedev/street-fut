@@ -45,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Return current authenticated user, active organization and locale */
+        /** Return current authenticated user, active organization, memberships, capabilities and locale */
         get: operations["getAuthContext"];
         put?: never;
         post?: never;
@@ -115,6 +115,23 @@ export interface paths {
         };
         /** Readiness probe checking PostgreSQL and pg-boss status */
         get: operations["getReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return platform-wide metrics and pg-boss queue summary (super-admin only) */
+        get: operations["getAdminPlatformOverview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -244,6 +261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teams/my-teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List teams captained by the current user (or all organization teams for organizers) */
+        get: operations["listMyTeams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/teams": {
         parameters: {
             query?: never;
@@ -278,6 +312,23 @@ export interface paths {
         head?: never;
         /** Update team details within the active organization */
         patch: operations["updateTeam"];
+        trace?: never;
+    };
+    "/api/players/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all tournament player cards linked to the authenticated user */
+        get: operations["listMyPlayerProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/teams/{teamId}/players": {
@@ -325,6 +376,23 @@ export interface paths {
         };
         /** List matches in a tournament with optional status and round filters */
         get: operations["listTournamentMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/assigned-to-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List matches assigned to the current referee (or all organization matches for organizers) */
+        get: operations["listMyAssignedMatches"];
         put?: never;
         post?: never;
         delete?: never;
@@ -734,10 +802,44 @@ export interface components {
             id: string;
             /** @example org_01J... */
             activeOrganizationId: string | null;
+            /** @example Ligue Urbaine Paris */
+            activeOrganizationName: string | null;
+            /** @example ligue-urbaine-paris */
+            activeOrganizationSlug: string | null;
+            /** @example organizer */
+            activeOrganizationRole: string | null;
+        };
+        AuthMembershipDto: {
+            /** @example org_01J... */
+            organizationId: string;
+            /** @example Ligue Urbaine Paris */
+            organizationName: string;
+            /** @example ligue-urbaine-paris */
+            organizationSlug: string;
+            /** @example organizer */
+            role: string;
+        };
+        RoleCapabilitiesDto: {
+            /** @example true */
+            canManageOrganization: boolean;
+            /** @example true */
+            canManageTournaments: boolean;
+            /** @example true */
+            canOfficiate: boolean;
+            /** @example false */
+            canManageCaptainTeam: boolean;
+            /** @example false */
+            canViewPlayerSpace: boolean;
+            /** @example true */
+            canCommentate: boolean;
+            /** @example false */
+            canAccessAdmin: boolean;
         };
         AuthContextResponseDto: {
             user: components["schemas"]["AuthContextUserDto"];
             session: components["schemas"]["AuthContextSessionDto"];
+            memberships: components["schemas"]["AuthMembershipDto"][];
+            capabilities: components["schemas"]["RoleCapabilitiesDto"];
             /**
              * @example fr
              * @enum {string}
@@ -779,6 +881,29 @@ export interface components {
             pgBoss: "up" | "disabled" | "down";
             /** @example 2026-12-16T16:30:00.000Z */
             timestamp: string;
+        };
+        AdminQueueStatDto: {
+            /** @example document.generate-pdf */
+            name: string;
+            /** @example completed */
+            state: string;
+            /** @example 12 */
+            count: number;
+        };
+        AdminOverviewDto: {
+            /** @example 4 */
+            organizationsCount: number;
+            /** @example 28 */
+            usersCount: number;
+            /** @example 9 */
+            tournamentsCount: number;
+            /** @example 64 */
+            matchesCount: number;
+            /** @example 2 */
+            liveMatchesCount: number;
+            /** @example 15 */
+            mediaAssetsCount: number;
+            jobQueues: components["schemas"]["AdminQueueStatDto"][];
         };
         OrganizationBrandingDto: {
             organizationId: string;
@@ -1018,6 +1143,41 @@ export interface components {
             matchesCreated: number;
             matches: components["schemas"]["GeneratedMatchSummaryDto"][];
         };
+        MyTeamSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tournamentId: string;
+            captainUserId: string | null;
+            /** @example FC Street Paris */
+            name: string;
+            /** @example FSP */
+            shortName: string | null;
+            /** @example 1 */
+            seed: number | null;
+            /** @example 1000 */
+            eloRating: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example Street Cup 2026 */
+            tournamentName: string;
+            /** @example street-cup-2026 */
+            tournamentSlug: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            /** @example 8 */
+            playersCount: number;
+        };
         TeamDto: {
             /** Format: uuid */
             id: string;
@@ -1036,6 +1196,51 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        MyPlayerProfileDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            teamId: string;
+            userId: string | null;
+            /** @example Kylian Dupont */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /** @example LIC-2026-0042 */
+            licenseCode: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example FC Belleville */
+            teamName: string;
+            /** @example BEL */
+            teamShortName: string | null;
+            /** Format: uuid */
+            tournamentId: string;
+            /** @example Street Cup 2026 */
+            tournamentName: string;
+            /** @example street-cup-2026 */
+            tournamentSlug: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            /** @example 4 */
+            goalsOrPoints: number;
+            /** @example 2 */
+            assists: number;
+            /** @example 1 */
+            yellowCards: number;
+            /** @example 0 */
+            redCards: number;
         };
         PlayerDto: {
             /** Format: uuid */
@@ -1105,6 +1310,50 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        AssignedMatchSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tournamentId: string;
+            /** @example Street Cup 2026 */
+            tournamentName: string;
+            /** @example street-cup-2026 */
+            tournamentSlug: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            /** @example 1 */
+            round: number;
+            /** @example 1 */
+            leg: number;
+            /**
+             * @example SCHEDULED
+             * @enum {string}
+             */
+            status: "SCHEDULED" | "LIVE" | "FINISHED" | "DISPUTED";
+            homeTeamName: string | null;
+            homeTeamShortName: string | null;
+            awayTeamName: string | null;
+            awayTeamShortName: string | null;
+            /** @example 0 */
+            homeScore: number;
+            /** @example 0 */
+            awayScore: number;
+            refereeUserId: string | null;
+            /** @example true */
+            assignedDirectly: boolean;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
         };
         MatchPlayerSummaryDto: {
             /** Format: uuid */
@@ -1639,6 +1888,39 @@ export interface operations {
             };
         };
     };
+    getAdminPlatformOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverviewDto"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Platform admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getOrganizationBranding: {
         parameters: {
             query?: never;
@@ -2061,6 +2343,25 @@ export interface operations {
             };
         };
     };
+    listMyTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTeamSummaryDto"][];
+                };
+            };
+        };
+    };
     listTournamentTeams: {
         parameters: {
             query?: never;
@@ -2211,6 +2512,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listMyPlayerProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPlayerProfileDto"][];
+                };
             };
         };
     };
@@ -2414,6 +2734,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listMyAssignedMatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignedMatchSummaryDto"][];
+                };
             };
         };
     };

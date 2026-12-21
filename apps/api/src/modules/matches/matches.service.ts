@@ -17,6 +17,7 @@ import {
 import { JobsService } from '../jobs/jobs.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type {
+  AssignedMatchSummaryDto,
   AuditLogDto,
   FinishMatchResponseDto,
   MatchDetailDto,
@@ -120,6 +121,45 @@ export class MatchesService {
 
     const rows = await this.repository.listByTournament(tournamentId, query);
     return rows.map(toMatchDto);
+  }
+
+  async listAssignedToMe(
+    organizationId: string,
+    userId: string,
+  ): Promise<AssignedMatchSummaryDto[]> {
+    const memberRole = await this.repository.getOrganizationMemberRole(
+      organizationId,
+      userId,
+    );
+    const isOrganizer = hasRole(memberRole, 'organizer');
+    const rows = await this.repository.listAssignedToUser(
+      organizationId,
+      userId,
+      isOrganizer,
+    );
+    return rows.map((row) => ({
+      id: row.match.id,
+      tournamentId: row.match.tournamentId,
+      tournamentName: row.tournamentName,
+      tournamentSlug: row.tournamentSlug,
+      sportCategory: row.sportCategory,
+      sportVariant: row.sportVariant,
+      round: row.match.round,
+      leg: row.match.leg,
+      status: row.match.status,
+      homeTeamName: row.homeTeamName,
+      homeTeamShortName: row.homeTeamShortName,
+      awayTeamName: row.awayTeamName,
+      awayTeamShortName: row.awayTeamShortName,
+      homeScore: row.match.homeScore,
+      awayScore: row.match.awayScore,
+      refereeUserId: row.match.refereeUserId,
+      assignedDirectly: row.match.refereeUserId === userId,
+      scheduledAt: row.match.scheduledAt
+        ? row.match.scheduledAt.toISOString()
+        : null,
+      startedAt: row.match.startedAt ? row.match.startedAt.toISOString() : null,
+    }));
   }
 
   async getDetail(matchId: string): Promise<MatchDetailDto> {

@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { CreatePlayerInput, UpdatePlayerInput } from '@street-fut/shared';
-import type { PlayerDto } from './dto/player.dto.js';
+import type { MyPlayerProfileDto, PlayerDto } from './dto/player.dto.js';
 import {
   PlayersRepository,
   type PlayerRow,
@@ -44,6 +44,31 @@ export class PlayersService {
 
     const rows = await this.repository.listByTeam(teamId);
     return rows.map(toPlayerDto);
+  }
+
+  async listMyProfiles(userId: string): Promise<MyPlayerProfileDto[]> {
+    const rows = await this.repository.listByUserId(userId);
+    return rows.map((row) => ({
+      id: row.player.id,
+      teamId: row.player.teamId,
+      userId: row.player.userId,
+      displayName: row.player.displayName,
+      jerseyNumber: row.player.jerseyNumber,
+      licenseCode: row.player.licenseCode,
+      createdAt: row.player.createdAt.toISOString(),
+      updatedAt: row.player.updatedAt.toISOString(),
+      teamName: row.teamName,
+      teamShortName: row.teamShortName,
+      tournamentId: row.tournamentId,
+      tournamentName: row.tournamentName,
+      tournamentSlug: row.tournamentSlug,
+      sportCategory: row.sportCategory,
+      sportVariant: row.sportVariant,
+      goalsOrPoints: row.goalsOrPoints,
+      assists: row.assists,
+      yellowCards: row.yellowCards,
+      redCards: row.redCards,
+    }));
   }
 
   private async assertCanManageTeamRoster(

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { locale as getRootLocale } from 'next/root-params';
 import { Suspense } from 'react';
+import { DashboardRestrictedCard } from '@/components/dashboard/spaces/dashboard-space-guard';
 import { TournamentOpsConsole } from '@/components/dashboard/tournament-ops/tournament-ops-console';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -75,6 +76,10 @@ async function DashboardTournamentContent({
         </CardContent>
       </Card>
     );
+  }
+
+  if (!authContext.capabilities.canManageTournaments) {
+    return <DashboardRestrictedCard />;
   }
 
   if (

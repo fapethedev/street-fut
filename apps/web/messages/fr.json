@@ -430,12 +430,122 @@
     }
   },
   "dashboard": {
-    "metaTitle": "Tableau de bord organisateur — Street-Fut",
-    "heading": "Back-office organisateur",
-    "subtitle": "Gestion des ligues, inscriptions, calendriers, arbitres et exports PDF.",
-    "authRequired": "Connectez-vous pour accéder au tableau de bord organisateur.",
+    "metaTitle": "Mon espace — Street-Fut",
+    "heading": "Mon espace compétition",
+    "subtitle": "Accédez aux outils de votre profil : organisation, arbitrage, équipe, joueur ou média.",
+    "authRequired": "Connectez-vous pour accéder à votre espace Street-Fut.",
     "welcome": "Bienvenue, {name}",
-    "phaseNotice": "Pilotez vos organisations, tournois, calendriers, arbitres et documents officiels.",
+    "phaseNotice": "Pilotez vos organisations, tournois, matchs assignés, effectifs et votre profil personnel.",
+    "sidebar": {
+      "label": "Navigation de votre espace",
+      "overview": "Vue d'ensemble",
+      "referee": "Arbitrage",
+      "captain": "Mon équipe",
+      "player": "Espace joueur",
+      "media": "Média & direct",
+      "admin": "Super-admin",
+      "profile": "Mon profil",
+      "noOrg": "Aucune organisation active",
+      "restrictedTitle": "Accès réservé à un autre profil",
+      "restrictedDescription": "Votre rôle actif dans cette organisation ne donne pas accès à cette section."
+    },
+    "roleHub": {
+      "title": "Vos espaces autorisés",
+      "subtitle": "Les actions affichées sont strictement adaptées à votre rôle actif.",
+      "openSpace": "Ouvrir l'espace",
+      "refereeDesc": "Consultez vos matchs assignés et ouvrez la feuille d'arbitrage PWA hors-ligne.",
+      "captainDesc": "Gérez l'effectif, les numéros de maillot et les licences de votre équipe.",
+      "playerDesc": "Retrouvez votre carte joueur, vos statistiques officielles et votre licence PDF.",
+      "mediaDesc": "Suivez les rencontres en direct et accédez aux portails publics de la ligue.",
+      "profileDesc": "Consultez vos rôles, vos organisations et réglez vos préférences de thème et d'audio."
+    },
+    "branding": {
+      "title": "Identité & Marque blanche",
+      "subtitle": "Personnalisez la palette et le logo affichés sur vos portails publics de tournois.",
+      "primaryLabel": "Couleur principale",
+      "secondaryLabel": "Couleur de fond / surface",
+      "accentLabel": "Couleur signal / accent",
+      "logoLabel": "Logo de l'organisation (PNG, JPEG ou WebP · max 2 Mo)",
+      "uploadButton": "Importer un logo",
+      "uploading": "Envoi du logo…",
+      "removeLogo": "Retirer le logo",
+      "saveButton": "Enregistrer l'identité",
+      "saving": "Enregistrement…",
+      "resetButton": "Réinitialiser Street-Fut",
+      "savedNotice": "Identité visuelle enregistrée et appliquée aux portails publics.",
+      "previewBadge": "Aperçu portail",
+      "previewTitle": "Bannière officielle de votre ligue",
+      "previewLive": "EN DIRECT",
+      "error": "Impossible de mettre à jour la marque blanche ({detail})."
+    },
+    "profile": {
+      "metaTitle": "Mon profil — Street-Fut",
+      "heading": "Mon profil personnel",
+      "subtitle": "Identité du compte, rôles attribués par organisation et préférences d'interface.",
+      "accountTitle": "Informations du compte",
+      "platformRole": "Rôle plateforme",
+      "activeOrg": "Organisation active",
+      "noActiveOrg": "Aucune",
+      "membershipsTitle": "Mes organisations et rôles",
+      "membershipsEmpty": "Vous n'êtes encore membre d'aucune organisation.",
+      "switchOrg": "Activer",
+      "activeBadge": "Active",
+      "preferencesTitle": "Préférences d'affichage & audio",
+      "preferencesDesc": "Personnalisez le mode Stade sombre / Craie clair, les effets sonores terrain et la langue."
+    },
+    "refereeSpace": {
+      "metaTitle": "Mes matchs à arbitrer — Street-Fut",
+      "heading": "Espace Arbitre",
+      "subtitle": "Retrouvez vos rencontres en cours, à venir et clôturées avec lancement rapide de la feuille PWA.",
+      "empty": "Aucun match ne vous est assigné dans cette organisation pour le moment.",
+      "liveGroup": "En cours maintenant",
+      "scheduledGroup": "Matchs programmés",
+      "finishedGroup": "Matchs clôturés",
+      "assignedBadge": "Assigné",
+      "launchSheet": "Ouvrir la feuille terrain"
+    },
+    "captainSpace": {
+      "metaTitle": "Mon équipe — Street-Fut",
+      "heading": "Espace Capitaine",
+      "subtitle": "Pilotez l'effectif officiel, les numéros de maillot et les licences PDF de vos équipes.",
+      "empty": "Aucune équipe ne vous est rattachée comme capitaine dans cette organisation.",
+      "rosterTitle": "Effectif de {team}",
+      "openPortal": "Portail tournoi"
+    },
+    "playerSpace": {
+      "metaTitle": "Espace Joueur — Street-Fut",
+      "heading": "Espace Joueur",
+      "subtitle": "Votre carte joueur officielle, vos statistiques de compétition et votre licence PDF.",
+      "empty": "Aucune fiche joueur n'est encore liée à votre compte utilisateur.",
+      "goalsOrPoints": "Buts / Points",
+      "assists": "Passes",
+      "yellowCards": "Cartons jaunes",
+      "redCards": "Cartons rouges",
+      "viewPublicCard": "Fiche publique"
+    },
+    "mediaSpace": {
+      "metaTitle": "Espace Média & Commentateur — Street-Fut",
+      "heading": "Espace Média & Direct",
+      "subtitle": "Accédez aux rencontres et portails en direct de l'organisation pour vos couvertures terrain.",
+      "empty": "Aucun tournoi actif dans cette organisation pour le moment.",
+      "openLivePortal": "Ouvrir le portail live"
+    },
+    "adminSpace": {
+      "metaTitle": "Super-Administration — Street-Fut",
+      "heading": "Console Super-Admin Plateforme",
+      "subtitle": "Supervision globale multi-organisations et santé des files transactionnelles PostgreSQL (pg-boss).",
+      "orgsMetric": "Organisations",
+      "usersMetric": "Comptes utilisateurs",
+      "tournamentsMetric": "Tournois",
+      "matchesMetric": "Matchs",
+      "liveMatchesMetric": "Matchs en direct",
+      "mediaMetric": "Médias stockés",
+      "queuesTitle": "Files PostgreSQL (pg-boss)",
+      "queuesEmpty": "Aucun job enregistré dans pgboss.job pour le moment.",
+      "colQueue": "File",
+      "colState": "État",
+      "colCount": "Volume"
+    },
     "org": {
       "title": "Organisation active",
       "activeBadge": "Active",
@@ -463,6 +573,9 @@
       "slugPlaceholder": "street-cup-ete-2026",
       "sportLabel": "Discipline / Jeu",
       "sportPlaceholder": "Football 5v5",
+      "sportCategoryLabel": "Sport",
+      "sportVariantLabel": "Variante & règlement",
+      "rulesPreview": "{starters} titulaires · barème {win}/{draw}/{loss} pts",
       "formatLabel": "Format",
       "doubleRoundRobin": "Matchs aller-retour (Round-Robin)",
       "createButton": "Créer le tournoi",
@@ -493,7 +606,9 @@
       "roles": {
         "organizer": "Organisateur",
         "referee": "Arbitre",
-        "captain": "Capitaine"
+        "captain": "Capitaine",
+        "player": "Joueur",
+        "commentator": "Commentateur / Média"
       }
     },
     "ops": {

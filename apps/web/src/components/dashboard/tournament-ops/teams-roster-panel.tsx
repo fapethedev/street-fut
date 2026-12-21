@@ -15,7 +15,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { TeamCrest } from '@/components/ui/team-crest';
 import { createBrowserApiClient } from '@/lib/api-client';
+import { playSoundEffect } from '@/lib/sound-engine';
 import { extractApiErrorMessage } from '@/lib/utils';
 
 interface TeamsRosterPanelProps {
@@ -123,6 +125,7 @@ export function TeamsRosterPanel({
       setSeed('');
       setError(null);
       setSelectedTeamId(created.id);
+      playSoundEffect('tapConfirm');
       await queryClient.invalidateQueries({
         queryKey: ['tournament-teams', tournamentId],
       });
@@ -162,6 +165,7 @@ export function TeamsRosterPanel({
       setJerseyNumber('');
       setLicenseCode('');
       setError(null);
+      playSoundEffect('tapConfirm');
       await queryClient.invalidateQueries({
         queryKey: ['team-players', effectiveTeamId],
       });
@@ -302,7 +306,12 @@ export function TeamsRosterPanel({
                             : 'hover:bg-muted/40'
                         }`}
                       >
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-2.5">
+                          <TeamCrest
+                            name={team.name}
+                            shortName={team.shortName}
+                            size="sm"
+                          />
                           <span>{team.name}</span>
                           {team.shortName && (
                             <Badge variant="outline">{team.shortName}</Badge>
@@ -310,7 +319,7 @@ export function TeamsRosterPanel({
                         </span>
                         <span className="flex items-center gap-2 text-xs text-muted-foreground">
                           {team.seed !== null && <span>#{team.seed}</span>}
-                          <span className="font-mono">
+                          <span className="font-score font-semibold">
                             ELO {team.eloRating}
                           </span>
                         </span>
@@ -413,9 +422,9 @@ export function TeamsRosterPanel({
                         key={player.id}
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                           {player.jerseyNumber !== null && (
-                            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded bg-muted px-1.5 font-mono text-xs font-bold">
+                            <span className="font-score inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-primary/15 px-2 text-xs font-extrabold text-foreground">
                               #{player.jerseyNumber}
                             </span>
                           )}
