@@ -1,9 +1,10 @@
-import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
+import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import {
   formatPdfDateTime,
   formatPdfTimeOnly,
   getPdfMessages,
 } from '../i18n/pdf-messages.js';
+import { getDefaultBrandLogoBuffer } from './brand-logo.util.js';
 import type { MatchSheetPdfData } from './pdf-types.js';
 
 const styles = StyleSheet.create({
@@ -18,18 +19,27 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     borderBottomWidth: 2,
-    borderBottomColor: '#0f172a',
+    borderBottomColor: '#4ab18b',
     paddingBottom: 10,
     marginBottom: 14,
+  },
+  headerIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  logoImage: {
+    width: 42,
+    height: 42,
   },
   brand: {
     fontSize: 10,
     fontFamily: 'Helvetica-Bold',
     letterSpacing: 1.4,
-    color: '#047857',
-    marginBottom: 3,
+    color: '#4ab18b',
+    marginBottom: 2,
   },
   title: {
     fontSize: 16,
@@ -78,12 +88,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1.5,
-    borderColor: '#0f172a',
+    borderColor: '#16201c',
     borderRadius: 6,
     paddingVertical: 12,
     paddingHorizontal: 16,
     marginBottom: 14,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: '#f6f2e8',
   },
   teamBlock: {
     width: '38%',
@@ -217,6 +227,7 @@ const styles = StyleSheet.create({
 
 export function MatchSheetDocument({ data }: { data: MatchSheetPdfData }) {
   const m = getPdfMessages(data.locale);
+  const logoBuffer = getDefaultBrandLogoBuffer();
   const homeLabel = data.homeTeamName ?? m.tbd;
   const awayLabel = data.awayTeamName ?? m.tbd;
   const refereeDisplay = data.refereeName
@@ -227,10 +238,18 @@ export function MatchSheetDocument({ data }: { data: MatchSheetPdfData }) {
     <Document title={`${m.matchSheet.title} - ${homeLabel} vs ${awayLabel}`}>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.brand}>{m.brand}</Text>
-            <Text style={styles.title}>{m.matchSheet.title}</Text>
-            <Text style={styles.subtitle}>{m.matchSheet.subtitle}</Text>
+          <View style={styles.headerIdentity}>
+            {logoBuffer && (
+              <Image
+                src={{ data: logoBuffer, format: 'png' }}
+                style={styles.logoImage}
+              />
+            )}
+            <View>
+              <Text style={styles.brand}>{m.brand}</Text>
+              <Text style={styles.title}>{m.matchSheet.title}</Text>
+              <Text style={styles.subtitle}>{m.matchSheet.subtitle}</Text>
+            </View>
           </View>
           <Text style={styles.statusBadge}>{m.statuses[data.status]}</Text>
         </View>

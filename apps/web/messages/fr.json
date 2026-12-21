@@ -5,9 +5,23 @@
     "phaseBadge": "Plateforme Tournois · Sport & E-sport",
     "nav": {
       "home": "Accueil",
-      "dashboard": "Tableau de bord",
+      "tournaments": "Tournois",
+      "dashboard": "Mon espace",
+      "profile": "Profil",
       "login": "Connexion",
-      "apiDocs": "Docs API"
+      "apiDocs": "Docs API",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu"
+    },
+    "controls": {
+      "switchToDark": "Activer le mode sombre stade",
+      "switchToLight": "Activer le mode clair craie",
+      "muteAudio": "Couper les effets sonores",
+      "enableAudio": "Activer les effets sonores"
+    },
+    "footer": {
+      "tagline": "Organisez, arbitrez et suivez vos compétitions sportives et e-sport en direct.",
+      "sportsList": "Football · Basketball · Volleyball · Handball"
     },
     "localeSwitcher": {
       "label": "Langue",
@@ -43,8 +57,19 @@
       "backHome": "Retour à l'accueil"
     },
     "home": {
-      "heroTitle": "Organisez vos tournois et ligues avec une fiabilité terrain.",
-      "heroDescription": "Architecture monorepo TypeScript de bout en bout, authentification Better Auth sur NestJS, files transactionnelles PostgreSQL pg-boss et interface multilingue.",
+      "heroTitle": "Vivez chaque tournoi du coup d'envoi jusqu'au trophée.",
+      "heroDescription": "Créez vos championnats et tableaux éliminatoires sur 15 disciplines sportives, arbitrez sur smartphone même sans 4G, et diffusez scores, classements et feuilles PDF officielles en temps réel.",
+      "exploreTournaments": "Explorer les tournois",
+      "sportsShowcaseHeading": "4 sports · 15 variantes configurables",
+      "sportsShowcaseSubtitle": "Règles de score, périodes, sets, effectifs et discipline adaptés automatiquement à chaque discipline.",
+      "pillars": {
+        "officiateTitle": "Arbitrage terrain hors-ligne",
+        "officiateDesc": "Chronomètre live, saisie 2 actions adaptée au sport, sifflets sonores, vibrations et synchronisation automatique.",
+        "broadcastTitle": "Portail live & arbres SVG",
+        "broadcastDesc": "Scores diffusés en direct SSE, classements par Window Functions SQL, confrontations directes et fiches joueurs.",
+        "federationTitle": "Marque blanche & PDF certifiés",
+        "federationDesc": "Palette personnalisée par fédération, feuilles de match officielles et licences joueurs générées à la volée."
+      },
       "cards": {
         "sessionTitle": "Contexte de session SSR",
         "sessionAnonymous": "Aucune session active. Connectez-vous pour tester les cookies HttpOnly via le proxy /api/*.",
@@ -57,8 +82,9 @@
         "mvpRoutesDescription": "Accédez au portail public SEO, à l'arbitrage PWA hors-ligne et au back-office organisateur."
       },
       "publicTournaments": {
-        "heading": "Tournois publics récents",
-        "empty": "Aucun tournoi publié pour le moment. Créez votre premier tournoi depuis le tableau de bord.",
+        "heading": "Tournois à l'affiche",
+        "viewAll": "Voir tous les tournois",
+        "empty": "Aucun tournoi publié pour le moment. Créez votre premier tournoi depuis votre espace.",
         "viewPortal": "Voir le portail"
       }
     }
@@ -112,8 +138,25 @@
     "teamsCount": "{count, plural, one {# équipe} other {# équipes}}",
     "matchesCount": "{count, plural, one {# match} other {# matchs}}",
     "pointsRule": "Barème : {win} / {draw} / {loss} pts",
-    "liveConnected": "Mises à jour en direct actives",
+    "liveConnected": "Direct SSE actif",
+    "liveTickerHeading": "Fil direct des rencontres",
+    "scoringModes": {
+      "GOALS": "Buts",
+      "POINTS": "Points",
+      "SETS": "Sets"
+    },
+    "periodsRule": "{count} × {minutes} min",
+    "setsRule": "{sets} sets gagnants ({target} pts)",
     "tbdTeam": "À déterminer",
+    "directory": {
+      "metaTitle": "Catalogue des tournois — Street-Fut",
+      "heading": "Tournois & Ligues en cours",
+      "subtitle": "Filtrez par discipline sportive, format de compétition ou statut.",
+      "allSports": "Tous les sports",
+      "allFormats": "Tous formats",
+      "empty": "Aucun tournoi ne correspond à ces filtres.",
+      "searchPlaceholder": "Rechercher un tournoi ou une discipline…"
+    },
     "formats": {
       "LEAGUE": "Championnat",
       "KNOCKOUT": "Élimination directe"
@@ -340,7 +383,10 @@
       "confirmAction": "Valider l'événement",
       "cancelStep": "Retour",
       "startRequired": "Démarrez le match pour activer la saisie des événements.",
-      "matchClosed": "Ce match est clôturé : la saisie directe est verrouillée."
+      "matchClosed": "Ce match est clôturé : la saisie directe est verrouillée.",
+      "wakeLockActive": "Écran actif",
+      "periodShort": "P{period}",
+      "setShort": "S{period}"
     },
     "lifecycle": {
       "startMatch": "Donner le coup d'envoi",
@@ -350,6 +396,7 @@
       "confirmTitle": "Clôturer officiellement le match ?",
       "confirmDescription": "Le score final {homeScore} - {awayScore} sera verrouillé, le classement recalculé et le cache public revalidé.",
       "knockoutWinnerLabel": "Égalité en élimination directe — sélectionner le vainqueur",
+      "noDrawWinnerLabel": "Égalité non autorisée pour cette discipline — sélectionner le vainqueur",
       "knockoutWinnerPlaceholder": "Choisir l'équipe qualifiée",
       "knockoutWinnerRequired": "Sélectionnez un vainqueur pour départager l'égalité.",
       "confirmCancel": "Annuler",

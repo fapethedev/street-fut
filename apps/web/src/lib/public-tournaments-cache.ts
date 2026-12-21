@@ -15,9 +15,11 @@ export type PublicBracket = components['schemas']['TournamentBracketDto'];
 export type PublicTeam = components['schemas']['TeamDto'];
 export type PublicPlayer = components['schemas']['PlayerDto'];
 export type PublicMatch = components['schemas']['MatchDto'];
+export type PublicBranding = components['schemas']['OrganizationBrandingDto'];
 
 export interface PublicTournamentPortalBundle {
   tournament: PublicTournamentDetail;
+  branding: PublicBranding | null;
   standings: PublicStandings;
   topScorers: PublicTopScorers;
   elo: PublicEloRankings;
@@ -123,33 +125,44 @@ export async function getCachedTournamentPortalBundle(
     const tournament = tourRes.data;
     cacheTag(`tournament-id:${tournament.id}`);
 
-    const [standingsRes, scorersRes, eloRes, bracketRes, teamsRes, matchesRes] =
-      await Promise.all([
-        api.GET('/api/tournaments/{tournamentId}/standings', {
-          params: { path: { tournamentId: tournament.id } },
-        }),
-        api.GET('/api/tournaments/{tournamentId}/top-scorers', {
-          params: {
-            path: { tournamentId: tournament.id },
-            query: { limit: 100 },
-          },
-        }),
-        api.GET('/api/tournaments/{tournamentId}/elo', {
-          params: { path: { tournamentId: tournament.id } },
-        }),
-        api.GET('/api/tournaments/{tournamentId}/bracket', {
-          params: { path: { tournamentId: tournament.id } },
-        }),
-        api.GET('/api/tournaments/{tournamentId}/teams', {
-          params: { path: { tournamentId: tournament.id } },
-        }),
-        api.GET('/api/tournaments/{tournamentId}/matches', {
-          params: { path: { tournamentId: tournament.id } },
-        }),
-      ]);
+    const [
+      brandingRes,
+      standingsRes,
+      scorersRes,
+      eloRes,
+      bracketRes,
+      teamsRes,
+      matchesRes,
+    ] = await Promise.all([
+      api.GET('/api/organizations/{organizationId}/branding', {
+        params: { path: { organizationId: tournament.organizationId } },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/standings', {
+        params: { path: { tournamentId: tournament.id } },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/top-scorers', {
+        params: {
+          path: { tournamentId: tournament.id },
+          query: { limit: 100 },
+        },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/elo', {
+        params: { path: { tournamentId: tournament.id } },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/bracket', {
+        params: { path: { tournamentId: tournament.id } },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/teams', {
+        params: { path: { tournamentId: tournament.id } },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/matches', {
+        params: { path: { tournamentId: tournament.id } },
+      }),
+    ]);
 
     return {
       tournament,
+      branding: brandingRes.response.ok ? (brandingRes.data ?? null) : null,
       standings: standingsRes.data ?? {
         tournamentId: tournament.id,
         standings: [],

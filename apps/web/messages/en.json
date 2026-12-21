@@ -5,9 +5,23 @@
     "phaseBadge": "Tournaments Platform · Sports & E-Sports",
     "nav": {
       "home": "Home",
+      "tournaments": "Tournaments",
       "dashboard": "Dashboard",
+      "profile": "Profile",
       "login": "Sign in",
-      "apiDocs": "API Docs"
+      "apiDocs": "API Docs",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "controls": {
+      "switchToDark": "Switch to Night Stadium dark mode",
+      "switchToLight": "Switch to Warm Chalk light mode",
+      "muteAudio": "Mute sound effects",
+      "enableAudio": "Enable sound effects"
+    },
+    "footer": {
+      "tagline": "Organize, officiate and broadcast sports and esports competitions live.",
+      "sportsList": "Football · Basketball · Volleyball · Handball"
     },
     "localeSwitcher": {
       "label": "Language",
@@ -43,8 +57,19 @@
       "backHome": "Back to home"
     },
     "home": {
-      "heroTitle": "Run sports and esports tournaments with pitch-ready reliability.",
-      "heroDescription": "End-to-end TypeScript monorepo, Better Auth on NestJS, PostgreSQL pg-boss transactional queues, and localized multilingual UI.",
+      "heroTitle": "Experience every tournament from kick-off to the trophy.",
+      "heroDescription": "Build leagues and knockout brackets across 15 sport variants, officiate pitch-side even without 4G, and broadcast live scores, standings and certified PDFs in real time.",
+      "exploreTournaments": "Explore tournaments",
+      "sportsShowcaseHeading": "4 Sports · 15 Configurable Variants",
+      "sportsShowcaseSubtitle": "Scoring modes, periods, sets, squad sizes and disciplinary rules tailored to every sport.",
+      "pillars": {
+        "officiateTitle": "Offline Pitch Refereeing",
+        "officiateDesc": "Live match clock, sport-aware 2-tap event pad, audio whistles, haptics and automatic FIFO sync.",
+        "broadcastTitle": "Live Portal & SVG Brackets",
+        "broadcastDesc": "Real-time SSE scores, PostgreSQL Window Function standings, head-to-head tie-breakers and player cards.",
+        "federationTitle": "White-Label & Certified PDFs",
+        "federationDesc": "Custom federation brand palettes, official match sheets and downloadable player licenses."
+      },
       "cards": {
         "sessionTitle": "SSR Session Context",
         "sessionAnonymous": "No active session. Sign in to verify HttpOnly cookies through the /api/* rewrite.",
@@ -57,8 +82,9 @@
         "mvpRoutesDescription": "Open the SEO public portal, offline PWA referee view, and organizer back-office."
       },
       "publicTournaments": {
-        "heading": "Recent Public Tournaments",
-        "empty": "No tournaments published yet. Create your first tournament from the dashboard.",
+        "heading": "Featured Tournaments",
+        "viewAll": "View all tournaments",
+        "empty": "No tournaments published yet. Create your first tournament from your workspace.",
         "viewPortal": "View portal"
       }
     }
@@ -112,8 +138,25 @@
     "teamsCount": "{count, plural, one {# team} other {# teams}}",
     "matchesCount": "{count, plural, one {# match} other {# matches}}",
     "pointsRule": "Points: {win} / {draw} / {loss}",
-    "liveConnected": "Live updates active",
+    "liveConnected": "Live SSE active",
+    "liveTickerHeading": "Live Matchday Ticker",
+    "scoringModes": {
+      "GOALS": "Goals",
+      "POINTS": "Points",
+      "SETS": "Sets"
+    },
+    "periodsRule": "{count} × {minutes} min",
+    "setsRule": "First to {sets} sets ({target} pts)",
     "tbdTeam": "TBD",
+    "directory": {
+      "metaTitle": "Tournaments Directory — Street-Fut",
+      "heading": "Tournaments & Leagues",
+      "subtitle": "Filter by sport discipline, competition format or status.",
+      "allSports": "All sports",
+      "allFormats": "All formats",
+      "empty": "No tournaments match these filters.",
+      "searchPlaceholder": "Search a tournament or discipline…"
+    },
     "formats": {
       "LEAGUE": "League",
       "KNOCKOUT": "Knockout"
@@ -340,7 +383,10 @@
       "confirmAction": "Record event",
       "cancelStep": "Back",
       "startRequired": "Start the match to unlock live event entry.",
-      "matchClosed": "This match is closed: live event entry is locked."
+      "matchClosed": "This match is closed: live event entry is locked.",
+      "wakeLockActive": "Screen awake",
+      "periodShort": "P{period}",
+      "setShort": "S{period}"
     },
     "lifecycle": {
       "startMatch": "Kick off match",
@@ -350,6 +396,7 @@
       "confirmTitle": "Officially finish this match?",
       "confirmDescription": "The final score {homeScore} - {awayScore} will be locked, standings recomputed, and public pages revalidated.",
       "knockoutWinnerLabel": "Knockout draw — select the advancing winner",
+      "noDrawWinnerLabel": "Draws are not permitted in this sport — select the winner",
       "knockoutWinnerPlaceholder": "Choose advancing team",
       "knockoutWinnerRequired": "Select a winner to break the knockout tie.",
       "confirmCancel": "Cancel",

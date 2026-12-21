@@ -7,6 +7,7 @@ import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import type { MatchDetail } from '@/lib/referee-optimistic';
+import { playSoundEffect } from '@/lib/sound-engine';
 
 interface MatchLifecycleBarProps {
   match: MatchDetail;
@@ -31,18 +32,22 @@ export function MatchLifecycleBar({
   const [winnerTeamId, setWinnerTeamId] = useState<string>('');
   const [validationError, setValidationError] = useState<boolean>(false);
 
-  const needsKnockoutWinner =
-    match.tournamentFormat === 'KNOCKOUT' &&
+  const isNoDrawSport = match.rulesConfig?.allowDraw === false;
+  const needsTieBreakWinner =
+    (match.tournamentFormat === 'KNOCKOUT' || isNoDrawSport) &&
     match.homeScore === match.awayScore;
 
   if (match.status === 'SCHEDULED') {
     return (
-      <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-xs">
         <Button
           type="button"
-          onClick={onStartMatch}
+          onClick={() => {
+            playSoundEffect('whistleStart');
+            onStartMatch();
+          }}
           disabled={isStarting || !match.homeTeamId || !match.awayTeamId}
-          className="min-h-12 w-full text-base font-semibold"
+          className="min-h-12 w-full text-base font-bold"
         >
           <Play className="mr-2 h-5 w-5" aria-hidden="true" />
           {isStarting ? t('lifecycle.starting') : t('lifecycle.startMatch')}
@@ -58,6 +63,7 @@ export function MatchLifecycleBar({
   const openConfirmDialog = () => {
     setWinnerTeamId('');
     setValidationError(false);
+    playSoundEffect('tapConfirm');
     dialogRef.current?.showModal();
   };
 
@@ -68,28 +74,29 @@ export function MatchLifecycleBar({
     dialog.returnValue = '';
 
     if (choice === 'confirm') {
-      if (needsKnockoutWinner && !winnerTeamId) {
+      if (needsTieBreakWinner && !winnerTeamId) {
         return;
       }
+      playSoundEffect('whistleFullTime');
       onFinishMatch(winnerTeamId ? { winnerTeamId } : {});
     }
   };
 
   const handleConfirmClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (needsKnockoutWinner && !winnerTeamId) {
+    if (needsTieBreakWinner && !winnerTeamId) {
       event.preventDefault();
       setValidationError(true);
     }
   };
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
+    <section className="rounded-2xl border border-border bg-card p-4 shadow-xs">
       <Button
         type="button"
         variant="destructive"
         onClick={openConfirmDialog}
         disabled={isFinishing}
-        className="min-h-12 w-full text-base font-semibold"
+        className="min-h-12 w-full text-base font-bold"
       >
         <Flag className="mr-2 h-5 w-5" aria-hidden="true" />
         {isFinishing ? t('lifecycle.finishing') : t('lifecycle.finishMatch')}
@@ -99,7 +106,7 @@ export function MatchLifecycleBar({
         ref={dialogRef}
         aria-labelledby={titleId}
         onClose={handleDialogClose}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xl"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-xl"
       >
         <h1 id={titleId} className="text-lg font-bold text-foreground">
           {t('lifecycle.confirmTitle')}
@@ -111,10 +118,12 @@ export function MatchLifecycleBar({
           })}
         </p>
 
-        {needsKnockoutWinner && (
+        {needsTieBreakWinner && (
           <div className="mt-4 space-y-1.5">
             <Label htmlFor={winnerSelectId}>
-              {t('lifecycle.knockoutWinnerLabel')}
+              {match.tournamentFormat === 'KNOCKOUT'
+                ? t('lifecycle.knockoutWinnerLabel')
+                : t('lifecycle.noDrawWinnerLabel')}
             </Label>
             <select
               id={winnerSelectId}
