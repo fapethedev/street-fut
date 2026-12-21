@@ -15,10 +15,16 @@ description: Conventions backend NestJS 12 ESM, authentification/RBAC Better Aut
    - Route avec session optionnelle : ajouter **`@OptionalAuth()`**.
    - Extraction de session dans un handler : **`@Session() session: UserSession`**.
 3. **Séparation stricte des rôles plateforme vs organisation**
-   - **Rôle plateforme (plugin `admin`)** : utiliser **`@Roles(['admin'])`** pour la super-administration plateforme uniquement.
-   - **Rôles d'organisation (plugin `organization`, `creatorRole: 'organizer'`)** : utiliser **`@OrgRoles(['organizer'])`**, **`@OrgRoles(['organizer', 'referee'])`** ou **`@MemberHasPermission({ match: ['officiate'] })`**.
-   - Les définitions `ac` et `organizationRoles` (`organizer`, `referee`, `captain`) sont source unique de vérité dans `@street-fut/shared` (`packages/shared/src/auth/permissions.ts`).
-4. **Cookies same-origin & `basePath`**
+   - **Rôle plateforme (plugin `admin`)** : utiliser **`@Roles(['admin'])`** pour la super-administration plateforme uniquement (ex. `GET /api/admin/overview`).
+   - **Rôles d'organisation (plugin `organization`, `creatorRole: 'organizer'`)** : utiliser **`@OrgRoles(['organizer'])`**, **`@OrgRoles(['organizer', 'referee'])`**, **`@OrgRoles(['captain', 'organizer'])`** ou **`@MemberHasPermission({ match: ['officiate'] })`**.
+   - Les définitions `ac`, `organizationRoles` (`organizer`, `referee`, `captain`, `player`, `commentator`) et `computeRoleCapabilities(...)` sont source unique de vérité dans `@street-fut/shared` (`packages/shared/src/auth/permissions.ts`).
+   - `GET /api/auth-context/me` retourne le contexte complet (`user`, `session` enrichie avec `activeOrganizationRole`, `memberships` et `capabilities`) utilisé par l'interface cloisonnée `/dashboard/*`.
+4. **Durcissement sécurité, RFC 7807 & Rate-Limiting PostgreSQL**
+   - `SecurityModule` (`APP_GUARD` `UserOrIpThrottlerGuard` + `PgThrottlerStorage`) doit impérativement être importé **APRÈS `AuthModule`** dans `AppModule` afin d'identifier les utilisateurs authentifiés par `userId`.
+   - `ProblemDetailsFilter` formate toutes les erreurs en **RFC 7807 (`application/problem+json`)** avec `requestId` (`x-request-id` propagé via `AsyncLocalStorage`) et compatibilité descendante `statusCode`/`message`, tout en traduisant les erreurs PostgreSQL (`23505`, `23514`, `23503`, `22P02`).
+   - `Helmet`, `ENABLE_API_DOCS` (désactivable en production) et `@SkipThrottle()` sur `/api/health`, `/api/ready` et les flux SSE `/api/realtime/*`.
+   - `StorageModule` expose `StorageAdapter` (`PgStorageAdapter` par défaut, `S3StorageAdapter` SigV4 natif si `STORAGE_DRIVER=s3`) avec validation stricte des octets magiques image.
+5. **Cookies same-origin & `basePath`**
    - Better Auth écoute sur `basePath: '/api/auth'`, avec `baseURL: BETTER_AUTH_URL` (`http://localhost:3000` en dev) car le navigateur appelle Next.js qui proxifie `/api/*` vers NestJS.
    - Ne jamais activer `app.setGlobalPrefix('api')` sans vérifier l'absence de double préfixe sur `/api/auth`. Convention projet : déclarer les contrôleurs avec `@Controller(\`${API_PREFIX}/...\`)` (ex. `@Controller(\`${API_PREFIX}/tournaments\`)`), tandis que Scalar reste sur `/docs` et la spécification brute sur `/openapi.json`.
    - Rate-limiting Better Auth stocké dans PostgreSQL (`storage: 'database'`), jamais Redis.

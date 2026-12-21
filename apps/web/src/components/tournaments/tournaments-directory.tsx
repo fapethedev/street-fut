@@ -62,7 +62,7 @@ export function TournamentsDirectory({
   }, [query, selectedFormat, selectedSport, tournaments]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="tournaments-directory">
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs">
         <div className="relative">
           <Search
