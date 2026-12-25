@@ -709,6 +709,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{id}/commentary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List editorial Play-by-Play commentary and field photos for a match */
+        get: operations["listMatchCommentary"];
+        put?: never;
+        /** Publish an editorial Play-by-Play update (comment, tactical sub, highlight or photo) to SSE live stream */
+        post: operations["postMatchCommentary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/commentary/{commentaryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an editorial Play-by-Play entry */
+        delete: operations["deleteMatchCommentary"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/standings": {
         parameters: {
             query?: never;
@@ -1835,6 +1870,30 @@ export interface components {
             scoreSha256: string;
             /** Format: date-time */
             signedAt: string;
+        };
+        MatchCommentaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            authorUserId: string;
+            /** @example Média Terrain */
+            authorName: string;
+            /**
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
+            /** @example Superbe action collective côté gauche ! */
+            content: string;
+            /** @example 14 */
+            minute: number | null;
+            /** Format: uuid */
+            mediaAssetId: string | null;
+            /** @example /api/media/... */
+            photoUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         StandingEntryDto: {
             /** @example 1 */
@@ -3831,6 +3890,97 @@ export interface operations {
             };
             /** @description Match is still SCHEDULED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCommentaryDto"][];
+                };
+            };
+        };
+    };
+    postMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEXT
+                     * @enum {string}
+                     */
+                    kind?: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
+                    content: string;
+                    minute?: number | null;
+                    /** Format: uuid */
+                    mediaAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCommentaryDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Commentary deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not allowed to delete this entry */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

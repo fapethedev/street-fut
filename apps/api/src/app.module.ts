@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { BrandingModule } from './modules/branding/branding.module.js';
+import { CommentaryModule } from './modules/commentary/commentary.module.js';
 import { DisciplineModule } from './modules/discipline/discipline.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -53,6 +54,7 @@ import { ObserveModule } from './observe.js';
     RsvpModule,
     DisciplineModule,
     SignaturesModule,
+    CommentaryModule,
     StandingsModule,
     RealtimeModule,
     DocumentsModule,

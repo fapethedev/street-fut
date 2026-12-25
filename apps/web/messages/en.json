@@ -206,7 +206,21 @@
       "schedule": "Schedule",
       "bracket": "Bracket",
       "scorers": "Top Scorers",
-      "elo": "ELO"
+      "elo": "ELO",
+      "live": "Live Play-by-Play"
+    },
+    "liveFeed": {
+      "title": "Live Play-by-Play (Referee & Media)",
+      "selectMatch": "Choose a match",
+      "empty": "No live events or editorial commentary for this match yet.",
+      "officialBadge": "Official",
+      "mediaBadge": "Media",
+      "kinds": {
+        "TEXT": "Commentary",
+        "TACTICAL_SUB": "Tactical sub",
+        "PHOTO": "Field photo",
+        "HIGHLIGHT": "Highlight"
+      }
     },
     "standings": {
       "caption": "Official tournament standings",
@@ -591,7 +605,24 @@
       "heading": "Media & Live Coverage",
       "subtitle": "Access live tournaments and public portals in your organization for match coverage.",
       "empty": "No active tournaments in this organization yet.",
-      "openLivePortal": "Open live portal"
+      "openLivePortal": "Open live portal",
+      "commentateMatch": "Live commentary",
+      "consoleTitle": "Editorial Live Ticker Console",
+      "consoleSubtitle": "Post text commentary, tactical substitutions, highlights and field photos synced live over SSE.",
+      "kindLabel": "Entry type",
+      "minuteLabel": "Minute",
+      "contentLabel": "Live update",
+      "contentPlaceholder": "Brilliant volley tipped onto the bar by the goalkeeper!",
+      "photoLabel": "Field photo (PNG, JPEG or WebP)",
+      "uploadPhoto": "Attach photo",
+      "uploadingPhoto": "Uploading…",
+      "photoAttached": "Photo attached",
+      "publishButton": "Publish live",
+      "publishing": "Publishing…",
+      "publishedNotice": "Update broadcast live over SSE.",
+      "deleteAction": "Delete",
+      "feedEmpty": "No editorial commentary published for this match yet.",
+      "backToMedia": "Back to media space"
     },
     "adminSpace": {
       "metaTitle": "Super-Admin — Street-Fut",
