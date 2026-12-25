@@ -81,14 +81,12 @@ describe('Multi-sport JSONB engine, media storage, white-label branding, role ca
         .send({ name: 'Dunk Squad', shortName: 'DNK' })
         .expect(201)
     ).body as { id: string };
-    const bTeamB = (
-      await request(app.getHttpServer())
-        .post(`/api/tournaments/${bballId}/teams`)
-        .set('Origin', TEST_ORIGIN)
-        .set('Cookie', org.cookie)
-        .send({ name: 'Hoops City', shortName: 'HPS' })
-        .expect(201)
-    ).body as { id: string };
+    await request(app.getHttpServer())
+      .post(`/api/tournaments/${bballId}/teams`)
+      .set('Origin', TEST_ORIGIN)
+      .set('Cookie', org.cookie)
+      .send({ name: 'Hoops City', shortName: 'HPS' })
+      .expect(201);
 
     const bPlayer = (
       await request(app.getHttpServer())
