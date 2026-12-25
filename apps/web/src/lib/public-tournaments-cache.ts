@@ -16,10 +16,12 @@ export type PublicTeam = components['schemas']['TeamDto'];
 export type PublicPlayer = components['schemas']['PlayerDto'];
 export type PublicMatch = components['schemas']['MatchDto'];
 export type PublicBranding = components['schemas']['OrganizationBrandingDto'];
+export type PublicSponsor = components['schemas']['SponsorDto'];
 
 export interface PublicTournamentPortalBundle {
   tournament: PublicTournamentDetail;
   branding: PublicBranding | null;
+  sponsors: PublicSponsor[];
   standings: PublicStandings;
   topScorers: PublicTopScorers;
   elo: PublicEloRankings;
@@ -127,6 +129,7 @@ export async function getCachedTournamentPortalBundle(
 
     const [
       brandingRes,
+      sponsorsRes,
       standingsRes,
       scorersRes,
       eloRes,
@@ -136,6 +139,9 @@ export async function getCachedTournamentPortalBundle(
     ] = await Promise.all([
       api.GET('/api/organizations/{organizationId}/branding', {
         params: { path: { organizationId: tournament.organizationId } },
+      }),
+      api.GET('/api/tournaments/{tournamentId}/sponsors', {
+        params: { path: { tournamentId: tournament.id } },
       }),
       api.GET('/api/tournaments/{tournamentId}/standings', {
         params: { path: { tournamentId: tournament.id } },
@@ -163,6 +169,7 @@ export async function getCachedTournamentPortalBundle(
     return {
       tournament,
       branding: brandingRes.response.ok ? (brandingRes.data ?? null) : null,
+      sponsors: sponsorsRes.response.ok ? (sponsorsRes.data ?? []) : [],
       standings: standingsRes.data ?? {
         tournamentId: tournament.id,
         standings: [],

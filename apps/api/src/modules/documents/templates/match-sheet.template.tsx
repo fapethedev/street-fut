@@ -6,6 +6,7 @@ import {
 } from '../i18n/pdf-messages.js';
 import { getDefaultBrandLogoBuffer } from './brand-logo.util.js';
 import type { MatchSheetPdfData } from './pdf-types.js';
+import { PdfSponsorsStrip } from './sponsors-footer.js';
 
 const styles = StyleSheet.create({
   page: {
@@ -491,6 +492,8 @@ export function MatchSheetDocument({ data }: { data: MatchSheetPdfData }) {
             );
           })}
         </View>
+
+        <PdfSponsorsStrip sponsors={data.sponsors} title={m.partnersTitle} />
 
         <View style={styles.footer} fixed>
           <Text>

@@ -83,6 +83,7 @@ export const JOB_QUEUES = {
   RECOMPUTE_ELO: 'standings.recompute-elo',
   REVALIDATE_CACHE: 'web.revalidate-cache',
   EVALUATE_DISCIPLINE: 'discipline.evaluate-match',
+  DISPATCH_NOTIFICATION: 'notification.dispatch',
 } as const;
 
 export type JobQueueName = (typeof JOB_QUEUES)[keyof typeof JOB_QUEUES];
@@ -116,3 +117,51 @@ export const COMMENTARY_KINDS = [
   'HIGHLIGHT',
 ] as const;
 export type CommentaryKind = (typeof COMMENTARY_KINDS)[number];
+
+export const SPONSOR_TIERS = ['TITLE', 'GOLD', 'SILVER', 'PARTNER'] as const;
+export type SponsorTier = (typeof SPONSOR_TIERS)[number];
+
+export const TICKET_PAYMENT_STATUSES = [
+  'FREE',
+  'PAY_AT_GATE',
+  'PAID',
+  'CANCELLED',
+] as const;
+export type TicketPaymentStatus = (typeof TICKET_PAYMENT_STATUSES)[number];
+
+export const TICKET_STATUSES = ['VALID', 'CHECKED_IN', 'REVOKED'] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export const CHECKIN_RESULTS = [
+  'ACCEPTED',
+  'ALREADY_CHECKED_IN',
+  'INVALID_SIGNATURE',
+  'REVOKED',
+  'UNKNOWN_TICKET',
+] as const;
+export type CheckinResult = (typeof CHECKIN_RESULTS)[number];
+
+export const NOTIFICATION_CHANNEL_TYPES = [
+  'DISCORD',
+  'TELEGRAM',
+  'WHATSAPP',
+  'CUSTOM_WEBHOOK',
+] as const;
+export type NotificationChannelType =
+  (typeof NOTIFICATION_CHANNEL_TYPES)[number];
+
+export const NOTIFICATION_EVENT_TYPES = [
+  'SCHEDULE_PUBLISHED',
+  'MATCH_STARTED',
+  'GOAL_SCORED',
+  'MATCH_FINISHED',
+] as const;
+export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];
+
+export const NOTIFICATION_DELIVERY_STATUSES = [
+  'SENT',
+  'SKIPPED',
+  'FAILED',
+] as const;
+export type NotificationDeliveryStatus =
+  (typeof NOTIFICATION_DELIVERY_STATUSES)[number];

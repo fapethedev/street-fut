@@ -1,5 +1,6 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 import {
+  CHECKIN_RESULTS,
   COMMENTARY_KINDS,
   DOCUMENT_STATUSES,
   DOCUMENT_TYPES,
@@ -7,11 +8,17 @@ import {
   LOCALES,
   MATCH_EVENT_TYPES,
   MATCH_STATUSES,
+  NOTIFICATION_CHANNEL_TYPES,
+  NOTIFICATION_DELIVERY_STATUSES,
+  NOTIFICATION_EVENT_TYPES,
   PLAYER_AVAILABILITY_STATUSES,
   RSVP_STATUSES,
   SIGNATURE_ROLES,
+  SPONSOR_TIERS,
   SPORT_CATEGORIES,
   SPORT_VARIANTS,
+  TICKET_PAYMENT_STATUSES,
+  TICKET_STATUSES,
   TOURNAMENT_FORMATS,
   TOURNAMENT_STATUSES,
 } from '@street-fut/shared';
@@ -42,3 +49,22 @@ export const rsvpStatusEnum = pgEnum('rsvp_status', RSVP_STATUSES);
 export const lineupRoleEnum = pgEnum('lineup_role', LINEUP_ROLES);
 export const signatureRoleEnum = pgEnum('signature_role', SIGNATURE_ROLES);
 export const commentaryKindEnum = pgEnum('commentary_kind', COMMENTARY_KINDS);
+export const sponsorTierEnum = pgEnum('sponsor_tier', SPONSOR_TIERS);
+export const ticketPaymentStatusEnum = pgEnum(
+  'ticket_payment_status',
+  TICKET_PAYMENT_STATUSES,
+);
+export const ticketStatusEnum = pgEnum('ticket_status', TICKET_STATUSES);
+export const checkinResultEnum = pgEnum('checkin_result', CHECKIN_RESULTS);
+export const notificationChannelTypeEnum = pgEnum(
+  'notification_channel_type',
+  NOTIFICATION_CHANNEL_TYPES,
+);
+export const notificationEventTypeEnum = pgEnum(
+  'notification_event_type',
+  NOTIFICATION_EVENT_TYPES,
+);
+export const notificationDeliveryStatusEnum = pgEnum(
+  'notification_delivery_status',
+  NOTIFICATION_DELIVERY_STATUSES,
+);

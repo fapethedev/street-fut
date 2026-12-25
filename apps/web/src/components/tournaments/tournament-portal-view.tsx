@@ -16,6 +16,7 @@ import { EloTable } from './elo-table';
 import { InteractiveBracket } from './interactive-bracket';
 import { LivePlayByPlayFeed } from './live-play-by-play-feed';
 import { MatchesScheduleTable } from './matches-schedule-table';
+import { SponsorsStrip } from './sponsors-strip';
 import { StandingsTable } from './standings-table';
 import { TopScorersTable } from './top-scorers-table';
 
@@ -38,6 +39,7 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
   const {
     tournament,
     branding,
+    sponsors,
     standings,
     topScorers,
     elo,
@@ -397,6 +399,8 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
             />
           )}
         </div>
+
+        <SponsorsStrip sponsors={sponsors} />
       </div>
     </BrandThemeProvider>
   );

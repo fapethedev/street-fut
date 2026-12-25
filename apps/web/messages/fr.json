@@ -316,6 +316,15 @@
       "rankLabel": "Rang buteurs",
       "unranked": "Non classé",
       "viewTeam": "Voir la fiche équipe"
+    },
+    "sponsors": {
+      "heading": "Partenaires officiels",
+      "tiers": {
+        "TITLE": "Sponsor titre",
+        "GOLD": "Or",
+        "SILVER": "Argent",
+        "PARTNER": "Partenaire"
+      }
     }
   },
   "referee": {
@@ -715,6 +724,7 @@
         "schedule": "Calendrier & arbitres",
         "documents": "Documents PDF",
         "discipline": "Discipline & suspensions",
+        "sponsors": "Sponsors & partenaires",
         "audit": "Litiges & audit"
       },
       "teams": {
@@ -790,6 +800,32 @@
         "colProgress": "Sanction",
         "colStatus": "Statut",
         "colAction": "Action"
+      },
+      "sponsors": {
+        "title": "Sponsors & partenaires",
+        "subtitle": "Les partenaires actifs s'affichent automatiquement sur le portail public, les affiches sociales et le pied de page de tous les PDF officiels.",
+        "empty": "Aucun sponsor enregistré pour ce tournoi.",
+        "nameLabel": "Nom du partenaire",
+        "namePlaceholder": "SportEquip Pro",
+        "tierLabel": "Palier",
+        "websiteLabel": "Site web (optionnel)",
+        "websitePlaceholder": "https://exemple.fr",
+        "scopeLabel": "Portée",
+        "scopeTournament": "Ce tournoi uniquement",
+        "scopeOrg": "Toute l'organisation",
+        "orderLabel": "Ordre d'affichage",
+        "logoLabel": "Logo (PNG, JPEG ou WebP)",
+        "uploadLogo": "Téléverser un logo",
+        "uploadingLogo": "Envoi…",
+        "logoReady": "Logo prêt",
+        "createButton": "Ajouter le sponsor",
+        "creating": "Ajout…",
+        "createdNotice": "Sponsor ajouté et portail mis à jour.",
+        "deleteButton": "Supprimer",
+        "toggleActive": "Activer / Désactiver",
+        "activeBadge": "Actif",
+        "inactiveBadge": "Inactif",
+        "globalBadge": "Global org"
       },
       "audit": {
         "title": "Litiges et corrections post-clôture",

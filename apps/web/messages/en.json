@@ -316,6 +316,15 @@
       "rankLabel": "Scorer rank",
       "unranked": "Unranked",
       "viewTeam": "View team profile"
+    },
+    "sponsors": {
+      "heading": "Official Partners",
+      "tiers": {
+        "TITLE": "Title sponsor",
+        "GOLD": "Gold",
+        "SILVER": "Silver",
+        "PARTNER": "Partner"
+      }
     }
   },
   "referee": {
@@ -715,6 +724,7 @@
         "schedule": "Schedule & Referees",
         "documents": "PDF Documents",
         "discipline": "Discipline & Suspensions",
+        "sponsors": "Sponsors & Partners",
         "audit": "Disputes & Audit"
       },
       "teams": {
@@ -790,6 +800,32 @@
         "colProgress": "Sanction",
         "colStatus": "Status",
         "colAction": "Action"
+      },
+      "sponsors": {
+        "title": "Sponsors & Partners",
+        "subtitle": "Active partners appear automatically on the public portal, social share cards, and the footer of all official PDF documents.",
+        "empty": "No sponsors registered for this tournament yet.",
+        "nameLabel": "Partner name",
+        "namePlaceholder": "SportEquip Pro",
+        "tierLabel": "Tier",
+        "websiteLabel": "Website (optional)",
+        "websitePlaceholder": "https://example.com",
+        "scopeLabel": "Scope",
+        "scopeTournament": "This tournament only",
+        "scopeOrg": "Entire organization",
+        "orderLabel": "Display order",
+        "logoLabel": "Logo (PNG, JPEG or WebP)",
+        "uploadLogo": "Upload logo",
+        "uploadingLogo": "Uploading…",
+        "logoReady": "Logo ready",
+        "createButton": "Add sponsor",
+        "creating": "Adding…",
+        "createdNotice": "Sponsor added and portal updated.",
+        "deleteButton": "Delete",
+        "toggleActive": "Toggle active",
+        "activeBadge": "Active",
+        "inactiveBadge": "Inactive",
+        "globalBadge": "Org-wide"
       },
       "audit": {
         "title": "Disputes & Post-Closure Corrections",

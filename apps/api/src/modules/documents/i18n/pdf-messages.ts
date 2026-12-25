@@ -6,6 +6,7 @@ export interface PdfMessages {
   documentRef: string;
   notSpecified: string;
   tbd: string;
+  partnersTitle: string;
   statuses: Record<MatchStatus, string>;
   eventTypes: Record<MatchEventType, string>;
   matchSheet: {
@@ -84,6 +85,7 @@ export const PDF_MESSAGES: Record<AppLocale, PdfMessages> = {
     documentRef: 'Réf. document',
     notSpecified: 'Non renseigné',
     tbd: 'À déterminer',
+    partnersTitle: 'Partenaires officiels',
     statuses: {
       SCHEDULED: 'Programmé',
       LIVE: 'En cours',
@@ -205,6 +207,7 @@ export const PDF_MESSAGES: Record<AppLocale, PdfMessages> = {
     documentRef: 'Document ref',
     notSpecified: 'Not specified',
     tbd: 'TBD',
+    partnersTitle: 'Official partners',
     statuses: {
       SCHEDULED: 'Scheduled',
       LIVE: 'Live',

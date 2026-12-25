@@ -11,10 +11,17 @@ import { DisciplinePanel } from './discipline-panel';
 import { DisputesAuditPanel } from './disputes-audit-panel';
 import { DocumentsCenterPanel } from './documents-center-panel';
 import { ScheduleRefereesPanel } from './schedule-referees-panel';
+import { SponsorsPanel } from './sponsors-panel';
 import { TeamsRosterPanel } from './teams-roster-panel';
 
 type TournamentDetailDto = components['schemas']['TournamentDetailDto'];
-type OpsTab = 'teams' | 'schedule' | 'documents' | 'discipline' | 'audit';
+type OpsTab =
+  | 'teams'
+  | 'schedule'
+  | 'documents'
+  | 'discipline'
+  | 'sponsors'
+  | 'audit';
 
 interface TournamentOpsConsoleProps {
   locale: AppLocale;
@@ -37,6 +44,7 @@ export function TournamentOpsConsole({
     'schedule',
     'documents',
     'discipline',
+    'sponsors',
     'audit',
   ];
 
@@ -129,6 +137,9 @@ export function TournamentOpsConsole({
         )}
         {activeTab === 'discipline' && (
           <DisciplinePanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'sponsors' && (
+          <SponsorsPanel locale={locale} tournamentId={tournament.id} />
         )}
         {activeTab === 'audit' && (
           <DisputesAuditPanel locale={locale} tournamentId={tournament.id} />
