@@ -59,4 +59,16 @@ description: Conventions frontend Next.js 16.5 App Router, next-intl v4, src/pro
   - Mettre en cache `NetworkFirst` les routes `/{fr,en}/referee/*` et `GET /api/matches/*` pour la consultation hors-ligne.
   - Stocker les mutations arbitrales hors-ligne dans IndexedDB (`apps/web/src/lib/offline-match-queue.ts`) avec `clientEventId` et rejouer séquentiellement en FIFO au retour du réseau (`online`).
 - **Contrats OpenAPI dans `@street-fut/shared`** : le build de `packages/shared` doit toujours copier `src/openapi/schema.d.ts` vers `dist/openapi/schema.d.ts` afin de préserver l'inférence stricte dans `apps/web`.
+
+## Design System Sportif, Marque Blanche & Espaces Cloisonnés `/[locale]/dashboard/*`
+
+- **Identité visuelle officielle (`DESIGN.md`)** :
+  - Polices Google Fonts dans `[locale]/layout.tsx` : **`Host_Grotesk`** (`--font-host-grotesk`, UI & logo) et **`Space_Grotesk`** (`--font-space-grotesk`, classe `.font-score` `tabular-nums` pour scores, chronomètres, ELO et numéros de maillot).
+  - Palette Craie (`#f6f2e8`) / Gazon (`#4ab18b`, texte `#16201c`) / Flamme (`#c43d25`) en mode clair et **Night Stadium** (`#101614`) en mode sombre (`.dark` géré sans FOUC par script inline + `ThemeToggle`).
+  - Logos canoniques optimisés dans `apps/web/public/brand/` (`StreetFutLogo`), icônes PWA dans `apps/web/public/icons/` et blasons générés via `TeamCrest`.
+- **Marque blanche par organisation** : `<BrandThemeProvider branding={bundle.branding}>` surcharge dynamiquement `--primary`, `--primary-foreground` (contraste WCAG calculé via `pickAccessibleForeground`) et `--signal` dans le scope du portail tournoi (`data-white-label="true"`).
+- **Audio & haptique terrain sans asset externe** : `apps/web/src/lib/sound-engine.ts` synthétise coups de sifflet, klaxon de but, alertes cartons, buzzer et clics tactiles via **Web Audio API** (100 % hors-ligne, contrôlé par `SoundToggle` et respectant `prefers-reduced-motion`).
+- **Espace authentifié unifié et cloisonné sous `/[locale]/dashboard/*`** :
+  - `dashboard/layout.tsx` charge `getServerAuthContext` dans `<Suspense>` et monte `DashboardNavSidebar` affichant **uniquement** les liens autorisés par `authContext.capabilities` + **`/[locale]/dashboard/profile`** (toujours accessible pour tout compte connecté).
+  - Sous-routes dédiées : `/dashboard` (organisateur ou hub de rôles), `/dashboard/profile`, `/dashboard/referee`, `/dashboard/captain`, `/dashboard/player`, `/dashboard/media`, `/dashboard/admin` et `/dashboard/tournaments/[slug]`.
 - Consulter aussi les skills `next-cache-components-adoption`, `vercel-react-best-practices` et `modern-web-guidance`.

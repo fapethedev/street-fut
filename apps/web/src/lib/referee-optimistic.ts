@@ -1,4 +1,11 @@
-import type { CreateMatchEventInput, components } from '@street-fut/shared';
+import {
+  computeMatchScoreFromEvents,
+  getDefaultRulesForVariant,
+  type CreateMatchEventInput,
+  type PeriodScore,
+  type SportRulesConfig,
+  type components,
+} from '@street-fut/shared';
 
 export type MatchDetail = components['schemas']['MatchDetailDto'];
 export type MatchEvent = components['schemas']['MatchEventDto'];
@@ -8,27 +15,16 @@ export function recomputeScoresFromEvents(
   events: MatchEvent[],
   homeTeamId: string | null,
   awayTeamId: string | null,
-): { homeScore: number; awayScore: number } {
-  let homeScore = 0;
-  let awayScore = 0;
-
-  if (!homeTeamId || !awayTeamId) {
-    return { homeScore, awayScore };
-  }
-
-  for (const event of events) {
-    if (event.voidedAt) continue;
-
-    if (event.type === 'GOAL' || event.type === 'PENALTY_SCORED') {
-      if (event.teamId === homeTeamId) homeScore += 1;
-      else if (event.teamId === awayTeamId) awayScore += 1;
-    } else if (event.type === 'OWN_GOAL') {
-      if (event.teamId === homeTeamId) awayScore += 1;
-      else if (event.teamId === awayTeamId) homeScore += 1;
-    }
-  }
-
-  return { homeScore, awayScore };
+  rulesConfig?: SportRulesConfig,
+): { homeScore: number; awayScore: number; periodScores: PeriodScore[] } {
+  const effectiveRules =
+    rulesConfig ?? getDefaultRulesForVariant('football_5v5');
+  return computeMatchScoreFromEvents(
+    events,
+    homeTeamId,
+    awayTeamId,
+    effectiveRules,
+  );
 }
 
 export function applyOptimisticEvent(
@@ -61,16 +57,18 @@ export function applyOptimisticEvent(
   };
 
   const events = [...match.events, optimisticEvent];
-  const { homeScore, awayScore } = recomputeScoresFromEvents(
+  const { homeScore, awayScore, periodScores } = recomputeScoresFromEvents(
     events,
     match.homeTeamId,
     match.awayTeamId,
+    match.rulesConfig,
   );
 
   return {
     ...match,
     homeScore,
     awayScore,
+    periodScores,
     events,
     updatedAt: nowIso,
   };
@@ -81,16 +79,18 @@ export function applyOptimisticVoidEvent(
   eventId: string,
 ): MatchDetail {
   const events = match.events.filter((ev) => ev.id !== eventId);
-  const { homeScore, awayScore } = recomputeScoresFromEvents(
+  const { homeScore, awayScore, periodScores } = recomputeScoresFromEvents(
     events,
     match.homeTeamId,
     match.awayTeamId,
+    match.rulesConfig,
   );
 
   return {
     ...match,
     homeScore,
     awayScore,
+    periodScores,
     events,
     updatedAt: new Date().toISOString(),
   };

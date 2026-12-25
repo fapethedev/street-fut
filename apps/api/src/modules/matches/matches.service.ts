@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   JOB_QUEUES,
+  TEAM_REQUIRED_SCORING_EVENTS,
   type CorrectMatchInput,
   type CreateMatchEventInput,
   type DisputeMatchInput,
@@ -16,6 +17,7 @@ import {
 import { JobsService } from '../jobs/jobs.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type {
+  AssignedMatchSummaryDto,
   AuditLogDto,
   FinishMatchResponseDto,
   MatchDetailDto,
@@ -30,8 +32,6 @@ import {
   type MatchEventRow,
   type MatchRow,
 } from './matches.repository.js';
-
-const SCORING_EVENT_TYPES = new Set(['GOAL', 'PENALTY_SCORED', 'OWN_GOAL']);
 
 export function toMatchDto(row: MatchRow): MatchDto {
   return {
@@ -52,6 +52,7 @@ export function toMatchDto(row: MatchRow): MatchDto {
     status: row.status,
     homeScore: row.homeScore,
     awayScore: row.awayScore,
+    periodScores: row.periodScores ?? [],
     scheduledAt: row.scheduledAt ? row.scheduledAt.toISOString() : null,
     startedAt: row.startedAt ? row.startedAt.toISOString() : null,
     finishedAt: row.finishedAt ? row.finishedAt.toISOString() : null,
@@ -122,6 +123,45 @@ export class MatchesService {
     return rows.map(toMatchDto);
   }
 
+  async listAssignedToMe(
+    organizationId: string,
+    userId: string,
+  ): Promise<AssignedMatchSummaryDto[]> {
+    const memberRole = await this.repository.getOrganizationMemberRole(
+      organizationId,
+      userId,
+    );
+    const isOrganizer = hasRole(memberRole, 'organizer');
+    const rows = await this.repository.listAssignedToUser(
+      organizationId,
+      userId,
+      isOrganizer,
+    );
+    return rows.map((row) => ({
+      id: row.match.id,
+      tournamentId: row.match.tournamentId,
+      tournamentName: row.tournamentName,
+      tournamentSlug: row.tournamentSlug,
+      sportCategory: row.sportCategory,
+      sportVariant: row.sportVariant,
+      round: row.match.round,
+      leg: row.match.leg,
+      status: row.match.status,
+      homeTeamName: row.homeTeamName,
+      homeTeamShortName: row.homeTeamShortName,
+      awayTeamName: row.awayTeamName,
+      awayTeamShortName: row.awayTeamShortName,
+      homeScore: row.match.homeScore,
+      awayScore: row.match.awayScore,
+      refereeUserId: row.match.refereeUserId,
+      assignedDirectly: row.match.refereeUserId === userId,
+      scheduledAt: row.match.scheduledAt
+        ? row.match.scheduledAt.toISOString()
+        : null,
+      startedAt: row.match.startedAt ? row.match.startedAt.toISOString() : null,
+    }));
+  }
+
   async getDetail(matchId: string): Promise<MatchDetailDto> {
     const context = await this.repository.findMatchContext(matchId);
     if (!context) {
@@ -137,6 +177,9 @@ export class MatchesService {
       tournamentName: context.tournamentName,
       tournamentSlug: context.tournamentSlug,
       tournamentFormat: context.tournamentFormat,
+      sportCategory: context.sportCategory,
+      sportVariant: context.sportVariant,
+      rulesConfig: context.rulesConfig,
       refereeName: participants.refereeName,
       homeTeam: participants.homeTeam,
       awayTeam: participants.awayTeam,
@@ -219,6 +262,15 @@ export class MatchesService {
       );
     }
 
+    if (
+      context.rulesConfig?.allowedEvents &&
+      !context.rulesConfig.allowedEvents.includes(input.type)
+    ) {
+      throw new BadRequestException(
+        `Event type "${input.type}" is not enabled for sport variant "${context.sportVariant}"`,
+      );
+    }
+
     if (input.teamId) {
       if (
         input.teamId !== context.match.homeTeamId &&
@@ -228,7 +280,7 @@ export class MatchesService {
           'Event teamId must belong to one of the two teams playing this match',
         );
       }
-    } else if (SCORING_EVENT_TYPES.has(input.type)) {
+    } else if (TEAM_REQUIRED_SCORING_EVENTS.has(input.type)) {
       throw new BadRequestException(
         `Event type "${input.type}" requires a teamId`,
       );
@@ -485,13 +537,17 @@ export class MatchesService {
       );
     }
 
+    const drawDisallowed =
+      context.tournamentFormat === 'KNOCKOUT' ||
+      context.rulesConfig?.allowDraw === false;
+
     if (
-      context.tournamentFormat === 'KNOCKOUT' &&
+      drawDisallowed &&
       context.match.homeScore === context.match.awayScore &&
       !input.winnerTeamId
     ) {
       throw new BadRequestException(
-        'Knockout match ending in a draw requires an explicit winnerTeamId',
+        'A match that cannot end in a draw requires an explicit winnerTeamId',
       );
     }
 

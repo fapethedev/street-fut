@@ -1,6 +1,110 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/media/upload": {
+      "post": {
+        "operationId": "uploadMediaAsset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "mimeType": {
+                    "type": "string",
+                    "enum": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp"
+                    ]
+                  },
+                  "purpose": {
+                    "default": "ORG_LOGO",
+                    "type": "string",
+                    "enum": [
+                      "ORG_LOGO",
+                      "SPONSOR_LOGO",
+                      "MATCH_PHOTO",
+                      "AVATAR"
+                    ]
+                  },
+                  "dataBase64": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 8000000
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "mimeType",
+                  "dataBase64"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image payload or magic bytes"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Upload a validated PNG/JPEG/WebP image asset via the configured StorageAdapter",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/media/{id}": {
+      "get": {
+        "operationId": "getMediaAssetBinary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Binary image stream (PNG/JPEG/WebP)"
+          },
+          "404": {
+            "description": "Media asset not found"
+          }
+        },
+        "summary": "Stream a stored organization logo or media image asset",
+        "tags": [
+          "media"
+        ]
+      }
+    },
     "/api/auth-context/me": {
       "get": {
         "operationId": "getAuthContext",
@@ -34,7 +138,7 @@
             "better-auth.session_token": []
           }
         ],
-        "summary": "Return current authenticated user, active organization and locale",
+        "summary": "Return current authenticated user, active organization, memberships, capabilities and locale",
         "tags": [
           "auth-context"
         ]
@@ -150,6 +254,138 @@
         ]
       }
     },
+    "/api/admin/overview": {
+      "get": {
+        "operationId": "getAdminPlatformOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Platform admin role required"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Return platform-wide metrics and pg-boss queue summary (super-admin only)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/organizations/{organizationId}/branding": {
+      "get": {
+        "operationId": "getOrganizationBranding",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationBrandingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organization not found"
+          }
+        },
+        "summary": "Retrieve white-label palette and logo for an organization (defaults to official Street-Fut brand)",
+        "tags": [
+          "branding"
+        ]
+      }
+    },
+    "/api/organizations/branding": {
+      "patch": {
+        "operationId": "updateOrganizationBranding",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "primaryColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "secondaryColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "accentColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "logoMediaId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "tagline": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 160
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationBrandingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid hex color or logoMediaId"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Configure custom white-label colors, logo and tagline for the active organization",
+        "tags": [
+          "branding"
+        ]
+      }
+    },
     "/api/tournaments": {
       "get": {
         "operationId": "listTournaments",
@@ -200,6 +436,45 @@
               "enum": [
                 "LEAGUE",
                 "KNOCKOUT"
+              ]
+            }
+          },
+          {
+            "name": "sportCategory",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FOOTBALL",
+                "BASKETBALL",
+                "VOLLEYBALL",
+                "HANDBALL"
+              ]
+            }
+          },
+          {
+            "name": "sportVariant",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "football_11v11",
+                "futsal",
+                "beach_soccer",
+                "super_7",
+                "football_5v5",
+                "basketball_5v5",
+                "basketball_3v3",
+                "basketball_1v1",
+                "beach_volley",
+                "soft_volley",
+                "snow_volley",
+                "handball_7v7",
+                "beach_hand",
+                "handball_4v4",
+                "handball_11v11"
               ]
             }
           },
@@ -300,6 +575,194 @@
                     "minLength": 2,
                     "maxLength": 80
                   },
+                  "sportCategory": {
+                    "type": "string",
+                    "enum": [
+                      "FOOTBALL",
+                      "BASKETBALL",
+                      "VOLLEYBALL",
+                      "HANDBALL"
+                    ]
+                  },
+                  "sportVariant": {
+                    "default": "football_5v5",
+                    "type": "string",
+                    "enum": [
+                      "football_11v11",
+                      "futsal",
+                      "beach_soccer",
+                      "super_7",
+                      "football_5v5",
+                      "basketball_5v5",
+                      "basketball_3v3",
+                      "basketball_1v1",
+                      "beach_volley",
+                      "soft_volley",
+                      "snow_volley",
+                      "handball_7v7",
+                      "beach_hand",
+                      "handball_4v4",
+                      "handball_11v11"
+                    ]
+                  },
+                  "rulesConfig": {
+                    "type": "object",
+                    "properties": {
+                      "scoringMode": {
+                        "type": "string",
+                        "enum": [
+                          "GOALS",
+                          "POINTS",
+                          "SETS"
+                        ]
+                      },
+                      "periodsCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "periodDurationMinutes": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60
+                      },
+                      "targetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "setsToWin": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3
+                      },
+                      "winByTwo": {
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "tieBreakTargetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      },
+                      "allowDraw": {
+                        "type": "boolean"
+                      },
+                      "hasOvertime": {
+                        "type": "boolean"
+                      },
+                      "hasShootout": {
+                        "type": "boolean"
+                      },
+                      "startersCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 15
+                      },
+                      "maxSubstitutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "pointsWin": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsDraw": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsLoss": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "allowedEvents": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "GOAL",
+                            "ASSIST",
+                            "YELLOW_CARD",
+                            "RED_CARD",
+                            "PENALTY_SCORED",
+                            "PENALTY_MISSED",
+                            "OWN_GOAL",
+                            "SUBSTITUTION",
+                            "PERIOD_START",
+                            "PERIOD_END",
+                            "MATCH_START",
+                            "MATCH_END",
+                            "TIMEOUT",
+                            "CUSTOM",
+                            "FREE_THROW_1PT",
+                            "FIELD_GOAL_2PT",
+                            "THREE_POINTER_3PT",
+                            "REBOUND",
+                            "STEAL",
+                            "BLOCK",
+                            "PERSONAL_FOUL",
+                            "TECHNICAL_FOUL",
+                            "UNSPORTSMANLIKE_FOUL",
+                            "POINT_SCORED",
+                            "ACE",
+                            "BLOCK_POINT",
+                            "ATTACK_KILL",
+                            "SERVICE_ERROR",
+                            "SET_END",
+                            "DOUBLE_GOAL_2PT",
+                            "SEVEN_METER_SCORED",
+                            "SEVEN_METER_MISSED",
+                            "TWO_MINUTE_SUSPENSION",
+                            "BLUE_CARD"
+                          ]
+                        }
+                      },
+                      "disciplinary": {
+                        "type": "object",
+                        "properties": {
+                          "yellowCardsForSuspension": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "directRedSuspensionMatches": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "blueCardSuspensionMatches": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "twoMinuteExclusionsForRed": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          "personalFoulsLimit": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          }
+                        }
+                      }
+                    }
+                  },
                   "format": {
                     "default": "LEAGUE",
                     "type": "string",
@@ -321,19 +784,16 @@
                     "type": "boolean"
                   },
                   "pointsWin": {
-                    "default": 3,
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100
                   },
                   "pointsDraw": {
-                    "default": 1,
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100
                   },
                   "pointsLoss": {
-                    "default": 0,
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 100
@@ -395,6 +855,31 @@
           }
         ],
         "summary": "Create a tournament within the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/sports/presets": {
+      "get": {
+        "operationId": "listSportPresets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SportPresetDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List all configurable multi-sport disciplines and their 15 JSONB rule presets",
         "tags": [
           "tournaments"
         ]
@@ -479,6 +964,193 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 80
+                  },
+                  "sportCategory": {
+                    "type": "string",
+                    "enum": [
+                      "FOOTBALL",
+                      "BASKETBALL",
+                      "VOLLEYBALL",
+                      "HANDBALL"
+                    ]
+                  },
+                  "sportVariant": {
+                    "type": "string",
+                    "enum": [
+                      "football_11v11",
+                      "futsal",
+                      "beach_soccer",
+                      "super_7",
+                      "football_5v5",
+                      "basketball_5v5",
+                      "basketball_3v3",
+                      "basketball_1v1",
+                      "beach_volley",
+                      "soft_volley",
+                      "snow_volley",
+                      "handball_7v7",
+                      "beach_hand",
+                      "handball_4v4",
+                      "handball_11v11"
+                    ]
+                  },
+                  "rulesConfig": {
+                    "type": "object",
+                    "properties": {
+                      "scoringMode": {
+                        "type": "string",
+                        "enum": [
+                          "GOALS",
+                          "POINTS",
+                          "SETS"
+                        ]
+                      },
+                      "periodsCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "periodDurationMinutes": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60
+                      },
+                      "targetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "setsToWin": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3
+                      },
+                      "winByTwo": {
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "tieBreakTargetScore": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      },
+                      "allowDraw": {
+                        "type": "boolean"
+                      },
+                      "hasOvertime": {
+                        "type": "boolean"
+                      },
+                      "hasShootout": {
+                        "type": "boolean"
+                      },
+                      "startersCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 15
+                      },
+                      "maxSubstitutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20
+                      },
+                      "pointsWin": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsDraw": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "pointsLoss": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "allowedEvents": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "GOAL",
+                            "ASSIST",
+                            "YELLOW_CARD",
+                            "RED_CARD",
+                            "PENALTY_SCORED",
+                            "PENALTY_MISSED",
+                            "OWN_GOAL",
+                            "SUBSTITUTION",
+                            "PERIOD_START",
+                            "PERIOD_END",
+                            "MATCH_START",
+                            "MATCH_END",
+                            "TIMEOUT",
+                            "CUSTOM",
+                            "FREE_THROW_1PT",
+                            "FIELD_GOAL_2PT",
+                            "THREE_POINTER_3PT",
+                            "REBOUND",
+                            "STEAL",
+                            "BLOCK",
+                            "PERSONAL_FOUL",
+                            "TECHNICAL_FOUL",
+                            "UNSPORTSMANLIKE_FOUL",
+                            "POINT_SCORED",
+                            "ACE",
+                            "BLOCK_POINT",
+                            "ATTACK_KILL",
+                            "SERVICE_ERROR",
+                            "SET_END",
+                            "DOUBLE_GOAL_2PT",
+                            "SEVEN_METER_SCORED",
+                            "SEVEN_METER_MISSED",
+                            "TWO_MINUTE_SUSPENSION",
+                            "BLUE_CARD"
+                          ]
+                        }
+                      },
+                      "disciplinary": {
+                        "type": "object",
+                        "properties": {
+                          "yellowCardsForSuspension": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "directRedSuspensionMatches": {
+                            "default": 1,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "blueCardSuspensionMatches": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          },
+                          "twoMinuteExclusionsForRed": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          "personalFoulsLimit": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10
+                          }
+                        }
+                      }
+                    }
                   },
                   "format": {
                     "type": "string",
@@ -663,6 +1335,36 @@
           }
         ],
         "summary": "Generate Round-Robin or Knockout match schedule atomically",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/teams/my-teams": {
+      "get": {
+        "operationId": "listMyTeams",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyTeamSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List teams captained by the current user (or all organization teams for organizers)",
         "tags": [
           "tournaments"
         ]
@@ -905,6 +1607,36 @@
           }
         ],
         "summary": "Remove a team from a tournament within the active organization",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/players/me": {
+      "get": {
+        "operationId": "listMyPlayerProfiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyPlayerProfileDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List all tournament player cards linked to the authenticated user",
         "tags": [
           "tournaments"
         ]
@@ -1223,6 +1955,36 @@
         ]
       }
     },
+    "/api/matches/assigned-to-me": {
+      "get": {
+        "operationId": "listMyAssignedMatches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignedMatchSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List matches assigned to the current referee (or all organization matches for organizers)",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
     "/api/matches/{id}": {
       "get": {
         "operationId": "getMatchDetail",
@@ -1407,11 +2169,33 @@
                       "PENALTY_SCORED",
                       "PENALTY_MISSED",
                       "OWN_GOAL",
+                      "SUBSTITUTION",
                       "PERIOD_START",
                       "PERIOD_END",
                       "MATCH_START",
                       "MATCH_END",
-                      "CUSTOM"
+                      "TIMEOUT",
+                      "CUSTOM",
+                      "FREE_THROW_1PT",
+                      "FIELD_GOAL_2PT",
+                      "THREE_POINTER_3PT",
+                      "REBOUND",
+                      "STEAL",
+                      "BLOCK",
+                      "PERSONAL_FOUL",
+                      "TECHNICAL_FOUL",
+                      "UNSPORTSMANLIKE_FOUL",
+                      "POINT_SCORED",
+                      "ACE",
+                      "BLOCK_POINT",
+                      "ATTACK_KILL",
+                      "SERVICE_ERROR",
+                      "SET_END",
+                      "DOUBLE_GOAL_2PT",
+                      "SEVEN_METER_SCORED",
+                      "SEVEN_METER_MISSED",
+                      "TWO_MINUTE_SUSPENSION",
+                      "BLUE_CARD"
                     ]
                   },
                   "teamId": {
@@ -1982,6 +2766,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "last-event-id",
+            "required": false,
+            "in": "header",
+            "description": "Optional SSE event ID to replay missed live events on reconnect",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2005,6 +2798,15 @@
             "in": "path",
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "last-event-id",
+            "required": false,
+            "in": "header",
+            "description": "Optional SSE event ID to replay missed tournament live events on reconnect",
+            "schema": {
               "type": "string"
             }
           }
@@ -2443,6 +3245,68 @@
       }
     },
     "schemas": {
+      "MediaAssetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "ORG_LOGO",
+              "SPONSOR_LOGO",
+              "MATCH_PHOTO",
+              "AVATAR"
+            ],
+            "example": "ORG_LOGO"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "club-logo.png"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "example": "image/png"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 24512
+          },
+          "storageDriver": {
+            "type": "string",
+            "example": "postgres"
+          },
+          "url": {
+            "type": "string",
+            "example": "/api/media/01950000-0000-7000-8000-000000000001"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "purpose",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "storageDriver",
+          "url",
+          "createdAt"
+        ]
+      },
       "AuthContextUserDto": {
         "type": "object",
         "properties": {
@@ -2482,11 +3346,98 @@
             "type": "string",
             "example": "org_01J...",
             "nullable": true
+          },
+          "activeOrganizationName": {
+            "type": "string",
+            "example": "Ligue Urbaine Paris",
+            "nullable": true
+          },
+          "activeOrganizationSlug": {
+            "type": "string",
+            "example": "ligue-urbaine-paris",
+            "nullable": true
+          },
+          "activeOrganizationRole": {
+            "type": "string",
+            "example": "organizer",
+            "nullable": true
           }
         },
         "required": [
           "id",
-          "activeOrganizationId"
+          "activeOrganizationId",
+          "activeOrganizationName",
+          "activeOrganizationSlug",
+          "activeOrganizationRole"
+        ]
+      },
+      "AuthMembershipDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "example": "org_01J..."
+          },
+          "organizationName": {
+            "type": "string",
+            "example": "Ligue Urbaine Paris"
+          },
+          "organizationSlug": {
+            "type": "string",
+            "example": "ligue-urbaine-paris"
+          },
+          "role": {
+            "type": "string",
+            "example": "organizer"
+          }
+        },
+        "required": [
+          "organizationId",
+          "organizationName",
+          "organizationSlug",
+          "role"
+        ]
+      },
+      "RoleCapabilitiesDto": {
+        "type": "object",
+        "properties": {
+          "canManageOrganization": {
+            "type": "boolean",
+            "example": true
+          },
+          "canManageTournaments": {
+            "type": "boolean",
+            "example": true
+          },
+          "canOfficiate": {
+            "type": "boolean",
+            "example": true
+          },
+          "canManageCaptainTeam": {
+            "type": "boolean",
+            "example": false
+          },
+          "canViewPlayerSpace": {
+            "type": "boolean",
+            "example": false
+          },
+          "canCommentate": {
+            "type": "boolean",
+            "example": true
+          },
+          "canAccessAdmin": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "canManageOrganization",
+          "canManageTournaments",
+          "canOfficiate",
+          "canManageCaptainTeam",
+          "canViewPlayerSpace",
+          "canCommentate",
+          "canAccessAdmin"
         ]
       },
       "AuthContextResponseDto": {
@@ -2497,6 +3448,15 @@
           },
           "session": {
             "$ref": "#/components/schemas/AuthContextSessionDto"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthMembershipDto"
+            }
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/RoleCapabilitiesDto"
           },
           "locale": {
             "type": "string",
@@ -2510,6 +3470,8 @@
         "required": [
           "user",
           "session",
+          "memberships",
+          "capabilities",
           "locale"
         ]
       },
@@ -2595,6 +3557,310 @@
           "timestamp"
         ]
       },
+      "AdminQueueStatDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "document.generate-pdf"
+          },
+          "state": {
+            "type": "string",
+            "example": "completed"
+          },
+          "count": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "count"
+        ]
+      },
+      "AdminOverviewDto": {
+        "type": "object",
+        "properties": {
+          "organizationsCount": {
+            "type": "number",
+            "example": 4
+          },
+          "usersCount": {
+            "type": "number",
+            "example": 28
+          },
+          "tournamentsCount": {
+            "type": "number",
+            "example": 9
+          },
+          "matchesCount": {
+            "type": "number",
+            "example": 64
+          },
+          "liveMatchesCount": {
+            "type": "number",
+            "example": 2
+          },
+          "mediaAssetsCount": {
+            "type": "number",
+            "example": 15
+          },
+          "jobQueues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminQueueStatDto"
+            }
+          }
+        },
+        "required": [
+          "organizationsCount",
+          "usersCount",
+          "tournamentsCount",
+          "matchesCount",
+          "liveMatchesCount",
+          "mediaAssetsCount",
+          "jobQueues"
+        ]
+      },
+      "OrganizationBrandingDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "primaryColor": {
+            "type": "string",
+            "example": "#4ab18b"
+          },
+          "primaryForeground": {
+            "type": "string",
+            "example": "#16201c"
+          },
+          "secondaryColor": {
+            "type": "string",
+            "example": "#f6f2e8"
+          },
+          "accentColor": {
+            "type": "string",
+            "example": "#c43d25"
+          },
+          "accentForeground": {
+            "type": "string",
+            "example": "#f6f2e8"
+          },
+          "logoMediaId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/api/media/..."
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true
+          },
+          "isCustom": {
+            "type": "boolean",
+            "example": false
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "organizationId",
+          "primaryColor",
+          "primaryForeground",
+          "secondaryColor",
+          "accentColor",
+          "accentForeground",
+          "logoMediaId",
+          "logoUrl",
+          "tagline",
+          "isCustom",
+          "updatedAt"
+        ]
+      },
+      "DisciplinaryRulesDto": {
+        "type": "object",
+        "properties": {
+          "yellowCardsForSuspension": {
+            "type": "number",
+            "nullable": true,
+            "example": 3
+          },
+          "directRedSuspensionMatches": {
+            "type": "number",
+            "example": 1
+          },
+          "blueCardSuspensionMatches": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "twoMinuteExclusionsForRed": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "personalFoulsLimit": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "yellowCardsForSuspension",
+          "directRedSuspensionMatches",
+          "blueCardSuspensionMatches",
+          "twoMinuteExclusionsForRed",
+          "personalFoulsLimit"
+        ]
+      },
+      "SportRulesConfigDto": {
+        "type": "object",
+        "properties": {
+          "scoringMode": {
+            "type": "string",
+            "enum": [
+              "GOALS",
+              "POINTS",
+              "SETS"
+            ],
+            "example": "GOALS"
+          },
+          "periodsCount": {
+            "type": "number",
+            "example": 2
+          },
+          "periodDurationMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 15
+          },
+          "targetScore": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "setsToWin": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "winByTwo": {
+            "type": "boolean",
+            "example": false
+          },
+          "tieBreakTargetScore": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "allowDraw": {
+            "type": "boolean",
+            "example": true
+          },
+          "hasOvertime": {
+            "type": "boolean",
+            "example": false
+          },
+          "hasShootout": {
+            "type": "boolean",
+            "example": true
+          },
+          "startersCount": {
+            "type": "number",
+            "example": 5
+          },
+          "maxSubstitutes": {
+            "type": "number",
+            "example": 3
+          },
+          "pointsWin": {
+            "type": "number",
+            "example": 3
+          },
+          "pointsDraw": {
+            "type": "number",
+            "example": 1
+          },
+          "pointsLoss": {
+            "type": "number",
+            "example": 0
+          },
+          "allowedEvents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GOAL",
+                "ASSIST",
+                "YELLOW_CARD",
+                "RED_CARD",
+                "PENALTY_SCORED",
+                "PENALTY_MISSED",
+                "OWN_GOAL",
+                "SUBSTITUTION",
+                "PERIOD_START",
+                "PERIOD_END",
+                "MATCH_START",
+                "MATCH_END",
+                "TIMEOUT",
+                "CUSTOM",
+                "FREE_THROW_1PT",
+                "FIELD_GOAL_2PT",
+                "THREE_POINTER_3PT",
+                "REBOUND",
+                "STEAL",
+                "BLOCK",
+                "PERSONAL_FOUL",
+                "TECHNICAL_FOUL",
+                "UNSPORTSMANLIKE_FOUL",
+                "POINT_SCORED",
+                "ACE",
+                "BLOCK_POINT",
+                "ATTACK_KILL",
+                "SERVICE_ERROR",
+                "SET_END",
+                "DOUBLE_GOAL_2PT",
+                "SEVEN_METER_SCORED",
+                "SEVEN_METER_MISSED",
+                "TWO_MINUTE_SUSPENSION",
+                "BLUE_CARD"
+              ]
+            }
+          },
+          "disciplinary": {
+            "$ref": "#/components/schemas/DisciplinaryRulesDto"
+          }
+        },
+        "required": [
+          "scoringMode",
+          "periodsCount",
+          "periodDurationMinutes",
+          "targetScore",
+          "setsToWin",
+          "winByTwo",
+          "tieBreakTargetScore",
+          "allowDraw",
+          "hasOvertime",
+          "hasShootout",
+          "startersCount",
+          "maxSubstitutes",
+          "pointsWin",
+          "pointsDraw",
+          "pointsLoss",
+          "allowedEvents",
+          "disciplinary"
+        ]
+      },
       "TournamentDto": {
         "type": "object",
         "properties": {
@@ -2620,6 +3886,40 @@
           "sportOrGame": {
             "type": "string",
             "example": "football"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "rulesConfig": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
           },
           "format": {
             "type": "string",
@@ -2694,6 +3994,9 @@
           "slug",
           "description",
           "sportOrGame",
+          "sportCategory",
+          "sportVariant",
+          "rulesConfig",
           "format",
           "status",
           "defaultLocale",
@@ -2737,6 +4040,64 @@
           "total"
         ]
       },
+      "SportPresetDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ]
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ]
+          },
+          "labelFr": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "descriptionFr": {
+            "type": "string"
+          },
+          "descriptionEn": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
+          }
+        },
+        "required": [
+          "category",
+          "variant",
+          "labelFr",
+          "labelEn",
+          "descriptionFr",
+          "descriptionEn",
+          "rules"
+        ]
+      },
       "TournamentDetailDto": {
         "type": "object",
         "properties": {
@@ -2762,6 +4123,40 @@
           "sportOrGame": {
             "type": "string",
             "example": "football"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "rulesConfig": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
           },
           "format": {
             "type": "string",
@@ -2844,6 +4239,9 @@
           "slug",
           "description",
           "sportOrGame",
+          "sportCategory",
+          "sportVariant",
+          "rulesConfig",
           "format",
           "status",
           "defaultLocale",
@@ -2957,6 +4355,108 @@
           "matches"
         ]
       },
+      "MyTeamSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "captainUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "example": "FC Street Paris"
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true,
+            "example": "FSP"
+          },
+          "seed": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "eloRating": {
+            "type": "number",
+            "example": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tournamentName": {
+            "type": "string",
+            "example": "Street Cup 2026"
+          },
+          "tournamentSlug": {
+            "type": "string",
+            "example": "street-cup-2026"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "playersCount": {
+            "type": "number",
+            "example": 8
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "captainUserId",
+          "name",
+          "shortName",
+          "seed",
+          "eloRating",
+          "createdAt",
+          "updatedAt",
+          "tournamentName",
+          "tournamentSlug",
+          "sportCategory",
+          "sportVariant",
+          "playersCount"
+        ]
+      },
       "TeamDto": {
         "type": "object",
         "properties": {
@@ -3011,6 +4511,134 @@
           "updatedAt"
         ]
       },
+      "MyPlayerProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Kylian Dupont"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "licenseCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "LIC-2026-0042"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Belleville"
+          },
+          "teamShortName": {
+            "type": "string",
+            "nullable": true,
+            "example": "BEL"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentName": {
+            "type": "string",
+            "example": "Street Cup 2026"
+          },
+          "tournamentSlug": {
+            "type": "string",
+            "example": "street-cup-2026"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "goalsOrPoints": {
+            "type": "number",
+            "example": 4
+          },
+          "assists": {
+            "type": "number",
+            "example": 2
+          },
+          "yellowCards": {
+            "type": "number",
+            "example": 1
+          },
+          "redCards": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "teamId",
+          "userId",
+          "displayName",
+          "jerseyNumber",
+          "licenseCode",
+          "createdAt",
+          "updatedAt",
+          "teamName",
+          "teamShortName",
+          "tournamentId",
+          "tournamentName",
+          "tournamentSlug",
+          "sportCategory",
+          "sportVariant",
+          "goalsOrPoints",
+          "assists",
+          "yellowCards",
+          "redCards"
+        ]
+      },
       "PlayerDto": {
         "type": "object",
         "properties": {
@@ -3058,6 +4686,33 @@
           "licenseCode",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "PeriodScoreDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "number",
+            "example": 1
+          },
+          "home": {
+            "type": "number",
+            "example": 21
+          },
+          "away": {
+            "type": "number",
+            "example": 18
+          },
+          "completed": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "period",
+          "home",
+          "away",
+          "completed"
         ]
       },
       "MatchDto": {
@@ -3133,6 +4788,12 @@
             "type": "number",
             "example": 0
           },
+          "periodScores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodScoreDto"
+            }
+          },
           "scheduledAt": {
             "type": "string",
             "nullable": true,
@@ -3172,11 +4833,145 @@
           "status",
           "homeScore",
           "awayScore",
+          "periodScores",
           "scheduledAt",
           "startedAt",
           "finishedAt",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "AssignedMatchSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentName": {
+            "type": "string",
+            "example": "Street Cup 2026"
+          },
+          "tournamentSlug": {
+            "type": "string",
+            "example": "street-cup-2026"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "round": {
+            "type": "number",
+            "example": 1
+          },
+          "leg": {
+            "type": "number",
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "FINISHED",
+              "DISPUTED"
+            ],
+            "example": "SCHEDULED"
+          },
+          "homeTeamName": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeTeamShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "awayTeamName": {
+            "type": "string",
+            "nullable": true
+          },
+          "awayTeamShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeScore": {
+            "type": "number",
+            "example": 0
+          },
+          "awayScore": {
+            "type": "number",
+            "example": 0
+          },
+          "refereeUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedDirectly": {
+            "type": "boolean",
+            "example": true
+          },
+          "scheduledAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "tournamentName",
+          "tournamentSlug",
+          "sportCategory",
+          "sportVariant",
+          "round",
+          "leg",
+          "status",
+          "homeTeamName",
+          "homeTeamShortName",
+          "awayTeamName",
+          "awayTeamShortName",
+          "homeScore",
+          "awayScore",
+          "refereeUserId",
+          "assignedDirectly",
+          "scheduledAt",
+          "startedAt"
         ]
       },
       "MatchPlayerSummaryDto": {
@@ -3271,11 +5066,33 @@
               "PENALTY_SCORED",
               "PENALTY_MISSED",
               "OWN_GOAL",
+              "SUBSTITUTION",
               "PERIOD_START",
               "PERIOD_END",
               "MATCH_START",
               "MATCH_END",
-              "CUSTOM"
+              "TIMEOUT",
+              "CUSTOM",
+              "FREE_THROW_1PT",
+              "FIELD_GOAL_2PT",
+              "THREE_POINTER_3PT",
+              "REBOUND",
+              "STEAL",
+              "BLOCK",
+              "PERSONAL_FOUL",
+              "TECHNICAL_FOUL",
+              "UNSPORTSMANLIKE_FOUL",
+              "POINT_SCORED",
+              "ACE",
+              "BLOCK_POINT",
+              "ATTACK_KILL",
+              "SERVICE_ERROR",
+              "SET_END",
+              "DOUBLE_GOAL_2PT",
+              "SEVEN_METER_SCORED",
+              "SEVEN_METER_MISSED",
+              "TWO_MINUTE_SUSPENSION",
+              "BLUE_CARD"
             ],
             "example": "GOAL"
           },
@@ -3390,6 +5207,12 @@
             "type": "number",
             "example": 0
           },
+          "periodScores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodScoreDto"
+            }
+          },
           "scheduledAt": {
             "type": "string",
             "nullable": true,
@@ -3426,6 +5249,40 @@
               "KNOCKOUT"
             ],
             "example": "LEAGUE"
+          },
+          "sportCategory": {
+            "type": "string",
+            "enum": [
+              "FOOTBALL",
+              "BASKETBALL",
+              "VOLLEYBALL",
+              "HANDBALL"
+            ],
+            "example": "FOOTBALL"
+          },
+          "sportVariant": {
+            "type": "string",
+            "enum": [
+              "football_11v11",
+              "futsal",
+              "beach_soccer",
+              "super_7",
+              "football_5v5",
+              "basketball_5v5",
+              "basketball_3v3",
+              "basketball_1v1",
+              "beach_volley",
+              "soft_volley",
+              "snow_volley",
+              "handball_7v7",
+              "beach_hand",
+              "handball_4v4",
+              "handball_11v11"
+            ],
+            "example": "football_5v5"
+          },
+          "rulesConfig": {
+            "$ref": "#/components/schemas/SportRulesConfigDto"
           },
           "refereeName": {
             "type": "string",
@@ -3471,6 +5328,7 @@
           "status",
           "homeScore",
           "awayScore",
+          "periodScores",
           "scheduledAt",
           "startedAt",
           "finishedAt",
@@ -3479,6 +5337,9 @@
           "tournamentName",
           "tournamentSlug",
           "tournamentFormat",
+          "sportCategory",
+          "sportVariant",
+          "rulesConfig",
           "refereeName",
           "homeTeam",
           "awayTeam",

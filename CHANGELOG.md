@@ -1,0 +1,55 @@
+# Changelog — Street-Fut
+
+Toutes les évolutions notables de **Street-Fut** sont documentées dans ce fichier, organisées en notes de version orientées produit et mises à jour à la clôture de chaque jalon avant fusion vers `master`.
+
+---
+
+## [1.1.0] — 2026-12-21
+
+Transformation multi-sports configurable, nouvelle direction artistique sportive avec identité officielle **Street-Fut**, marque blanche par fédération, effets sonores terrain et espace connecté unifié par profil sous `/dashboard`.
+
+### Nouvelles fonctionnalités
+
+- **Moteur multi-sports configurable (4 sports · 15 variantes)** : créez vos compétitions sur **Football** (`11 vs 11`, `Futsal`, `Beach Soccer`, `Super 7`, `Foot à 5`), **Basketball** (`5 vs 5`, `3 vs 3`, `1 vs 1`), **Volleyball** (`Beach Volley`, `Soft Volley`, `Snow Volley`) et **Handball** (`7 vs 7`, `Beach Handball`, `4 vs 4`, `Handball à 11`). Chaque variante applique automatiquement son mode de score (`Buts`, `Points +1/+2/+3`, `Sets` avec écart de 2 points et tie-break), ses périodes, ses événements autorisés et ses règles disciplinaires.
+- **Espace authentifié unifié et profils cloisonnés (`/[locale]/dashboard/*`)** : tous les profils disposant d'un compte accèdent à une navigation adaptée strictement à leurs droits :
+  - **Mon profil (`/[locale]/dashboard/profile`)** : fiche personnelle, rôles par organisation, bascule d'organisation active et réglages d'affichage/audio.
+  - **Organisateur (`/[locale]/dashboard`)** : gestion des tournois multi-sports, identité marque blanche et invitations pour les 5 rôles (`organizer`, `referee`, `captain`, `player`, `commentator`).
+  - **Arbitre (`/[locale]/dashboard/referee`)** : liste dédiée de ses matchs en direct, programmés et terminés avec lancement en 1 clic vers la feuille terrain PWA.
+  - **Capitaine (`/[locale]/dashboard/captain`)** : pilotage des effectifs de ses équipes en cartes maillots et génération des licences PDF.
+  - **Joueur (`/[locale]/dashboard/player`)** : carte joueur personnelle, statistiques officielles et lien vers la fiche publique.
+  - **Média / Commentateur (`/[locale]/dashboard/media`)** : accès rapide aux portails en direct de l'organisation.
+  - **Super-Admin (`/[locale]/dashboard/admin`)** : tableau de bord plateforme et suivi en temps réel des files PostgreSQL `pg-boss`.
+- **Marque blanche par organisation & gestion de médias** : personnalisez les couleurs (principale, fond, signal) et importez le logo de votre fédération ou club (PNG, JPEG, WebP stockés nativement dans PostgreSQL ou via adaptateur S3/R2) avec contraste WCAG automatique et aperçu en direct sur les portails publics.
+- **Identité sportive *Stadium Broadcast*, effets sonores & catalogue public** :
+  - Intégration des logos officiels Street-Fut (navigation, hero, icônes PWA et feuilles de match PDF), polices `Host Grotesk` et `Space Grotesk` (chiffres tabulaires), thème clair *Warm Chalk* (`#f6f2e8` / `#4ab18b` / `#c43d25`) et thème sombre *Night Stadium* (`#101614`), blasons d'équipes, schémas de terrain par discipline et arbres éliminatoires avec connecteurs SVG.
+  - Moteur sonore terrain Web Audio API 100 % hors-ligne (coup de sifflet d'envoi et final, klaxon de but, alerte carton/faute, buzzer de période/set, retour haptique) désactivable en 1 clic.
+  - Feuille d'arbitrage enrichie : chronomètre live `mm:ss`, pastilles de sets/périodes, maintien d'écran allumé (*Wake Lock API*) et pavé de saisie 2 actions adapté automatiquement au sport du match.
+  - Nouveau catalogue public filtrable (`/[locale]/tournaments`) par discipline, format et recherche, ainsi qu'un bandeau *Live Matchday Ticker* sur chaque portail tournoi.
+
+### Sécurité, Fiabilité & Qualité
+
+- **Durcissement API 100 % PostgreSQL** : en-têtes sécurisés Helmet, limitation de débit distribuée stockée dans PostgreSQL (`PgThrottlerStorage`, zéro Redis), réponses d'erreur standardisées **RFC 7807 (`application/problem+json`)** avec corrélation `x-request-id`, reprise des flux SSE via `Last-Event-ID` et contrôle d'exposition de la documentation Scalar (`ENABLE_API_DOCS`).
+- **Intégration continue GitHub Actions** : pipeline automatisé vérifiant build, typage strict, lint, fraîcheur OpenAPI, tests unitaires, tests d'intégration PostgreSQL 18 (Testcontainers) et suite E2E Playwright Chromium.
+
+---
+
+## [1.0.0] — 2026-12-20
+
+Version initiale complète (MVP) de la plateforme multilingue (`fr` / `en`) de gestion de tournois et de ligues Sport & E-sport, 100 % centrée sur PostgreSQL 18 (zéro Redis).
+
+### Nouvelles fonctionnalités
+
+- **Portail public SEO & fiches compétitions (`/[locale]/tournaments/[slug]`)** : consultation publique des tournois sans compte avec classements officiels, calendrier des matchs, arbre éliminatoire interactif, classement des buteurs/passeurs et indice ELO. Inclut les fiches dédiées équipes et joueurs, le rendu SSR/ISR avec revalidation immédiate à chaque fin de match, les balises multilingues `hreflang` et un `/sitemap.xml` dynamique.
+- **Back-office organisateur (`/[locale]/dashboard`)** : création et bascule d'organisations/ligues, création de tournois avec tableau paginé, filtré et trié côté serveur (TanStack Table v9), invitations d'arbitres/capitaines/organisateurs par e-mail localisé, inscription des équipes et effectifs, génération automatique de calendriers, assignation des arbitres, gestion des litiges post-clôture et centre de téléchargement PDF.
+- **Arbitrage mobile-first hors-ligne PWA (`/[locale]/referee/match/[id]`)** : saisie rapide des faits de match en 2 actions avec mises à jour optimistes instantanées, Service Worker Serwist installable sur smartphone, file locale IndexedDB FIFO en cas de coupure 4G et synchronisation automatique idempotente sans doublon au retour du réseau.
+- **Temps réel & revalidation instantanée** : diffusion des scores, événements de match et disponibilité des documents en direct via Server-Sent Events (SSE) adossés à PostgreSQL `LISTEN/NOTIFY`, et rafraîchissement automatique du cache public Next.js dès la clôture d'un match ou la création d'un tournoi.
+- **Documents officiels PDF multilingues (`fr` / `en`)** : génération asynchrone via `pg-boss` et téléchargement de feuilles de match officielles signées, licences joueurs et arbres de tournoi imprimables au format PDF.
+- **Moteur de compétitions & classements SQL** : algorithmes de génération *Round-Robin* (aller simple ou aller-retour) et d'arbres à élimination directe avec têtes de série (*seeding*), calcul d'indice ELO, et classements complets (points, différence de buts, confrontations directes, forme des 5 derniers matchs, meilleurs buteurs/passeurs) exécutés directement par *Window Functions* PostgreSQL.
+- **Traçabilité, litiges & audit** : scores officiels strictement dérivés de la chronologie horodatée `match_events`, gestion des contestations (`DISPUTED`) et journalisation immuable de toute correction post-clôture dans `audit_logs`.
+- **Authentification, RBAC & multilingue (`fr` / `en`)** : connexion par mot de passe ou lien magique mobile via Better Auth (rôles `organizer`, `referee`, `captain` et super-administration plateforme isolée), bascule de langue `FR` / `EN` sans texte codé en dur, et propagation de la locale jusqu'aux e-mails et PDF.
+
+### Architecture & Fiabilité
+
+- **100 % PostgreSQL 18, zéro Redis** : base relationnelle Drizzle ORM (`public`) avec contraintes `CHECK` natives, files de tâches transactionnelles `pg-boss` isolées dans le schéma `pgboss`, et stockage binaire des PDF dans PostgreSQL.
+- **Contrats d'API typés de bout en bout** : documentation interactive Scalar (`/docs`) et client HTTP typé auto-généré (`openapi-typescript` + `openapi-fetch`) partagé entre NestJS 12 et Next.js 16.
+- **Couverture automatisée complète** : tests unitaires (94 tests), tests d'intégration sur conteneur PostgreSQL 18 réel (Testcontainers sur Podman rootless) et tests E2E Playwright Chromium couvrant le parcours organisateur, la bascule `fr`/`en`, l'arbitrage mobile hors-ligne Serwist, la génération PDF et la revalidation publique.

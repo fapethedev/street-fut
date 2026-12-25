@@ -1,3 +1,8 @@
+import {
+  getDefaultRulesForVariant,
+  type PeriodScore,
+  type SportRulesConfig,
+} from '@street-fut/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -20,9 +25,14 @@ import {
   documentTypeEnum,
   matchEventTypeEnum,
   matchStatusEnum,
+  sportCategoryEnum,
+  sportVariantEnum,
   tournamentFormatEnum,
   tournamentStatusEnum,
 } from './enums.js';
+
+const DEFAULT_FOOTBALL_5V5_RULES: SportRulesConfig =
+  getDefaultRulesForVariant('football_5v5');
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType() {
@@ -46,6 +56,16 @@ export const tournaments = pgTable(
     slug: text('slug').notNull().unique(),
     description: text('description'),
     sportOrGame: text('sport_or_game').notNull().default('football'),
+    sportCategory: sportCategoryEnum('sport_category')
+      .notNull()
+      .default('FOOTBALL'),
+    sportVariant: sportVariantEnum('sport_variant')
+      .notNull()
+      .default('football_5v5'),
+    rulesConfig: jsonb('rules_config')
+      .$type<SportRulesConfig>()
+      .notNull()
+      .default(DEFAULT_FOOTBALL_5V5_RULES),
     format: tournamentFormatEnum('format').notNull().default('LEAGUE'),
     status: tournamentStatusEnum('status').notNull().default('DRAFT'),
     defaultLocale: appLocaleEnum('default_locale').notNull().default('fr'),
@@ -68,6 +88,8 @@ export const tournaments = pgTable(
   (t) => [
     index('tournaments_org_id_idx').on(t.organizationId),
     index('tournaments_status_idx').on(t.status),
+    index('tournaments_sport_category_idx').on(t.sportCategory),
+    index('tournaments_sport_variant_idx').on(t.sportVariant),
     check(
       'tournaments_points_non_negative_check',
       sql`${t.pointsWin} >= 0 AND ${t.pointsDraw} >= 0 AND ${t.pointsLoss} >= 0`,
@@ -177,6 +199,10 @@ export const matches = pgTable(
     status: matchStatusEnum('status').notNull().default('SCHEDULED'),
     homeScore: integer('home_score').notNull().default(0),
     awayScore: integer('away_score').notNull().default(0),
+    periodScores: jsonb('period_scores')
+      .$type<PeriodScore[]>()
+      .notNull()
+      .default([]),
     scheduledAt: timestamp('scheduled_at', {
       withTimezone: true,
       mode: 'date',
@@ -397,6 +423,96 @@ export const documents = pgTable(
     check(
       'documents_ready_payload_check',
       sql`${t.status} <> 'READY' OR (${t.content} IS NOT NULL AND ${t.sizeBytes} IS NOT NULL AND ${t.sizeBytes} > 0)`,
+    ),
+  ],
+);
+
+export const throttlerEntries = pgTable(
+  'throttler_entries',
+  {
+    key: text('key').primaryKey(),
+    hits: integer('hits').notNull().default(1),
+    expiresAt: timestamp('expires_at', {
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
+    blockedUntil: timestamp('blocked_until', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+  },
+  (t) => [
+    index('throttler_entries_expires_at_idx').on(t.expiresAt),
+    check('throttler_entries_hits_positive_check', sql`${t.hits} >= 1`),
+  ],
+);
+
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    purpose: text('purpose').notNull().default('ORG_LOGO'),
+    fileName: text('file_name').notNull(),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    storageDriver: text('storage_driver').notNull().default('postgres'),
+    storageKey: text('storage_key').notNull(),
+    content: bytea('content'),
+    sha256: text('sha256').notNull(),
+    uploadedByUserId: text('uploaded_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('media_assets_org_purpose_idx').on(t.organizationId, t.purpose),
+    check(
+      'media_assets_size_bounds_check',
+      sql`${t.sizeBytes} > 0 AND ${t.sizeBytes} <= 5242880`,
+    ),
+    check(
+      'media_assets_pg_content_check',
+      sql`${t.storageDriver} <> 'postgres' OR ${t.content} IS NOT NULL`,
+    ),
+  ],
+);
+
+export const organizationBranding = pgTable(
+  'organization_branding',
+  {
+    organizationId: text('organization_id')
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    primaryColor: text('primary_color').notNull().default('#4ab18b'),
+    secondaryColor: text('secondary_color').notNull().default('#f6f2e8'),
+    accentColor: text('accent_color').notNull().default('#c43d25'),
+    logoMediaId: uuid('logo_media_id').references(() => mediaAssets.id, {
+      onDelete: 'set null',
+    }),
+    tagline: text('tagline'),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      'org_branding_primary_hex_check',
+      sql`${t.primaryColor} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
+    check(
+      'org_branding_secondary_hex_check',
+      sql`${t.secondaryColor} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
+    check(
+      'org_branding_accent_hex_check',
+      sql`${t.accentColor} ~ '^#[0-9A-Fa-f]{6}$'`,
     ),
   ],
 );

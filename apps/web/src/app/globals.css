@@ -1,46 +1,54 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: oklch(0.99 0.002 240);
-  --foreground: oklch(0.145 0.015 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0.015 260);
-  --primary: oklch(0.47 0.17 152);
-  --primary-foreground: oklch(0.985 0.004 152);
-  --secondary: oklch(0.955 0.008 250);
-  --secondary-foreground: oklch(0.21 0.015 260);
-  --muted: oklch(0.955 0.008 250);
-  --muted-foreground: oklch(0.48 0.015 260);
-  --accent: oklch(0.94 0.025 152);
-  --accent-foreground: oklch(0.24 0.09 152);
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.895 0.01 255);
-  --input: oklch(0.895 0.01 255);
-  --ring: oklch(0.47 0.17 152);
-  --radius: 0.625rem;
+  /* Official Street-Fut Light Palette — Chalk (#f6f2e8) · Turf (#4ab18b) · Flame (#c43d25) */
+  --background: #f6f2e8;
+  --foreground: #16201c;
+  --card: #fcfaf4;
+  --card-foreground: #16201c;
+  --primary: #4ab18b;
+  --primary-foreground: #16201c;
+  --secondary: #ebe4d3;
+  --secondary-foreground: #16201c;
+  --muted: #efe9dc;
+  --muted-foreground: #4c5b54;
+  --accent: #dff2ea;
+  --accent-foreground: #163d30;
+  --destructive: #c43d25;
+  --destructive-foreground: #f6f2e8;
+  --signal: #c43d25;
+  --signal-foreground: #f6f2e8;
+  --warning: #d98a1c;
+  --border: #dcd4c3;
+  --input: #d5ccb9;
+  --ring: #4ab18b;
+  --radius: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.13 0.012 260);
-    --foreground: oklch(0.97 0.004 250);
-    --card: oklch(0.17 0.014 260);
-    --card-foreground: oklch(0.97 0.004 250);
-    --primary: oklch(0.65 0.18 152);
-    --primary-foreground: oklch(0.13 0.02 152);
-    --secondary: oklch(0.23 0.014 260);
-    --secondary-foreground: oklch(0.97 0.004 250);
-    --muted: oklch(0.23 0.014 260);
-    --muted-foreground: oklch(0.7 0.012 260);
-    --accent: oklch(0.25 0.04 152);
-    --accent-foreground: oklch(0.9 0.08 152);
-    --destructive: oklch(0.62 0.22 25);
-    --destructive-foreground: oklch(0.985 0 0);
-    --border: oklch(0.27 0.014 260);
-    --input: oklch(0.27 0.014 260);
-    --ring: oklch(0.65 0.18 152);
-  }
+.dark {
+  /* Night Stadium Palette */
+  --background: #101614;
+  --foreground: #f6f2e8;
+  --card: #17201d;
+  --card-foreground: #f6f2e8;
+  --primary: #4ab18b;
+  --primary-foreground: #0e1512;
+  --secondary: #1f2b27;
+  --secondary-foreground: #f6f2e8;
+  --muted: #1b2622;
+  --muted-foreground: #9db0a7;
+  --accent: #1d352c;
+  --accent-foreground: #b8ebd5;
+  --destructive: #df5138;
+  --destructive-foreground: #f6f2e8;
+  --signal: #df5138;
+  --signal-foreground: #f6f2e8;
+  --warning: #eab308;
+  --border: #283630;
+  --input: #2c3b35;
+  --ring: #4ab18b;
 }
 
 @theme inline {
@@ -58,20 +66,86 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-host-grotesk);
+  --font-mono: var(--font-space-grotesk);
+  --font-score: var(--font-space-grotesk);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-host-grotesk), system-ui, sans-serif;
+}
+
+/* Scoreboards, timers, jersey numbers & stats */
+.font-score {
+  font-family: var(--font-space-grotesk), var(--font-host-grotesk), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stadium broadcast pulse & score flash animations */
+@keyframes stadium-score-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes stadium-live-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes stadium-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-score-pop {
+  animation: stadium-score-pop 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-live-dot {
+  animation: stadium-live-pulse 1.5s ease-in-out infinite;
+}
+
+.animate-stadium-enter {
+  animation: stadium-card-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-score-pop,
+  .animate-live-dot,
+  .animate-stadium-enter {
+    animation: none;
+  }
 }
 
 dialog:modal {
@@ -79,7 +153,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: oklch(0.1 0.01 260 / 0.65);
+  background: color-mix(in srgb, #101614 68%, transparent);
   overflow: hidden;
   overscroll-behavior: contain;
 }

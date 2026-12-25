@@ -5,9 +5,23 @@
     "phaseBadge": "Plateforme Tournois · Sport & E-sport",
     "nav": {
       "home": "Accueil",
-      "dashboard": "Tableau de bord",
+      "tournaments": "Tournois",
+      "dashboard": "Mon espace",
+      "profile": "Profil",
       "login": "Connexion",
-      "apiDocs": "Docs API"
+      "apiDocs": "Docs API",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu"
+    },
+    "controls": {
+      "switchToDark": "Activer le mode sombre stade",
+      "switchToLight": "Activer le mode clair craie",
+      "muteAudio": "Couper les effets sonores",
+      "enableAudio": "Activer les effets sonores"
+    },
+    "footer": {
+      "tagline": "Organisez, arbitrez et suivez vos compétitions sportives et e-sport en direct.",
+      "sportsList": "Football · Basketball · Volleyball · Handball"
     },
     "localeSwitcher": {
       "label": "Langue",
@@ -43,8 +57,19 @@
       "backHome": "Retour à l'accueil"
     },
     "home": {
-      "heroTitle": "Organisez vos tournois et ligues avec une fiabilité terrain.",
-      "heroDescription": "Architecture monorepo TypeScript de bout en bout, authentification Better Auth sur NestJS, files transactionnelles PostgreSQL pg-boss et interface multilingue.",
+      "heroTitle": "Vivez chaque tournoi du coup d'envoi jusqu'au trophée.",
+      "heroDescription": "Créez vos championnats et tableaux éliminatoires sur 15 disciplines sportives, arbitrez sur smartphone même sans 4G, et diffusez scores, classements et feuilles PDF officielles en temps réel.",
+      "exploreTournaments": "Explorer les tournois",
+      "sportsShowcaseHeading": "4 sports · 15 variantes configurables",
+      "sportsShowcaseSubtitle": "Règles de score, périodes, sets, effectifs et discipline adaptés automatiquement à chaque discipline.",
+      "pillars": {
+        "officiateTitle": "Arbitrage terrain hors-ligne",
+        "officiateDesc": "Chronomètre live, saisie 2 actions adaptée au sport, sifflets sonores, vibrations et synchronisation automatique.",
+        "broadcastTitle": "Portail live & arbres SVG",
+        "broadcastDesc": "Scores diffusés en direct SSE, classements par Window Functions SQL, confrontations directes et fiches joueurs.",
+        "federationTitle": "Marque blanche & PDF certifiés",
+        "federationDesc": "Palette personnalisée par fédération, feuilles de match officielles et licences joueurs générées à la volée."
+      },
       "cards": {
         "sessionTitle": "Contexte de session SSR",
         "sessionAnonymous": "Aucune session active. Connectez-vous pour tester les cookies HttpOnly via le proxy /api/*.",
@@ -57,8 +82,9 @@
         "mvpRoutesDescription": "Accédez au portail public SEO, à l'arbitrage PWA hors-ligne et au back-office organisateur."
       },
       "publicTournaments": {
-        "heading": "Tournois publics récents",
-        "empty": "Aucun tournoi publié pour le moment. Créez votre premier tournoi depuis le tableau de bord.",
+        "heading": "Tournois à l'affiche",
+        "viewAll": "Voir tous les tournois",
+        "empty": "Aucun tournoi publié pour le moment. Créez votre premier tournoi depuis votre espace.",
         "viewPortal": "Voir le portail"
       }
     }
@@ -112,11 +138,53 @@
     "teamsCount": "{count, plural, one {# équipe} other {# équipes}}",
     "matchesCount": "{count, plural, one {# match} other {# matchs}}",
     "pointsRule": "Barème : {win} / {draw} / {loss} pts",
-    "liveConnected": "Mises à jour en direct actives",
+    "liveConnected": "Direct SSE actif",
+    "liveTickerHeading": "Fil direct des rencontres",
+    "scoringModes": {
+      "GOALS": "Buts",
+      "POINTS": "Points",
+      "SETS": "Sets"
+    },
+    "periodsRule": "{count} × {minutes} min",
+    "setsRule": "{sets} sets gagnants ({target} pts)",
     "tbdTeam": "À déterminer",
+    "directory": {
+      "metaTitle": "Catalogue des tournois — Street-Fut",
+      "heading": "Tournois & Ligues en cours",
+      "subtitle": "Filtrez par discipline sportive, format de compétition ou statut.",
+      "allSports": "Tous les sports",
+      "allFormats": "Tous formats",
+      "empty": "Aucun tournoi ne correspond à ces filtres.",
+      "searchPlaceholder": "Rechercher un tournoi ou une discipline…"
+    },
     "formats": {
       "LEAGUE": "Championnat",
       "KNOCKOUT": "Élimination directe"
+    },
+    "sports": {
+      "categories": {
+        "FOOTBALL": "Football",
+        "BASKETBALL": "Basketball",
+        "VOLLEYBALL": "Volleyball",
+        "HANDBALL": "Handball"
+      },
+      "variants": {
+        "football_11v11": "Football 11 vs 11",
+        "futsal": "Futsal",
+        "beach_soccer": "Beach Soccer",
+        "super_7": "Super 7",
+        "football_5v5": "Foot à 5",
+        "basketball_5v5": "Basketball 5 vs 5",
+        "basketball_3v3": "Basketball 3 vs 3",
+        "basketball_1v1": "Basketball 1 vs 1",
+        "beach_volley": "Beach Volley",
+        "soft_volley": "Soft Volley",
+        "snow_volley": "Snow Volley",
+        "handball_7v7": "Handball 7 vs 7",
+        "beach_hand": "Beach Handball",
+        "handball_4v4": "Handball 4 vs 4",
+        "handball_11v11": "Handball à 11"
+      }
     },
     "statuses": {
       "DRAFT": "Brouillon",
@@ -274,11 +342,33 @@
       "PENALTY_SCORED": "Penalty marqué",
       "PENALTY_MISSED": "Penalty manqué",
       "OWN_GOAL": "But c.s.c.",
+      "SUBSTITUTION": "Remplacement",
       "PERIOD_START": "Début période",
       "PERIOD_END": "Fin période",
       "MATCH_START": "Coup d'envoi",
       "MATCH_END": "Fin du match",
-      "CUSTOM": "Autre"
+      "TIMEOUT": "Temps mort",
+      "CUSTOM": "Autre",
+      "FREE_THROW_1PT": "Lancer franc (+1)",
+      "FIELD_GOAL_2PT": "Panier (+2)",
+      "THREE_POINTER_3PT": "Tir 3 pts (+3)",
+      "REBOUND": "Rebond",
+      "STEAL": "Interception",
+      "BLOCK": "Contre",
+      "PERSONAL_FOUL": "Faute",
+      "TECHNICAL_FOUL": "Faute technique",
+      "UNSPORTSMANLIKE_FOUL": "Faute antisportive",
+      "POINT_SCORED": "Point (+1)",
+      "ACE": "Ace (+1)",
+      "BLOCK_POINT": "Contre gagnant (+1)",
+      "ATTACK_KILL": "Smash (+1)",
+      "SERVICE_ERROR": "Faute service",
+      "SET_END": "Clôturer le set",
+      "DOUBLE_GOAL_2PT": "But double (+2)",
+      "SEVEN_METER_SCORED": "Jet 7m marqué",
+      "SEVEN_METER_MISSED": "Jet 7m manqué",
+      "TWO_MINUTE_SUSPENSION": "Exclusion 2 min",
+      "BLUE_CARD": "Carton bleu"
     },
     "pad": {
       "title": "Saisie rapide en 2 actions",
@@ -293,7 +383,10 @@
       "confirmAction": "Valider l'événement",
       "cancelStep": "Retour",
       "startRequired": "Démarrez le match pour activer la saisie des événements.",
-      "matchClosed": "Ce match est clôturé : la saisie directe est verrouillée."
+      "matchClosed": "Ce match est clôturé : la saisie directe est verrouillée.",
+      "wakeLockActive": "Écran actif",
+      "periodShort": "P{period}",
+      "setShort": "S{period}"
     },
     "lifecycle": {
       "startMatch": "Donner le coup d'envoi",
@@ -303,6 +396,7 @@
       "confirmTitle": "Clôturer officiellement le match ?",
       "confirmDescription": "Le score final {homeScore} - {awayScore} sera verrouillé, le classement recalculé et le cache public revalidé.",
       "knockoutWinnerLabel": "Égalité en élimination directe — sélectionner le vainqueur",
+      "noDrawWinnerLabel": "Égalité non autorisée pour cette discipline — sélectionner le vainqueur",
       "knockoutWinnerPlaceholder": "Choisir l'équipe qualifiée",
       "knockoutWinnerRequired": "Sélectionnez un vainqueur pour départager l'égalité.",
       "confirmCancel": "Annuler",
@@ -336,12 +430,122 @@
     }
   },
   "dashboard": {
-    "metaTitle": "Tableau de bord organisateur — Street-Fut",
-    "heading": "Back-office organisateur",
-    "subtitle": "Gestion des ligues, inscriptions, calendriers, arbitres et exports PDF.",
-    "authRequired": "Connectez-vous pour accéder au tableau de bord organisateur.",
+    "metaTitle": "Mon espace — Street-Fut",
+    "heading": "Mon espace compétition",
+    "subtitle": "Accédez aux outils de votre profil : organisation, arbitrage, équipe, joueur ou média.",
+    "authRequired": "Connectez-vous pour accéder à votre espace Street-Fut.",
     "welcome": "Bienvenue, {name}",
-    "phaseNotice": "Pilotez vos organisations, tournois, calendriers, arbitres et documents officiels.",
+    "phaseNotice": "Pilotez vos organisations, tournois, matchs assignés, effectifs et votre profil personnel.",
+    "sidebar": {
+      "label": "Navigation de votre espace",
+      "overview": "Vue d'ensemble",
+      "referee": "Arbitrage",
+      "captain": "Mon équipe",
+      "player": "Espace joueur",
+      "media": "Média & direct",
+      "admin": "Super-admin",
+      "profile": "Mon profil",
+      "noOrg": "Aucune organisation active",
+      "restrictedTitle": "Accès réservé à un autre profil",
+      "restrictedDescription": "Votre rôle actif dans cette organisation ne donne pas accès à cette section."
+    },
+    "roleHub": {
+      "title": "Vos espaces autorisés",
+      "subtitle": "Les actions affichées sont strictement adaptées à votre rôle actif.",
+      "openSpace": "Ouvrir l'espace",
+      "refereeDesc": "Consultez vos matchs assignés et ouvrez la feuille d'arbitrage PWA hors-ligne.",
+      "captainDesc": "Gérez l'effectif, les numéros de maillot et les licences de votre équipe.",
+      "playerDesc": "Retrouvez votre carte joueur, vos statistiques officielles et votre licence PDF.",
+      "mediaDesc": "Suivez les rencontres en direct et accédez aux portails publics de la ligue.",
+      "profileDesc": "Consultez vos rôles, vos organisations et réglez vos préférences de thème et d'audio."
+    },
+    "branding": {
+      "title": "Identité & Marque blanche",
+      "subtitle": "Personnalisez la palette et le logo affichés sur vos portails publics de tournois.",
+      "primaryLabel": "Couleur principale",
+      "secondaryLabel": "Couleur de fond / surface",
+      "accentLabel": "Couleur signal / accent",
+      "logoLabel": "Logo de l'organisation (PNG, JPEG ou WebP · max 2 Mo)",
+      "uploadButton": "Importer un logo",
+      "uploading": "Envoi du logo…",
+      "removeLogo": "Retirer le logo",
+      "saveButton": "Enregistrer l'identité",
+      "saving": "Enregistrement…",
+      "resetButton": "Réinitialiser Street-Fut",
+      "savedNotice": "Identité visuelle enregistrée et appliquée aux portails publics.",
+      "previewBadge": "Aperçu portail",
+      "previewTitle": "Bannière officielle de votre ligue",
+      "previewLive": "EN DIRECT",
+      "error": "Impossible de mettre à jour la marque blanche ({detail})."
+    },
+    "profile": {
+      "metaTitle": "Mon profil — Street-Fut",
+      "heading": "Mon profil personnel",
+      "subtitle": "Identité du compte, rôles attribués par organisation et préférences d'interface.",
+      "accountTitle": "Informations du compte",
+      "platformRole": "Rôle plateforme",
+      "activeOrg": "Organisation active",
+      "noActiveOrg": "Aucune",
+      "membershipsTitle": "Mes organisations et rôles",
+      "membershipsEmpty": "Vous n'êtes encore membre d'aucune organisation.",
+      "switchOrg": "Activer",
+      "activeBadge": "Active",
+      "preferencesTitle": "Préférences d'affichage & audio",
+      "preferencesDesc": "Personnalisez le mode Stade sombre / Craie clair, les effets sonores terrain et la langue."
+    },
+    "refereeSpace": {
+      "metaTitle": "Mes matchs à arbitrer — Street-Fut",
+      "heading": "Espace Arbitre",
+      "subtitle": "Retrouvez vos rencontres en cours, à venir et clôturées avec lancement rapide de la feuille PWA.",
+      "empty": "Aucun match ne vous est assigné dans cette organisation pour le moment.",
+      "liveGroup": "En cours maintenant",
+      "scheduledGroup": "Matchs programmés",
+      "finishedGroup": "Matchs clôturés",
+      "assignedBadge": "Assigné",
+      "launchSheet": "Ouvrir la feuille terrain"
+    },
+    "captainSpace": {
+      "metaTitle": "Mon équipe — Street-Fut",
+      "heading": "Espace Capitaine",
+      "subtitle": "Pilotez l'effectif officiel, les numéros de maillot et les licences PDF de vos équipes.",
+      "empty": "Aucune équipe ne vous est rattachée comme capitaine dans cette organisation.",
+      "rosterTitle": "Effectif de {team}",
+      "openPortal": "Portail tournoi"
+    },
+    "playerSpace": {
+      "metaTitle": "Espace Joueur — Street-Fut",
+      "heading": "Espace Joueur",
+      "subtitle": "Votre carte joueur officielle, vos statistiques de compétition et votre licence PDF.",
+      "empty": "Aucune fiche joueur n'est encore liée à votre compte utilisateur.",
+      "goalsOrPoints": "Buts / Points",
+      "assists": "Passes",
+      "yellowCards": "Cartons jaunes",
+      "redCards": "Cartons rouges",
+      "viewPublicCard": "Fiche publique"
+    },
+    "mediaSpace": {
+      "metaTitle": "Espace Média & Commentateur — Street-Fut",
+      "heading": "Espace Média & Direct",
+      "subtitle": "Accédez aux rencontres et portails en direct de l'organisation pour vos couvertures terrain.",
+      "empty": "Aucun tournoi actif dans cette organisation pour le moment.",
+      "openLivePortal": "Ouvrir le portail live"
+    },
+    "adminSpace": {
+      "metaTitle": "Super-Administration — Street-Fut",
+      "heading": "Console Super-Admin Plateforme",
+      "subtitle": "Supervision globale multi-organisations et santé des files transactionnelles PostgreSQL (pg-boss).",
+      "orgsMetric": "Organisations",
+      "usersMetric": "Comptes utilisateurs",
+      "tournamentsMetric": "Tournois",
+      "matchesMetric": "Matchs",
+      "liveMatchesMetric": "Matchs en direct",
+      "mediaMetric": "Médias stockés",
+      "queuesTitle": "Files PostgreSQL (pg-boss)",
+      "queuesEmpty": "Aucun job enregistré dans pgboss.job pour le moment.",
+      "colQueue": "File",
+      "colState": "État",
+      "colCount": "Volume"
+    },
     "org": {
       "title": "Organisation active",
       "activeBadge": "Active",
@@ -369,6 +573,9 @@
       "slugPlaceholder": "street-cup-ete-2026",
       "sportLabel": "Discipline / Jeu",
       "sportPlaceholder": "Football 5v5",
+      "sportCategoryLabel": "Sport",
+      "sportVariantLabel": "Variante & règlement",
+      "rulesPreview": "{starters} titulaires · barème {win}/{draw}/{loss} pts",
       "formatLabel": "Format",
       "doubleRoundRobin": "Matchs aller-retour (Round-Robin)",
       "createButton": "Créer le tournoi",
@@ -399,7 +606,9 @@
       "roles": {
         "organizer": "Organisateur",
         "referee": "Arbitre",
-        "captain": "Capitaine"
+        "captain": "Capitaine",
+        "player": "Joueur",
+        "commentator": "Commentateur / Média"
       }
     },
     "ops": {

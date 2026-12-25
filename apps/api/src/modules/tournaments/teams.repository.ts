@@ -1,10 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { CreateTeamInput, UpdateTeamInput } from '@street-fut/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import type {
+  CreateTeamInput,
+  SportCategory,
+  SportVariant,
+  UpdateTeamInput,
+} from '@street-fut/shared';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
 import { mapPgErrorToHttpException } from '../../database/pg-error.util.js';
-import { teams, tournaments } from '../../database/schema/index.js';
+import {
+  member,
+  players,
+  teams,
+  tournaments,
+} from '../../database/schema/index.js';
 
 export type TeamRow = typeof teams.$inferSelect;
 
@@ -44,6 +54,80 @@ export class TeamsRepository {
       .from(teams)
       .where(eq(teams.tournamentId, tournamentId))
       .orderBy(asc(teams.seed), asc(teams.name));
+  }
+
+  async getOrganizationMemberRole(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | null> {
+    const [row] = await this.db
+      .select({ role: member.role })
+      .from(member)
+      .where(
+        and(
+          eq(member.organizationId, organizationId),
+          eq(member.userId, userId),
+        ),
+      )
+      .limit(1);
+    return row?.role ?? null;
+  }
+
+  async listForCaptainOrOrg(
+    organizationId: string,
+    userId: string,
+    includeAllInOrg: boolean,
+  ): Promise<
+    Array<{
+      team: TeamRow;
+      tournamentName: string;
+      tournamentSlug: string;
+      sportCategory: SportCategory;
+      sportVariant: SportVariant;
+      playersCount: number;
+    }>
+  > {
+    const whereClause = includeAllInOrg
+      ? eq(tournaments.organizationId, organizationId)
+      : and(
+          eq(tournaments.organizationId, organizationId),
+          eq(teams.captainUserId, userId),
+        );
+
+    const rows = await this.db
+      .select({
+        team: teams,
+        tournamentName: tournaments.name,
+        tournamentSlug: tournaments.slug,
+        sportCategory: tournaments.sportCategory,
+        sportVariant: tournaments.sportVariant,
+      })
+      .from(teams)
+      .innerJoin(tournaments, eq(teams.tournamentId, tournaments.id))
+      .where(whereClause)
+      .orderBy(asc(tournaments.name), asc(teams.name))
+      .limit(100);
+
+    const teamIds = rows.map((r) => r.team.id);
+    const playerCounts =
+      teamIds.length > 0
+        ? await this.db
+            .select({
+              teamId: players.teamId,
+              value: count(),
+            })
+            .from(players)
+            .where(inArray(players.teamId, teamIds))
+            .groupBy(players.teamId)
+        : [];
+    const countMap = new Map(
+      playerCounts.map((row) => [row.teamId, Number(row.value)]),
+    );
+
+    return rows.map((row) => ({
+      ...row,
+      playersCount: countMap.get(row.team.id) ?? 0,
+    }));
   }
 
   async findByIdWithOrg(

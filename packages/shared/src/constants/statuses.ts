@@ -14,6 +14,7 @@ export const TOURNAMENT_STATUSES = [
 export type TournamentStatus = (typeof TOURNAMENT_STATUSES)[number];
 
 export const MATCH_EVENT_TYPES = [
+  // Shared & Football
   'GOAL',
   'ASSIST',
   'YELLOW_CARD',
@@ -21,15 +22,46 @@ export const MATCH_EVENT_TYPES = [
   'PENALTY_SCORED',
   'PENALTY_MISSED',
   'OWN_GOAL',
+  'SUBSTITUTION',
   'PERIOD_START',
   'PERIOD_END',
   'MATCH_START',
   'MATCH_END',
+  'TIMEOUT',
   'CUSTOM',
+  // Basketball
+  'FREE_THROW_1PT',
+  'FIELD_GOAL_2PT',
+  'THREE_POINTER_3PT',
+  'REBOUND',
+  'STEAL',
+  'BLOCK',
+  'PERSONAL_FOUL',
+  'TECHNICAL_FOUL',
+  'UNSPORTSMANLIKE_FOUL',
+  // Volleyball
+  'POINT_SCORED',
+  'ACE',
+  'BLOCK_POINT',
+  'ATTACK_KILL',
+  'SERVICE_ERROR',
+  'SET_END',
+  // Handball
+  'DOUBLE_GOAL_2PT',
+  'SEVEN_METER_SCORED',
+  'SEVEN_METER_MISSED',
+  'TWO_MINUTE_SUSPENSION',
+  'BLUE_CARD',
 ] as const;
 export type MatchEventType = (typeof MATCH_EVENT_TYPES)[number];
 
-export const ORG_ROLES = ['organizer', 'referee', 'captain'] as const;
+export const ORG_ROLES = [
+  'organizer',
+  'referee',
+  'captain',
+  'player',
+  'commentator',
+] as const;
 export type OrgRole = (typeof ORG_ROLES)[number];
 
 export const PLATFORM_ROLES = ['admin', 'user'] as const;

@@ -1,10 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { CreatePlayerInput, UpdatePlayerInput } from '@street-fut/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import type {
+  CreatePlayerInput,
+  SportCategory,
+  SportVariant,
+  UpdatePlayerInput,
+} from '@street-fut/shared';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
 import { mapPgErrorToHttpException } from '../../database/pg-error.util.js';
 import {
+  matchEvents,
   member,
   players,
   teams,
@@ -43,6 +49,121 @@ export class PlayersRepository {
       .from(players)
       .where(eq(players.teamId, teamId))
       .orderBy(asc(players.jerseyNumber), asc(players.displayName));
+  }
+
+  async listByUserId(userId: string): Promise<
+    Array<{
+      player: PlayerRow;
+      teamName: string;
+      teamShortName: string | null;
+      tournamentId: string;
+      tournamentName: string;
+      tournamentSlug: string;
+      sportCategory: SportCategory;
+      sportVariant: SportVariant;
+      goalsOrPoints: number;
+      assists: number;
+      yellowCards: number;
+      redCards: number;
+    }>
+  > {
+    const rows = await this.db
+      .select({
+        player: players,
+        teamName: teams.name,
+        teamShortName: teams.shortName,
+        tournamentId: tournaments.id,
+        tournamentName: tournaments.name,
+        tournamentSlug: tournaments.slug,
+        sportCategory: tournaments.sportCategory,
+        sportVariant: tournaments.sportVariant,
+      })
+      .from(players)
+      .innerJoin(teams, eq(players.teamId, teams.id))
+      .innerJoin(tournaments, eq(teams.tournamentId, tournaments.id))
+      .where(eq(players.userId, userId))
+      .orderBy(asc(tournaments.name), asc(teams.name));
+
+    const playerIds = rows.map((r) => r.player.id);
+    const statsByPlayer = new Map<
+      string,
+      {
+        goalsOrPoints: number;
+        assists: number;
+        yellowCards: number;
+        redCards: number;
+      }
+    >();
+
+    if (playerIds.length > 0) {
+      const eventStats = await this.db
+        .select({
+          playerId: matchEvents.playerId,
+          goalsOrPoints: sql<number>`COALESCE(SUM(CASE
+            WHEN ${matchEvents.type} IN ('GOAL', 'PENALTY_SCORED', 'SEVEN_METER_SCORED', 'POINT_SCORED', 'ACE', 'BLOCK_POINT', 'ATTACK_KILL', 'FREE_THROW_1PT') THEN 1
+            WHEN ${matchEvents.type} IN ('FIELD_GOAL_2PT', 'DOUBLE_GOAL_2PT') THEN 2
+            WHEN ${matchEvents.type} = 'THREE_POINTER_3PT' THEN 3
+            ELSE 0 END), 0)::int`,
+          yellowCards: sql<number>`COUNT(*) FILTER (WHERE ${matchEvents.type} = 'YELLOW_CARD')::int`,
+          redCards: sql<number>`COUNT(*) FILTER (WHERE ${matchEvents.type} IN ('RED_CARD', 'BLUE_CARD'))::int`,
+        })
+        .from(matchEvents)
+        .where(
+          and(
+            inArray(matchEvents.playerId, playerIds),
+            isNull(matchEvents.voidedAt),
+          ),
+        )
+        .groupBy(matchEvents.playerId);
+
+      const assistStats = await this.db
+        .select({
+          playerId: matchEvents.assistPlayerId,
+          assists: sql<number>`COUNT(*)::int`,
+        })
+        .from(matchEvents)
+        .where(
+          and(
+            inArray(matchEvents.assistPlayerId, playerIds),
+            isNull(matchEvents.voidedAt),
+          ),
+        )
+        .groupBy(matchEvents.assistPlayerId);
+
+      for (const row of eventStats) {
+        if (!row.playerId) continue;
+        statsByPlayer.set(row.playerId, {
+          goalsOrPoints: Number(row.goalsOrPoints ?? 0),
+          assists: 0,
+          yellowCards: Number(row.yellowCards ?? 0),
+          redCards: Number(row.redCards ?? 0),
+        });
+      }
+      for (const row of assistStats) {
+        if (!row.playerId) continue;
+        const prev = statsByPlayer.get(row.playerId) ?? {
+          goalsOrPoints: 0,
+          assists: 0,
+          yellowCards: 0,
+          redCards: 0,
+        };
+        prev.assists = Number(row.assists ?? 0);
+        statsByPlayer.set(row.playerId, prev);
+      }
+    }
+
+    return rows.map((row) => {
+      const stats = statsByPlayer.get(row.player.id) ?? {
+        goalsOrPoints: 0,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+      };
+      return {
+        ...row,
+        ...stats,
+      };
+    });
   }
 
   async findTeamContext(teamId: string): Promise<TeamAccessContext | null> {

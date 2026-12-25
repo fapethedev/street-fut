@@ -1,0 +1,144 @@
+name: Street-Fut CI
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - master
+      - develop
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_HOME: /home/runner/.local/share/pnpm
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/street_fut
+  BETTER_AUTH_SECRET: ci-only-change-me-32-chars-minimum-secret-key
+  BETTER_AUTH_URL: http://localhost:3000
+  WEB_APP_URL: http://localhost:3000
+  API_INTERNAL_URL: http://127.0.0.1:4000
+  REVALIDATE_SECRET: ci-only-revalidate-secret-key
+  SMTP_HOST: localhost
+  SMTP_PORT: 1025
+
+jobs:
+  quality:
+    name: Build, Typecheck, Lint, Unit & OpenAPI Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Verify OpenAPI contract is up to date
+        run: |
+          pnpm openapi:generate
+          git diff --exit-code apps/api/openapi.json packages/shared/src/openapi/schema.d.ts
+
+  integration:
+    name: API Integration Tests (Testcontainers PostgreSQL 18)
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @street-fut/shared build
+
+      - name: Run API integration suite against PostgreSQL 18
+        run: pnpm test:integration
+
+  e2e:
+    name: E2E Suite (API Supertest + Playwright Chromium)
+    runs-on: ubuntu-latest
+    needs: quality
+    services:
+      postgres:
+        image: docker.io/library/postgres:18.4
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: street_fut
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mailpit:
+        image: docker.io/axllent/mailpit:v1.35.1
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @street-fut/web exec playwright install chromium --with-deps
+
+      - name: Run full E2E tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7

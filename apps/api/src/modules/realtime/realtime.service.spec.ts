@@ -129,4 +129,39 @@ describe('RealtimeService', () => {
     sub.unsubscribe();
     service.beforeApplicationShutdown();
   });
+
+  it('replays missed events when reconnecting with Last-Event-ID', async () => {
+    const { service } = createRealtimeService(false);
+    await service.onModuleInit();
+
+    await service.publish({
+      type: 'match.started',
+      tournamentId: 'tour-1',
+      matchId: 'match-replay',
+      status: 'LIVE',
+      updatedAt: '2026-12-20T10:00:00.000Z',
+    });
+
+    await service.publish({
+      type: 'match.event_recorded',
+      tournamentId: 'tour-1',
+      matchId: 'match-replay',
+      homeScore: 1,
+      awayScore: 0,
+      updatedAt: '2026-12-20T10:01:00.000Z',
+    });
+
+    const received: MessageEvent[] = [];
+    const sub = service.streamForMatch('match-replay', '1').subscribe((ev) => {
+      received.push(ev);
+    });
+
+    expect(received.map((ev) => ev.type)).toEqual([
+      'connected',
+      'match.event_recorded',
+    ]);
+    expect(received[1]?.id).toBe('2');
+    sub.unsubscribe();
+    service.beforeApplicationShutdown();
+  });
 });

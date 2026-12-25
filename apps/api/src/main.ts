@@ -31,25 +31,29 @@ async function bootstrap(): Promise<void> {
   const config = app.get<ConfigService<AppEnv, true>>(ConfigService);
   const port = config.get('PORT', { infer: true });
   const webAppUrl = config.get('WEB_APP_URL', { infer: true });
+  const explicitDocsFlag = config.get('ENABLE_API_DOCS', { infer: true });
+  const enableApiDocs = explicitDocsFlag ?? !isProd;
 
   app.enableCors({
     origin: [webAppUrl],
     credentials: true,
   });
 
-  const openApiDocument = buildOpenApiDocument(app);
+  if (enableApiDocs) {
+    const openApiDocument = buildOpenApiDocument(app);
 
-  app.use('/openapi.json', (_req: Request, res: Response) => {
-    res.json(openApiDocument);
-  });
+    app.use('/openapi.json', (_req: Request, res: Response) => {
+      res.json(openApiDocument);
+    });
 
-  app.use(
-    '/docs',
-    apiReference({
-      content: openApiDocument,
-      theme: 'default',
-    }),
-  );
+    app.use(
+      '/docs',
+      apiReference({
+        content: openApiDocument,
+        theme: 'default',
+      }),
+    );
+  }
 
   const server = app.getHttpServer();
   server.keepAliveTimeout = 65_000;
@@ -59,7 +63,9 @@ async function bootstrap(): Promise<void> {
 
   const logger = new Logger('Bootstrap');
   logger.log(`Street-Fut API listening on http://localhost:${port}`);
-  logger.log(`Scalar API Reference available at http://localhost:${port}/docs`);
+  if (enableApiDocs) {
+    logger.log(`Scalar API Reference available at http://localhost:${port}/docs`);
+  }
 }
 
 await bootstrap();

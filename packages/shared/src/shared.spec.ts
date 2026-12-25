@@ -27,14 +27,25 @@ describe('@street-fut/shared', () => {
   });
 
   describe('organization RBAC permissions', () => {
-    it('defines organizer, referee and captain roles with expected boundaries', () => {
-      expect(Object.keys(organizationRoles)).toEqual(['organizer', 'referee', 'captain']);
+    it('defines all five organization roles with strict permission boundaries', () => {
+      expect(Object.keys(organizationRoles)).toEqual([
+        'organizer',
+        'referee',
+        'captain',
+        'player',
+        'commentator',
+      ]);
       expect(ac.statements.match).toContain('officiate');
       expect(organizationRoles.organizer.authorize({ tournament: ['create', 'delete'] }).success).toBe(true);
+      expect(organizationRoles.organizer.authorize({ branding: ['update'] }).success).toBe(true);
       expect(organizationRoles.referee.authorize({ match: ['officiate', 'close'] }).success).toBe(true);
       expect(organizationRoles.referee.authorize({ tournament: ['delete'] }).success).toBe(false);
       expect(organizationRoles.captain.authorize({ team: ['manage-roster'] }).success).toBe(true);
       expect(organizationRoles.captain.authorize({ match: ['officiate'] }).success).toBe(false);
+      expect(organizationRoles.player.authorize({ playerSelf: ['read', 'rsvp'] }).success).toBe(true);
+      expect(organizationRoles.player.authorize({ match: ['officiate'] }).success).toBe(false);
+      expect(organizationRoles.commentator.authorize({ commentary: ['create'] }).success).toBe(true);
+      expect(organizationRoles.commentator.authorize({ matchEvent: ['create'] }).success).toBe(false);
     });
   });
 

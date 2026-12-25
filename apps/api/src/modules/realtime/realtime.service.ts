@@ -11,8 +11,10 @@ import { ConfigService } from '@nestjs/config';
 import { Client, type Pool } from 'pg';
 import {
   Subject,
+  concat,
   filter,
   finalize,
+  from,
   interval,
   map,
   merge,
@@ -30,14 +32,22 @@ import {
 const HEARTBEAT_INTERVAL_MS = 25_000;
 const INITIAL_RECONNECT_DELAY_MS = 1_000;
 const MAX_RECONNECT_DELAY_MS = 15_000;
+const REPLAY_BUFFER_MAX = 250;
+
+interface SequencedNotification {
+  seq: number;
+  payload: LiveNotificationPayload;
+}
 
 @Injectable()
 export class RealtimeService
   implements OnModuleInit, BeforeApplicationShutdown, OnApplicationShutdown
 {
   private readonly logger = new Logger(RealtimeService.name);
-  private readonly events$ = new Subject<LiveNotificationPayload>();
+  private readonly events$ = new Subject<SequencedNotification>();
   private readonly shutdown$ = new Subject<void>();
+  private readonly replayBuffer: SequencedNotification[] = [];
+  private eventSequence = 0;
 
   private listenerClient: Client | null = null;
   private reconnectTimer: NodeJS.Timeout | null = null;
@@ -100,7 +110,7 @@ export class RealtimeService
 
   async publish(payload: LiveNotificationPayload): Promise<void> {
     if (!this.enabled) {
-      this.events$.next(payload);
+      this.emitSequenced(payload);
       return;
     }
 
@@ -118,8 +128,12 @@ export class RealtimeService
     }
   }
 
-  streamForMatch(matchId: string): Observable<MessageEvent> {
+  streamForMatch(
+    matchId: string,
+    lastEventId?: string,
+  ): Observable<MessageEvent> {
     const initial$ = of<MessageEvent>({
+      id: String(this.eventSequence),
       type: 'connected',
       data: {
         type: 'connected',
@@ -128,11 +142,24 @@ export class RealtimeService
       },
     });
 
+    const replayEvents = this.collectReplayEvents(
+      lastEventId,
+      (item) => item.payload.matchId === matchId,
+    );
+    const replay$ = from<MessageEvent[]>(
+      replayEvents.map((item) => ({
+        id: String(item.seq),
+        type: item.payload.type,
+        data: item.payload,
+      })),
+    );
+
     const updates$ = this.events$.pipe(
-      filter((event) => event.matchId === matchId),
-      map<LiveNotificationPayload, MessageEvent>((event) => ({
-        type: event.type,
-        data: event,
+      filter((item) => item.payload.matchId === matchId),
+      map<SequencedNotification, MessageEvent>((item) => ({
+        id: String(item.seq),
+        type: item.payload.type,
+        data: item.payload,
       })),
     );
 
@@ -147,7 +174,7 @@ export class RealtimeService
       })),
     );
 
-    return merge(initial$, updates$, heartbeat$).pipe(
+    return concat(initial$, replay$, merge(updates$, heartbeat$)).pipe(
       takeUntil(this.shutdown$),
       finalize(() => {
         this.logger.debug(`Closed SSE stream for match ${matchId}`);
@@ -155,8 +182,12 @@ export class RealtimeService
     );
   }
 
-  streamForTournament(tournamentId: string): Observable<MessageEvent> {
+  streamForTournament(
+    tournamentId: string,
+    lastEventId?: string,
+  ): Observable<MessageEvent> {
     const initial$ = of<MessageEvent>({
+      id: String(this.eventSequence),
       type: 'connected',
       data: {
         type: 'connected',
@@ -165,11 +196,24 @@ export class RealtimeService
       },
     });
 
+    const replayEvents = this.collectReplayEvents(
+      lastEventId,
+      (item) => item.payload.tournamentId === tournamentId,
+    );
+    const replay$ = from<MessageEvent[]>(
+      replayEvents.map((item) => ({
+        id: String(item.seq),
+        type: item.payload.type,
+        data: item.payload,
+      })),
+    );
+
     const updates$ = this.events$.pipe(
-      filter((event) => event.tournamentId === tournamentId),
-      map<LiveNotificationPayload, MessageEvent>((event) => ({
-        type: event.type,
-        data: event,
+      filter((item) => item.payload.tournamentId === tournamentId),
+      map<SequencedNotification, MessageEvent>((item) => ({
+        id: String(item.seq),
+        type: item.payload.type,
+        data: item.payload,
       })),
     );
 
@@ -184,7 +228,7 @@ export class RealtimeService
       })),
     );
 
-    return merge(initial$, updates$, heartbeat$).pipe(
+    return concat(initial$, replay$, merge(updates$, heartbeat$)).pipe(
       takeUntil(this.shutdown$),
       finalize(() => {
         this.logger.debug(`Closed SSE stream for tournament ${tournamentId}`);
@@ -205,7 +249,7 @@ export class RealtimeService
         typeof parsed.tournamentId === 'string' &&
         typeof parsed.updatedAt === 'string'
       ) {
-        this.events$.next({
+        this.emitSequenced({
           type: parsed.type,
           tournamentId: parsed.tournamentId,
           matchId: typeof parsed.matchId === 'string' ? parsed.matchId : null,
@@ -220,6 +264,34 @@ export class RealtimeService
     } catch (error) {
       this.logger.warn('Ignoring malformed PostgreSQL NOTIFY payload', error);
     }
+  }
+
+  private emitSequenced(payload: LiveNotificationPayload): void {
+    const entry: SequencedNotification = {
+      seq: ++this.eventSequence,
+      payload,
+    };
+    this.replayBuffer.push(entry);
+    if (this.replayBuffer.length > REPLAY_BUFFER_MAX) {
+      this.replayBuffer.shift();
+    }
+    this.events$.next(entry);
+  }
+
+  private collectReplayEvents(
+    lastEventId: string | undefined,
+    predicate: (entry: SequencedNotification) => boolean,
+  ): SequencedNotification[] {
+    if (!lastEventId) {
+      return [];
+    }
+    const parsedSeq = Number.parseInt(lastEventId, 10);
+    if (!Number.isFinite(parsedSeq) || parsedSeq < 0) {
+      return [];
+    }
+    return this.replayBuffer.filter(
+      (entry) => entry.seq > parsedSeq && predicate(entry),
+    );
   }
 
   private async connectListener(): Promise<void> {

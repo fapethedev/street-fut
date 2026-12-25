@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/media/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a validated PNG/JPEG/WebP image asset via the configured StorageAdapter */
+        post: operations["uploadMediaAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream a stored organization logo or media image asset */
+        get: operations["getMediaAssetBinary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth-context/me": {
         parameters: {
             query?: never;
@@ -11,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Return current authenticated user, active organization and locale */
+        /** Return current authenticated user, active organization, memberships, capabilities and locale */
         get: operations["getAuthContext"];
         put?: never;
         post?: never;
@@ -89,6 +123,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return platform-wide metrics and pg-boss queue summary (super-admin only) */
+        get: operations["getAdminPlatformOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{organizationId}/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve white-label palette and logo for an organization (defaults to official Street-Fut brand) */
+        get: operations["getOrganizationBranding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Configure custom white-label colors, logo and tagline for the active organization */
+        patch: operations["updateOrganizationBranding"];
+        trace?: never;
+    };
     "/api/tournaments": {
         parameters: {
             query?: never;
@@ -101,6 +186,23 @@ export interface paths {
         put?: never;
         /** Create a tournament within the active organization */
         post: operations["createTournament"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/sports/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all configurable multi-sport disciplines and their 15 JSONB rule presets */
+        get: operations["listSportPresets"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -159,6 +261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teams/my-teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List teams captained by the current user (or all organization teams for organizers) */
+        get: operations["listMyTeams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/teams": {
         parameters: {
             query?: never;
@@ -193,6 +312,23 @@ export interface paths {
         head?: never;
         /** Update team details within the active organization */
         patch: operations["updateTeam"];
+        trace?: never;
+    };
+    "/api/players/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all tournament player cards linked to the authenticated user */
+        get: operations["listMyPlayerProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/teams/{teamId}/players": {
@@ -240,6 +376,23 @@ export interface paths {
         };
         /** List matches in a tournament with optional status and round filters */
         get: operations["listTournamentMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/assigned-to-me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List matches assigned to the current referee (or all organization matches for organizers) */
+        get: operations["listMyAssignedMatches"];
         put?: never;
         post?: never;
         delete?: never;
@@ -609,6 +762,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MediaAssetDto: {
+            /** Format: uuid */
+            id: string;
+            organizationId: string;
+            /**
+             * @example ORG_LOGO
+             * @enum {string}
+             */
+            purpose: "ORG_LOGO" | "SPONSOR_LOGO" | "MATCH_PHOTO" | "AVATAR";
+            /** @example club-logo.png */
+            fileName: string;
+            /**
+             * @example image/png
+             * @enum {string}
+             */
+            mimeType: "image/png" | "image/jpeg" | "image/webp";
+            /** @example 24512 */
+            sizeBytes: number;
+            /** @example postgres */
+            storageDriver: string;
+            /** @example /api/media/01950000-0000-7000-8000-000000000001 */
+            url: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AuthContextUserDto: {
             /** @example usr_01J... */
             id: string;
@@ -624,10 +802,44 @@ export interface components {
             id: string;
             /** @example org_01J... */
             activeOrganizationId: string | null;
+            /** @example Ligue Urbaine Paris */
+            activeOrganizationName: string | null;
+            /** @example ligue-urbaine-paris */
+            activeOrganizationSlug: string | null;
+            /** @example organizer */
+            activeOrganizationRole: string | null;
+        };
+        AuthMembershipDto: {
+            /** @example org_01J... */
+            organizationId: string;
+            /** @example Ligue Urbaine Paris */
+            organizationName: string;
+            /** @example ligue-urbaine-paris */
+            organizationSlug: string;
+            /** @example organizer */
+            role: string;
+        };
+        RoleCapabilitiesDto: {
+            /** @example true */
+            canManageOrganization: boolean;
+            /** @example true */
+            canManageTournaments: boolean;
+            /** @example true */
+            canOfficiate: boolean;
+            /** @example false */
+            canManageCaptainTeam: boolean;
+            /** @example false */
+            canViewPlayerSpace: boolean;
+            /** @example true */
+            canCommentate: boolean;
+            /** @example false */
+            canAccessAdmin: boolean;
         };
         AuthContextResponseDto: {
             user: components["schemas"]["AuthContextUserDto"];
             session: components["schemas"]["AuthContextSessionDto"];
+            memberships: components["schemas"]["AuthMembershipDto"][];
+            capabilities: components["schemas"]["RoleCapabilitiesDto"];
             /**
              * @example fr
              * @enum {string}
@@ -670,6 +882,100 @@ export interface components {
             /** @example 2026-12-16T16:30:00.000Z */
             timestamp: string;
         };
+        AdminQueueStatDto: {
+            /** @example document.generate-pdf */
+            name: string;
+            /** @example completed */
+            state: string;
+            /** @example 12 */
+            count: number;
+        };
+        AdminOverviewDto: {
+            /** @example 4 */
+            organizationsCount: number;
+            /** @example 28 */
+            usersCount: number;
+            /** @example 9 */
+            tournamentsCount: number;
+            /** @example 64 */
+            matchesCount: number;
+            /** @example 2 */
+            liveMatchesCount: number;
+            /** @example 15 */
+            mediaAssetsCount: number;
+            jobQueues: components["schemas"]["AdminQueueStatDto"][];
+        };
+        OrganizationBrandingDto: {
+            organizationId: string;
+            /** @example #4ab18b */
+            primaryColor: string;
+            /** @example #16201c */
+            primaryForeground: string;
+            /** @example #f6f2e8 */
+            secondaryColor: string;
+            /** @example #c43d25 */
+            accentColor: string;
+            /** @example #f6f2e8 */
+            accentForeground: string;
+            /** Format: uuid */
+            logoMediaId: string | null;
+            /** @example /api/media/... */
+            logoUrl: string | null;
+            tagline: string | null;
+            /** @example false */
+            isCustom: boolean;
+            /** Format: date-time */
+            updatedAt: string | null;
+        };
+        DisciplinaryRulesDto: {
+            /** @example 3 */
+            yellowCardsForSuspension: number | null;
+            /** @example 1 */
+            directRedSuspensionMatches: number;
+            /** @example null */
+            blueCardSuspensionMatches: number | null;
+            /** @example null */
+            twoMinuteExclusionsForRed: number | null;
+            /** @example null */
+            personalFoulsLimit: number | null;
+        };
+        SportRulesConfigDto: {
+            /**
+             * @example GOALS
+             * @enum {string}
+             */
+            scoringMode: "GOALS" | "POINTS" | "SETS";
+            /** @example 2 */
+            periodsCount: number;
+            /** @example 15 */
+            periodDurationMinutes: number | null;
+            /** @example null */
+            targetScore: number | null;
+            /** @example null */
+            setsToWin: number | null;
+            /** @example false */
+            winByTwo: boolean;
+            /** @example null */
+            tieBreakTargetScore: number | null;
+            /** @example true */
+            allowDraw: boolean;
+            /** @example false */
+            hasOvertime: boolean;
+            /** @example true */
+            hasShootout: boolean;
+            /** @example 5 */
+            startersCount: number;
+            /** @example 3 */
+            maxSubstitutes: number;
+            /** @example 3 */
+            pointsWin: number;
+            /** @example 1 */
+            pointsDraw: number;
+            /** @example 0 */
+            pointsLoss: number;
+            allowedEvents: ("GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD")[];
+            disciplinary: components["schemas"]["DisciplinaryRulesDto"];
+        };
         TournamentDto: {
             /** Format: uuid */
             id: string;
@@ -681,6 +987,17 @@ export interface components {
             description: string | null;
             /** @example football */
             sportOrGame: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            rulesConfig: components["schemas"]["SportRulesConfigDto"];
             /**
              * @example LEAGUE
              * @enum {string}
@@ -724,6 +1041,17 @@ export interface components {
             /** @example 1 */
             total: number;
         };
+        SportPresetDto: {
+            /** @enum {string} */
+            category: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /** @enum {string} */
+            variant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            labelFr: string;
+            labelEn: string;
+            descriptionFr: string;
+            descriptionEn: string;
+            rules: components["schemas"]["SportRulesConfigDto"];
+        };
         TournamentDetailDto: {
             /** Format: uuid */
             id: string;
@@ -735,6 +1063,17 @@ export interface components {
             description: string | null;
             /** @example football */
             sportOrGame: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            rulesConfig: components["schemas"]["SportRulesConfigDto"];
             /**
              * @example LEAGUE
              * @enum {string}
@@ -804,6 +1143,41 @@ export interface components {
             matchesCreated: number;
             matches: components["schemas"]["GeneratedMatchSummaryDto"][];
         };
+        MyTeamSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tournamentId: string;
+            captainUserId: string | null;
+            /** @example FC Street Paris */
+            name: string;
+            /** @example FSP */
+            shortName: string | null;
+            /** @example 1 */
+            seed: number | null;
+            /** @example 1000 */
+            eloRating: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example Street Cup 2026 */
+            tournamentName: string;
+            /** @example street-cup-2026 */
+            tournamentSlug: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            /** @example 8 */
+            playersCount: number;
+        };
         TeamDto: {
             /** Format: uuid */
             id: string;
@@ -823,6 +1197,51 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        MyPlayerProfileDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            teamId: string;
+            userId: string | null;
+            /** @example Kylian Dupont */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /** @example LIC-2026-0042 */
+            licenseCode: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example FC Belleville */
+            teamName: string;
+            /** @example BEL */
+            teamShortName: string | null;
+            /** Format: uuid */
+            tournamentId: string;
+            /** @example Street Cup 2026 */
+            tournamentName: string;
+            /** @example street-cup-2026 */
+            tournamentSlug: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            /** @example 4 */
+            goalsOrPoints: number;
+            /** @example 2 */
+            assists: number;
+            /** @example 1 */
+            yellowCards: number;
+            /** @example 0 */
+            redCards: number;
+        };
         PlayerDto: {
             /** Format: uuid */
             id: string;
@@ -839,6 +1258,16 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        PeriodScoreDto: {
+            /** @example 1 */
+            period: number;
+            /** @example 21 */
+            home: number;
+            /** @example 18 */
+            away: number;
+            /** @example true */
+            completed: boolean;
         };
         MatchDto: {
             /** Format: uuid */
@@ -870,6 +1299,7 @@ export interface components {
             homeScore: number;
             /** @example 0 */
             awayScore: number;
+            periodScores: components["schemas"]["PeriodScoreDto"][];
             /** Format: date-time */
             scheduledAt: string | null;
             /** Format: date-time */
@@ -880,6 +1310,50 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        AssignedMatchSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tournamentId: string;
+            /** @example Street Cup 2026 */
+            tournamentName: string;
+            /** @example street-cup-2026 */
+            tournamentSlug: string;
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            /** @example 1 */
+            round: number;
+            /** @example 1 */
+            leg: number;
+            /**
+             * @example SCHEDULED
+             * @enum {string}
+             */
+            status: "SCHEDULED" | "LIVE" | "FINISHED" | "DISPUTED";
+            homeTeamName: string | null;
+            homeTeamShortName: string | null;
+            awayTeamName: string | null;
+            awayTeamShortName: string | null;
+            /** @example 0 */
+            homeScore: number;
+            /** @example 0 */
+            awayScore: number;
+            refereeUserId: string | null;
+            /** @example true */
+            assignedDirectly: boolean;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
         };
         MatchPlayerSummaryDto: {
             /** Format: uuid */
@@ -912,7 +1386,7 @@ export interface components {
              * @example GOAL
              * @enum {string}
              */
-            type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "CUSTOM";
+            type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD";
             /** @example 23 */
             minute: number | null;
             payload: Record<string, never>;
@@ -953,6 +1427,7 @@ export interface components {
             homeScore: number;
             /** @example 0 */
             awayScore: number;
+            periodScores: components["schemas"]["PeriodScoreDto"][];
             /** Format: date-time */
             scheduledAt: string | null;
             /** Format: date-time */
@@ -970,6 +1445,17 @@ export interface components {
              * @enum {string}
              */
             tournamentFormat: "LEAGUE" | "KNOCKOUT";
+            /**
+             * @example FOOTBALL
+             * @enum {string}
+             */
+            sportCategory: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+            /**
+             * @example football_5v5
+             * @enum {string}
+             */
+            sportVariant: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+            rulesConfig: components["schemas"]["SportRulesConfigDto"];
             refereeName: string | null;
             homeTeam: components["schemas"]["MatchTeamSummaryDto"] | null;
             awayTeam: components["schemas"]["MatchTeamSummaryDto"] | null;
@@ -1203,6 +1689,73 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    uploadMediaAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    fileName: string;
+                    /** @enum {string} */
+                    mimeType: "image/png" | "image/jpeg" | "image/webp";
+                    /**
+                     * @default ORG_LOGO
+                     * @enum {string}
+                     */
+                    purpose?: "ORG_LOGO" | "SPONSOR_LOGO" | "MATCH_PHOTO" | "AVATAR";
+                    dataBase64: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+            /** @description Invalid image payload or magic bytes */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMediaAssetBinary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Binary image stream (PNG/JPEG/WebP) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Media asset not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getAuthContext: {
         parameters: {
             query?: never;
@@ -1335,6 +1888,104 @@ export interface operations {
             };
         };
     };
+    getAdminPlatformOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverviewDto"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Platform admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getOrganizationBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationBrandingDto"];
+                };
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateOrganizationBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    primaryColor?: string;
+                    secondaryColor?: string;
+                    accentColor?: string;
+                    /** Format: uuid */
+                    logoMediaId?: string | null;
+                    tagline?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationBrandingDto"];
+                };
+            };
+            /** @description Invalid hex color or logoMediaId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listTournaments: {
         parameters: {
             query?: {
@@ -1342,6 +1993,8 @@ export interface operations {
                 limit?: number;
                 status?: "DRAFT" | "REGISTRATION" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED";
                 format?: "LEAGUE" | "KNOCKOUT";
+                sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+                sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
                 organizationId?: string;
                 search?: string;
                 sortBy?: "createdAt" | "name" | "status" | "startsAt";
@@ -1378,6 +2031,41 @@ export interface operations {
                     description?: string | null;
                     /** @default football */
                     sportOrGame?: string;
+                    /** @enum {string} */
+                    sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+                    /**
+                     * @default football_5v5
+                     * @enum {string}
+                     */
+                    sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+                    rulesConfig?: {
+                        /** @enum {string} */
+                        scoringMode?: "GOALS" | "POINTS" | "SETS";
+                        periodsCount?: number;
+                        periodDurationMinutes?: number | null;
+                        targetScore?: number | null;
+                        setsToWin?: number | null;
+                        /** @default false */
+                        winByTwo?: boolean;
+                        tieBreakTargetScore?: number | null;
+                        allowDraw?: boolean;
+                        hasOvertime?: boolean;
+                        hasShootout?: boolean;
+                        startersCount?: number;
+                        maxSubstitutes?: number;
+                        pointsWin?: number;
+                        pointsDraw?: number;
+                        pointsLoss?: number;
+                        allowedEvents?: ("GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD")[];
+                        disciplinary?: {
+                            yellowCardsForSuspension?: number | null;
+                            /** @default 1 */
+                            directRedSuspensionMatches?: number;
+                            blueCardSuspensionMatches?: number | null;
+                            twoMinuteExclusionsForRed?: number | null;
+                            personalFoulsLimit?: number | null;
+                        };
+                    };
                     /**
                      * @default LEAGUE
                      * @enum {string}
@@ -1390,11 +2078,8 @@ export interface operations {
                     defaultLocale?: "fr" | "en";
                     /** @default false */
                     isDoubleRoundRobin?: boolean;
-                    /** @default 3 */
                     pointsWin?: number;
-                    /** @default 1 */
                     pointsDraw?: number;
-                    /** @default 0 */
                     pointsLoss?: number;
                     /** @default 32 */
                     eloKFactor?: number;
@@ -1441,6 +2126,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listSportPresets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SportPresetDto"][];
+                };
             };
         };
     };
@@ -1515,6 +2219,38 @@ export interface operations {
                     slug?: string;
                     description?: string | null;
                     sportOrGame?: string;
+                    /** @enum {string} */
+                    sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
+                    /** @enum {string} */
+                    sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+                    rulesConfig?: {
+                        /** @enum {string} */
+                        scoringMode?: "GOALS" | "POINTS" | "SETS";
+                        periodsCount?: number;
+                        periodDurationMinutes?: number | null;
+                        targetScore?: number | null;
+                        setsToWin?: number | null;
+                        /** @default false */
+                        winByTwo?: boolean;
+                        tieBreakTargetScore?: number | null;
+                        allowDraw?: boolean;
+                        hasOvertime?: boolean;
+                        hasShootout?: boolean;
+                        startersCount?: number;
+                        maxSubstitutes?: number;
+                        pointsWin?: number;
+                        pointsDraw?: number;
+                        pointsLoss?: number;
+                        allowedEvents?: ("GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD")[];
+                        disciplinary?: {
+                            yellowCardsForSuspension?: number | null;
+                            /** @default 1 */
+                            directRedSuspensionMatches?: number;
+                            blueCardSuspensionMatches?: number | null;
+                            twoMinuteExclusionsForRed?: number | null;
+                            personalFoulsLimit?: number | null;
+                        };
+                    };
                     /** @enum {string} */
                     format?: "LEAGUE" | "KNOCKOUT";
                     /** @enum {string} */
@@ -1604,6 +2340,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listMyTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTeamSummaryDto"][];
+                };
             };
         };
     };
@@ -1757,6 +2512,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listMyPlayerProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPlayerProfileDto"][];
+                };
             };
         };
     };
@@ -1963,6 +2737,25 @@ export interface operations {
             };
         };
     };
+    listMyAssignedMatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignedMatchSummaryDto"][];
+                };
+            };
+        };
+    };
     getMatchDetail: {
         parameters: {
             query?: never;
@@ -2089,7 +2882,7 @@ export interface operations {
                     /** Format: uuid */
                     clientEventId: string;
                     /** @enum {string} */
-                    type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "CUSTOM";
+                    type: "GOAL" | "ASSIST" | "YELLOW_CARD" | "RED_CARD" | "PENALTY_SCORED" | "PENALTY_MISSED" | "OWN_GOAL" | "SUBSTITUTION" | "PERIOD_START" | "PERIOD_END" | "MATCH_START" | "MATCH_END" | "TIMEOUT" | "CUSTOM" | "FREE_THROW_1PT" | "FIELD_GOAL_2PT" | "THREE_POINTER_3PT" | "REBOUND" | "STEAL" | "BLOCK" | "PERSONAL_FOUL" | "TECHNICAL_FOUL" | "UNSPORTSMANLIKE_FOUL" | "POINT_SCORED" | "ACE" | "BLOCK_POINT" | "ATTACK_KILL" | "SERVICE_ERROR" | "SET_END" | "DOUBLE_GOAL_2PT" | "SEVEN_METER_SCORED" | "SEVEN_METER_MISSED" | "TWO_MINUTE_SUSPENSION" | "BLUE_CARD";
                     /** Format: uuid */
                     teamId?: string | null;
                     /** Format: uuid */
@@ -2460,7 +3253,10 @@ export interface operations {
     RealtimeController_streamMatch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional SSE event ID to replay missed live events on reconnect */
+                "last-event-id"?: string;
+            };
             path: {
                 matchId: string;
             };
@@ -2480,7 +3276,10 @@ export interface operations {
     RealtimeController_streamTournament: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional SSE event ID to replay missed tournament live events on reconnect */
+                "last-event-id"?: string;
+            };
             path: {
                 tournamentId: string;
             };

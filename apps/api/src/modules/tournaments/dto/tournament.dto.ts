@@ -1,14 +1,116 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   LOCALES,
+  MATCH_EVENT_TYPES,
   MATCH_STATUSES,
+  SCORING_MODES,
+  SPORT_CATEGORIES,
+  SPORT_VARIANTS,
   TOURNAMENT_FORMATS,
   TOURNAMENT_STATUSES,
   type AppLocale,
+  type MatchEventType,
   type MatchStatus,
+  type ScoringMode,
+  type SportCategory,
+  type SportRulesConfig,
+  type SportVariant,
   type TournamentFormat,
   type TournamentStatus,
 } from '@street-fut/shared';
+
+export class DisciplinaryRulesDto {
+  @ApiProperty({ nullable: true, type: Number, example: 3 })
+  yellowCardsForSuspension: number | null;
+
+  @ApiProperty({ example: 1 })
+  directRedSuspensionMatches: number;
+
+  @ApiProperty({ nullable: true, type: Number, example: null })
+  blueCardSuspensionMatches: number | null;
+
+  @ApiProperty({ nullable: true, type: Number, example: null })
+  twoMinuteExclusionsForRed: number | null;
+
+  @ApiProperty({ nullable: true, type: Number, example: null })
+  personalFoulsLimit: number | null;
+}
+
+export class SportRulesConfigDto implements SportRulesConfig {
+  @ApiProperty({ enum: SCORING_MODES, example: 'GOALS' })
+  scoringMode: ScoringMode;
+
+  @ApiProperty({ example: 2 })
+  periodsCount: number;
+
+  @ApiProperty({ nullable: true, type: Number, example: 15 })
+  periodDurationMinutes: number | null;
+
+  @ApiProperty({ nullable: true, type: Number, example: null })
+  targetScore: number | null;
+
+  @ApiProperty({ nullable: true, type: Number, example: null })
+  setsToWin: number | null;
+
+  @ApiProperty({ example: false })
+  winByTwo: boolean;
+
+  @ApiProperty({ nullable: true, type: Number, example: null })
+  tieBreakTargetScore: number | null;
+
+  @ApiProperty({ example: true })
+  allowDraw: boolean;
+
+  @ApiProperty({ example: false })
+  hasOvertime: boolean;
+
+  @ApiProperty({ example: true })
+  hasShootout: boolean;
+
+  @ApiProperty({ example: 5 })
+  startersCount: number;
+
+  @ApiProperty({ example: 3 })
+  maxSubstitutes: number;
+
+  @ApiProperty({ example: 3 })
+  pointsWin: number;
+
+  @ApiProperty({ example: 1 })
+  pointsDraw: number;
+
+  @ApiProperty({ example: 0 })
+  pointsLoss: number;
+
+  @ApiProperty({ enum: MATCH_EVENT_TYPES, isArray: true })
+  allowedEvents: MatchEventType[];
+
+  @ApiProperty({ type: () => DisciplinaryRulesDto })
+  disciplinary: DisciplinaryRulesDto;
+}
+
+export class SportPresetDto {
+  @ApiProperty({ enum: SPORT_CATEGORIES })
+  category: SportCategory;
+
+  @ApiProperty({ enum: SPORT_VARIANTS })
+  variant: SportVariant;
+
+  @ApiProperty()
+  labelFr: string;
+
+  @ApiProperty()
+  labelEn: string;
+
+  @ApiProperty()
+  descriptionFr: string;
+
+  @ApiProperty()
+  descriptionEn: string;
+
+  @ApiProperty({ type: () => SportRulesConfigDto })
+  rules: SportRulesConfigDto;
+}
 
 export class TournamentDto {
   @ApiProperty({ format: 'uuid' })
@@ -28,6 +130,15 @@ export class TournamentDto {
 
   @ApiProperty({ example: 'football' })
   sportOrGame: string;
+
+  @ApiProperty({ enum: SPORT_CATEGORIES, example: 'FOOTBALL' })
+  sportCategory: SportCategory;
+
+  @ApiProperty({ enum: SPORT_VARIANTS, example: 'football_5v5' })
+  sportVariant: SportVariant;
+
+  @ApiProperty({ type: () => SportRulesConfigDto })
+  rulesConfig: SportRulesConfigDto;
 
   @ApiProperty({ enum: TOURNAMENT_FORMATS, example: 'LEAGUE' })
   format: TournamentFormat;

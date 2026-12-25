@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  CreateTournamentInput,
-  ListTournamentsQuery,
-  UpdateTournamentInput,
+import {
+  mergeSportRules,
+  resolveSportCategoryFromVariant,
+  type CreateTournamentInput,
+  type ListTournamentsQuery,
+  type UpdateTournamentInput,
 } from '@street-fut/shared';
 import {
   and,
@@ -40,6 +42,12 @@ export class TournamentsRepository {
     }
     if (query.format) {
       conditions.push(eq(tournaments.format, query.format));
+    }
+    if (query.sportCategory) {
+      conditions.push(eq(tournaments.sportCategory, query.sportCategory));
+    }
+    if (query.sportVariant) {
+      conditions.push(eq(tournaments.sportVariant, query.sportVariant));
     }
     if (query.organizationId) {
       conditions.push(eq(tournaments.organizationId, query.organizationId));
@@ -148,6 +156,21 @@ export class TournamentsRepository {
     organizationId: string,
     input: CreateTournamentInput,
   ): Promise<TournamentRow> {
+    const sportVariant = input.sportVariant ?? 'football_5v5';
+    const sportCategory =
+      input.sportCategory ?? resolveSportCategoryFromVariant(sportVariant);
+    const rulesConfig = mergeSportRules(sportVariant, input.rulesConfig);
+
+    const pointsWin = input.pointsWin ?? rulesConfig.pointsWin;
+    const pointsDraw = input.pointsDraw ?? rulesConfig.pointsDraw;
+    const pointsLoss = input.pointsLoss ?? rulesConfig.pointsLoss;
+    const syncedRules = {
+      ...rulesConfig,
+      pointsWin,
+      pointsDraw,
+      pointsLoss,
+    };
+
     try {
       const [created] = await this.db
         .insert(tournaments)
@@ -157,12 +180,15 @@ export class TournamentsRepository {
           slug: input.slug,
           description: input.description ?? null,
           sportOrGame: input.sportOrGame,
+          sportCategory,
+          sportVariant,
+          rulesConfig: syncedRules,
           format: input.format,
           defaultLocale: input.defaultLocale,
           isDoubleRoundRobin: input.isDoubleRoundRobin,
-          pointsWin: input.pointsWin,
-          pointsDraw: input.pointsDraw,
-          pointsLoss: input.pointsLoss,
+          pointsWin,
+          pointsDraw,
+          pointsLoss,
           eloKFactor: input.eloKFactor,
           startsAt: input.startsAt ? new Date(input.startsAt) : null,
           endsAt: input.endsAt ? new Date(input.endsAt) : null,
@@ -182,6 +208,11 @@ export class TournamentsRepository {
     organizationId: string,
     input: UpdateTournamentInput,
   ): Promise<TournamentRow | null> {
+    const existing = await this.findByIdForOrganization(id, organizationId);
+    if (!existing) {
+      return null;
+    }
+
     const values: Partial<typeof tournaments.$inferInsert> = {
       updatedAt: new Date(),
     };
@@ -190,6 +221,35 @@ export class TournamentsRepository {
     if (input.slug !== undefined) values.slug = input.slug;
     if (input.description !== undefined) values.description = input.description;
     if (input.sportOrGame !== undefined) values.sportOrGame = input.sportOrGame;
+
+    const nextVariant = input.sportVariant ?? existing.sportVariant;
+    if (input.sportVariant !== undefined) {
+      values.sportVariant = nextVariant;
+      values.sportCategory =
+        input.sportCategory ?? resolveSportCategoryFromVariant(nextVariant);
+    } else if (input.sportCategory !== undefined) {
+      values.sportCategory = input.sportCategory;
+    }
+
+    if (input.sportVariant !== undefined || input.rulesConfig !== undefined) {
+      const base =
+        input.sportVariant !== undefined &&
+        input.sportVariant !== existing.sportVariant
+          ? mergeSportRules(nextVariant, input.rulesConfig)
+          : mergeSportRules(nextVariant, {
+              ...existing.rulesConfig,
+              ...input.rulesConfig,
+              disciplinary: {
+                ...existing.rulesConfig.disciplinary,
+                ...input.rulesConfig?.disciplinary,
+              },
+            });
+      values.rulesConfig = base;
+      if (input.pointsWin === undefined) values.pointsWin = base.pointsWin;
+      if (input.pointsDraw === undefined) values.pointsDraw = base.pointsDraw;
+      if (input.pointsLoss === undefined) values.pointsLoss = base.pointsLoss;
+    }
+
     if (input.format !== undefined) values.format = input.format;
     if (input.status !== undefined) values.status = input.status;
     if (input.defaultLocale !== undefined) {

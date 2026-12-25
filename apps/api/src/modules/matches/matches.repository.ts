@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
-import type {
-  CorrectMatchInput,
-  CreateMatchEventInput,
-  ListMatchesQuery,
-  TournamentFormat,
+import {
+  computeMatchScoreFromEvents,
+  type CorrectMatchInput,
+  type CreateMatchEventInput,
+  type ListMatchesQuery,
+  type SportCategory,
+  type SportRulesConfig,
+  type SportVariant,
+  type TournamentFormat,
 } from '@street-fut/shared';
 import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
@@ -33,6 +37,9 @@ export interface MatchContext {
   tournamentName: string;
   tournamentSlug: string;
   tournamentFormat: TournamentFormat;
+  sportCategory: SportCategory;
+  sportVariant: SportVariant;
+  rulesConfig: SportRulesConfig;
   eloKFactor: number;
 }
 
@@ -96,6 +103,84 @@ export class MatchesRepository {
       );
   }
 
+  async listAssignedToUser(
+    organizationId: string,
+    userId: string,
+    includeAllInOrg: boolean,
+  ): Promise<
+    Array<{
+      match: MatchRow;
+      tournamentName: string;
+      tournamentSlug: string;
+      sportCategory: SportCategory;
+      sportVariant: SportVariant;
+      homeTeamName: string | null;
+      homeTeamShortName: string | null;
+      awayTeamName: string | null;
+      awayTeamShortName: string | null;
+    }>
+  > {
+    const conditions: SQL[] = [eq(tournaments.organizationId, organizationId)];
+    if (!includeAllInOrg) {
+      conditions.push(eq(matches.refereeUserId, userId));
+    }
+
+    const rows = await this.db
+      .select({
+        match: matches,
+        tournamentName: tournaments.name,
+        tournamentSlug: tournaments.slug,
+        sportCategory: tournaments.sportCategory,
+        sportVariant: tournaments.sportVariant,
+      })
+      .from(matches)
+      .innerJoin(tournaments, eq(matches.tournamentId, tournaments.id))
+      .where(and(...conditions))
+      .orderBy(
+        sql`CASE ${matches.status} WHEN 'LIVE' THEN 0 WHEN 'SCHEDULED' THEN 1 WHEN 'DISPUTED' THEN 2 ELSE 3 END`,
+        asc(matches.scheduledAt),
+        desc(matches.updatedAt),
+      )
+      .limit(100);
+
+    const teamIds = Array.from(
+      new Set(
+        rows
+          .flatMap((r) => [r.match.homeTeamId, r.match.awayTeamId])
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+
+    const teamRows =
+      teamIds.length > 0
+        ? await this.db
+            .select({
+              id: teams.id,
+              name: teams.name,
+              shortName: teams.shortName,
+            })
+            .from(teams)
+            .where(inArray(teams.id, teamIds))
+        : [];
+    const teamsMap = new Map(teamRows.map((t) => [t.id, t]));
+
+    return rows.map((row) => {
+      const home = row.match.homeTeamId
+        ? teamsMap.get(row.match.homeTeamId)
+        : undefined;
+      const away = row.match.awayTeamId
+        ? teamsMap.get(row.match.awayTeamId)
+        : undefined;
+      return {
+        ...row,
+        homeTeamName: home?.name ?? null,
+        homeTeamShortName: home?.shortName ?? null,
+        awayTeamName: away?.name ?? null,
+        awayTeamShortName: away?.shortName ?? null,
+      };
+    });
+  }
+
   async findMatchContext(matchId: string): Promise<MatchContext | null> {
     const [row] = await this.db
       .select({
@@ -104,6 +189,9 @@ export class MatchesRepository {
         tournamentName: tournaments.name,
         tournamentSlug: tournaments.slug,
         tournamentFormat: tournaments.format,
+        sportCategory: tournaments.sportCategory,
+        sportVariant: tournaments.sportVariant,
+        rulesConfig: tournaments.rulesConfig,
         eloKFactor: tournaments.eloKFactor,
       })
       .from(matches)
@@ -233,44 +321,42 @@ export class MatchesRepository {
   }
 
   /**
-   * Recomputes official `home_score` and `away_score` strictly from non-voided `match_events`.
+   * Recomputes official `home_score`, `away_score`, and `period_scores` strictly from
+   * non-voided `match_events` using the tournament's JSONB `rulesConfig`.
    */
   async recomputeScoresFromEvents(
     tx: DbTransaction,
     matchId: string,
     homeTeamId: string | null,
     awayTeamId: string | null,
+    rulesConfig: SportRulesConfig,
   ): Promise<MatchRow> {
     let homeScore = 0;
     let awayScore = 0;
+    let periodScores: MatchRow['periodScores'] = [];
 
     if (homeTeamId && awayTeamId) {
-      const result = await tx.execute<{
-        home_score: number;
-        away_score: number;
-      }>(sql`
-        SELECT
-          COALESCE(SUM(
-            CASE
-              WHEN (type IN ('GOAL', 'PENALTY_SCORED') AND team_id = ${homeTeamId}::uuid)
-                OR (type = 'OWN_GOAL' AND team_id = ${awayTeamId}::uuid)
-              THEN 1 ELSE 0
-            END
-          ), 0)::int AS home_score,
-          COALESCE(SUM(
-            CASE
-              WHEN (type IN ('GOAL', 'PENALTY_SCORED') AND team_id = ${awayTeamId}::uuid)
-                OR (type = 'OWN_GOAL' AND team_id = ${homeTeamId}::uuid)
-              THEN 1 ELSE 0
-            END
-          ), 0)::int AS away_score
-        FROM match_events
-        WHERE match_id = ${matchId}::uuid
-          AND voided_at IS NULL
-      `);
+      const activeEvents = await tx
+        .select({
+          type: matchEvents.type,
+          teamId: matchEvents.teamId,
+          voidedAt: matchEvents.voidedAt,
+        })
+        .from(matchEvents)
+        .where(
+          and(eq(matchEvents.matchId, matchId), isNull(matchEvents.voidedAt)),
+        )
+        .orderBy(asc(matchEvents.occurredAt), asc(matchEvents.createdAt));
 
-      homeScore = Number(result.rows[0]?.home_score ?? 0);
-      awayScore = Number(result.rows[0]?.away_score ?? 0);
+      const computed = computeMatchScoreFromEvents(
+        activeEvents,
+        homeTeamId,
+        awayTeamId,
+        rulesConfig,
+      );
+      homeScore = computed.homeScore;
+      awayScore = computed.awayScore;
+      periodScores = computed.periodScores;
     }
 
     const [updated] = await tx
@@ -278,6 +364,7 @@ export class MatchesRepository {
       .set({
         homeScore,
         awayScore,
+        periodScores,
         updatedAt: new Date(),
       })
       .where(eq(matches.id, matchId))
@@ -374,6 +461,7 @@ export class MatchesRepository {
           context.match.id,
           context.match.homeTeamId,
           context.match.awayTeamId,
+          context.rulesConfig,
         );
 
         return {
@@ -416,6 +504,7 @@ export class MatchesRepository {
         context.match.id,
         context.match.homeTeamId,
         context.match.awayTeamId,
+        context.rulesConfig,
       );
 
       if (audit) {
@@ -590,6 +679,7 @@ export class MatchesRepository {
         context.match.id,
         context.match.homeTeamId,
         context.match.awayTeamId,
+        context.rulesConfig,
       );
 
       let winnerTeamId: string | null = null;

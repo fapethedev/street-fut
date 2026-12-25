@@ -275,14 +275,46 @@ export class StandingsRepository {
       WITH goal_events AS (
         SELECT
           me.player_id,
-          COUNT(*)::int AS goals
+          COALESCE(SUM(
+            CASE
+              WHEN me.type IN (
+                'GOAL',
+                'PENALTY_SCORED',
+                'SEVEN_METER_SCORED',
+                'FREE_THROW_1PT',
+                'POINT_SCORED',
+                'ACE',
+                'BLOCK_POINT',
+                'ATTACK_KILL'
+              ) THEN 1
+              WHEN me.type IN ('FIELD_GOAL_2PT', 'DOUBLE_GOAL_2PT') THEN 2
+              WHEN me.type = 'THREE_POINTER_3PT' THEN 3
+              ELSE 0
+            END
+          ), 0)::int AS goals
         FROM match_events me
         INNER JOIN matches m ON m.id = me.match_id
         WHERE m.tournament_id = ${tournamentId}::uuid
           AND me.voided_at IS NULL
-          AND me.type IN ('GOAL', 'PENALTY_SCORED')
           AND me.player_id IS NOT NULL
         GROUP BY me.player_id
+        HAVING COALESCE(SUM(
+          CASE
+            WHEN me.type IN (
+              'GOAL',
+              'PENALTY_SCORED',
+              'SEVEN_METER_SCORED',
+              'FREE_THROW_1PT',
+              'POINT_SCORED',
+              'ACE',
+              'BLOCK_POINT',
+              'ATTACK_KILL'
+            ) THEN 1
+            WHEN me.type IN ('FIELD_GOAL_2PT', 'DOUBLE_GOAL_2PT') THEN 2
+            WHEN me.type = 'THREE_POINTER_3PT' THEN 3
+            ELSE 0
+          END
+        ), 0) > 0
       ),
       assist_events AS (
         SELECT
@@ -294,7 +326,14 @@ export class StandingsRepository {
           INNER JOIN matches m ON m.id = me.match_id
           WHERE m.tournament_id = ${tournamentId}::uuid
             AND me.voided_at IS NULL
-            AND me.type IN ('GOAL', 'PENALTY_SCORED')
+            AND me.type IN (
+              'GOAL',
+              'PENALTY_SCORED',
+              'SEVEN_METER_SCORED',
+              'DOUBLE_GOAL_2PT',
+              'FIELD_GOAL_2PT',
+              'THREE_POINTER_3PT'
+            )
             AND me.assist_player_id IS NOT NULL
 
           UNION ALL
@@ -313,12 +352,12 @@ export class StandingsRepository {
         SELECT
           me.player_id,
           SUM(CASE WHEN me.type = 'YELLOW_CARD' THEN 1 ELSE 0 END)::int AS yellow_cards,
-          SUM(CASE WHEN me.type = 'RED_CARD' THEN 1 ELSE 0 END)::int AS red_cards
+          SUM(CASE WHEN me.type IN ('RED_CARD', 'BLUE_CARD') THEN 1 ELSE 0 END)::int AS red_cards
         FROM match_events me
         INNER JOIN matches m ON m.id = me.match_id
         WHERE m.tournament_id = ${tournamentId}::uuid
           AND me.voided_at IS NULL
-          AND me.type IN ('YELLOW_CARD', 'RED_CARD')
+          AND me.type IN ('YELLOW_CARD', 'RED_CARD', 'BLUE_CARD')
           AND me.player_id IS NOT NULL
         GROUP BY me.player_id
       ),

@@ -1,6 +1,6 @@
 'use client';
 
-import type { AppLocale } from '@street-fut/shared';
+import { ORG_ROLES, type AppLocale, type OrgRole } from '@street-fut/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Mail, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label';
 import { authClient } from '@/lib/auth-client';
 import { extractApiErrorMessage } from '@/lib/utils';
 
-type OrgMemberRole = 'organizer' | 'referee' | 'captain';
+type OrgMemberRole = OrgRole;
 
 interface OrgMemberSummary {
   id: string;
@@ -35,7 +35,7 @@ interface MembersInvitationsPanelProps {
 }
 
 function isKnownRole(role: string): role is OrgMemberRole {
-  return role === 'organizer' || role === 'referee' || role === 'captain';
+  return (ORG_ROLES as readonly string[]).includes(role);
 }
 
 export function MembersInvitationsPanel({
@@ -150,6 +150,8 @@ export function MembersInvitationsPanel({
             >
               <option value="referee">{t('roles.referee')}</option>
               <option value="captain">{t('roles.captain')}</option>
+              <option value="player">{t('roles.player')}</option>
+              <option value="commentator">{t('roles.commentator')}</option>
               <option value="organizer">{t('roles.organizer')}</option>
             </select>
           </div>
