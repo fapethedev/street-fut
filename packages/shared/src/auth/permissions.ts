@@ -18,6 +18,8 @@ export const organizationStatement = {
   sponsor: ['create', 'read', 'update', 'delete'],
   ticket: ['create', 'read', 'issue', 'revoke', 'checkin'],
   notification: ['read', 'manage'],
+  analytics: ['ask'],
+  apiKey: ['read', 'create', 'revoke'],
 } as const;
 
 export const ac = createAccessControl(organizationStatement);
@@ -43,6 +45,8 @@ export const organizer = ac.newRole({
   sponsor: ['create', 'read', 'update', 'delete'],
   ticket: ['create', 'read', 'issue', 'revoke', 'checkin'],
   notification: ['read', 'manage'],
+  analytics: ['ask'],
+  apiKey: ['read', 'create', 'revoke'],
 });
 
 export const referee = ac.newRole({
@@ -86,6 +90,8 @@ export const commentator = ac.newRole({
   commentary: ['create', 'delete'],
   branding: ['read'],
   sponsor: ['read'],
+  analytics: ['ask'],
+  apiKey: ['read', 'create', 'revoke'],
 });
 
 export const organizationRoles = {

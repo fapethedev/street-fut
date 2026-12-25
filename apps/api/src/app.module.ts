@@ -10,6 +10,7 @@ import { BrandingModule } from './modules/branding/branding.module.js';
 import { CommentaryModule } from './modules/commentary/commentary.module.js';
 import { DisciplineModule } from './modules/discipline/discipline.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
+import { FanEngagementModule } from './modules/fan-engagement/fan-engagement.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MatchesModule } from './modules/matches/matches.module.js';
@@ -60,6 +61,7 @@ import { ObserveModule } from './observe.js';
     SponsorsModule,
     TicketingModule,
     NotificationsModule,
+    FanEngagementModule,
     CommentaryModule,
     StandingsModule,
     RealtimeModule,
