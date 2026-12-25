@@ -9,13 +9,16 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiHeader,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -38,11 +41,13 @@ import {
 } from '@street-fut/shared';
 import {
   AllowAnonymous,
+  OptionalAuth,
   OrgRoles,
   Session,
   type UserSession,
 } from '@thallesp/nestjs-better-auth';
 import { API_PREFIX } from '../../common/constants.js';
+import { ApiKeysService } from '../auth/api-keys.service.js';
 import { requireActiveOrganizationId } from '../auth/session.util.js';
 import {
   GenerateScheduleResponseDto,
@@ -56,7 +61,10 @@ import { TournamentsService } from './tournaments.service.js';
 @ApiTags('tournaments')
 @Controller(`${API_PREFIX}/tournaments`)
 export class TournamentsController {
-  constructor(private readonly tournamentsService: TournamentsService) {}
+  constructor(
+    private readonly tournamentsService: TournamentsService,
+    private readonly apiKeysService: ApiKeysService,
+  ) {}
 
   @Get()
   @AllowAnonymous()
@@ -162,9 +170,14 @@ export class TournamentsController {
   }
 
   @Post(':id/generate-schedule')
-  @OrgRoles(['organizer'])
+  @OptionalAuth()
   @HttpCode(HttpStatus.OK)
   @ApiCookieAuth('better-auth.session_token')
+  @ApiHeader({
+    name: 'x-api-key',
+    required: false,
+    description: 'Organizer-scoped Better Auth API key (read keys are rejected)',
+  })
   @ApiOperation({
     operationId: 'generateTournamentSchedule',
     summary: 'Generate Round-Robin or Knockout match schedule atomically',
@@ -173,12 +186,31 @@ export class TournamentsController {
   @ApiBadRequestResponse({ description: 'At least 2 teams required' })
   @ApiNotFoundResponse({ description: 'Tournament not found' })
   @ApiConflictResponse({ description: 'Schedule already exists or matches locked' })
-  generateSchedule(
-    @Session() session: UserSession,
+  async generateSchedule(
+    @Session() session: UserSession | undefined,
     @Param('id', { schema: uuidParamSchema }) id: string,
     @Body({ schema: generateScheduleSchema }) body: GenerateScheduleInput,
+    @Req() req: Request,
   ): Promise<GenerateScheduleResponseDto> {
-    const organizationId = requireActiveOrganizationId(session);
-    return this.tournamentsService.generateSchedule(id, organizationId, body);
+    const xApiKey =
+      typeof req.headers['x-api-key'] === 'string'
+        ? req.headers['x-api-key']
+        : undefined;
+    const authorization =
+      typeof req.headers.authorization === 'string'
+        ? req.headers.authorization
+        : undefined;
+    const access = await this.apiKeysService.resolveOrgAccess({
+      session,
+      xApiKey,
+      authorization,
+      allowedRoles: ['organizer'],
+      requiredScope: 'organizer',
+    });
+    return this.tournamentsService.generateSchedule(
+      id,
+      access.organizationId,
+      body,
+    );
   }
 }

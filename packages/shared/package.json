@@ -45,7 +45,7 @@
     "openapi:types": "openapi-typescript ../../apps/api/openapi.json -o src/openapi/schema.d.ts"
   },
   "dependencies": {
-    "better-auth": "^1.7.30",
+    "better-auth": "1.7.32",
     "openapi-fetch": "^0.17.0",
     "zod": "^4.3.6"
   },

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnalyticsAssistantPanel } from '@/components/dashboard/analytics-assistant-panel';
+import { ApiKeysPanel } from '@/components/dashboard/api-keys-panel';
 import { SocialPosterStudio } from '@/components/social/social-poster-studio';
 import { Link } from '@/i18n/navigation';
 import { createBrowserApiClient } from '@/lib/api-client';
@@ -16,6 +17,7 @@ import { extractApiErrorMessage } from '@/lib/utils';
 interface MediaHubProps {
   locale: AppLocale;
   organizationId: string;
+  canCreateOrganizerKey?: boolean;
 }
 
 function TournamentMatchesQuickLinks({
@@ -66,7 +68,11 @@ function TournamentMatchesQuickLinks({
   );
 }
 
-export function MediaHub({ locale, organizationId }: MediaHubProps) {
+export function MediaHub({
+  locale,
+  organizationId,
+  canCreateOrganizerKey = false,
+}: MediaHubProps) {
   const t = useTranslations('dashboard.mediaSpace');
   const tTournaments = useTranslations('tournaments');
   const tCommon = useTranslations('common.table');
@@ -168,6 +174,12 @@ export function MediaHub({ locale, organizationId }: MediaHubProps) {
           tournamentId={tournaments[0].id}
         />
       )}
+
+      <ApiKeysPanel
+        locale={locale}
+        organizationId={organizationId}
+        canCreateOrganizerKey={canCreateOrganizerKey}
+      />
     </div>
   );
 }

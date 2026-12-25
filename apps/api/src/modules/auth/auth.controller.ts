@@ -1,4 +1,12 @@
-import { Controller, Get, Headers } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Post,
+} from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiForbiddenResponse,
@@ -8,13 +16,20 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
+  verifyApiKeySchema,
+  type VerifyApiKeyInput,
+} from '@street-fut/shared';
+import {
+  AllowAnonymous,
   OrgRoles,
   Roles,
   Session,
   type UserSession,
 } from '@thallesp/nestjs-better-auth';
 import { API_PREFIX } from '../../common/constants.js';
+import { ApiKeysService } from './api-keys.service.js';
 import { AuthContextService } from './auth-context.service.js';
+import { VerifyApiKeyResponseDto } from './dto/api-key.dto.js';
 import {
   AuthContextResponseDto,
   RoleCheckResponseDto,
@@ -24,7 +39,10 @@ import {
 @ApiCookieAuth('better-auth.session_token')
 @Controller(`${API_PREFIX}/auth-context`)
 export class AuthContextController {
-  constructor(private readonly authContextService: AuthContextService) {}
+  constructor(
+    private readonly authContextService: AuthContextService,
+    private readonly apiKeysService: ApiKeysService,
+  ) {}
 
   @Get('me')
   @ApiOperation({
@@ -65,5 +83,20 @@ export class AuthContextController {
   @ApiForbiddenResponse({ description: 'Organization organizer role required' })
   checkOrganizer(): RoleCheckResponseDto {
     return { authorized: true, scope: 'organization:organizer' };
+  }
+
+  @Post('verify-api-key')
+  @AllowAnonymous()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    operationId: 'verifyApiKey',
+    summary:
+      'Validate a Better Auth API key and return active org membership & effective MCP scope',
+  })
+  @ApiOkResponse({ type: VerifyApiKeyResponseDto })
+  verifyApiKey(
+    @Body({ schema: verifyApiKeySchema }) body: VerifyApiKeyInput,
+  ): Promise<VerifyApiKeyResponseDto> {
+    return this.apiKeysService.verifyRawKey(body.apiKey);
   }
 }

@@ -6,6 +6,7 @@ node_modules/
 dist/
 build/
 .next/
+.xmcp/
 out/
 .turbo/
 *.tsbuildinfo

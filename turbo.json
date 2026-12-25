@@ -19,7 +19,9 @@
     "THROTTLE_LIMIT",
     "ENABLE_API_DOCS",
     "STORAGE_DRIVER",
-    "NEXT_PUBLIC_SW_ENABLED"
+    "NEXT_PUBLIC_SW_ENABLED",
+    "AI_PROVIDER",
+    "MCP_PORT"
   ],
   "tasks": {
     "build": {

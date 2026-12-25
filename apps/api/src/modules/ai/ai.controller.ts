@@ -6,10 +6,13 @@ import {
   Param,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -24,12 +27,13 @@ import {
 } from '@street-fut/shared';
 import {
   AllowAnonymous,
+  OptionalAuth,
   OrgRoles,
   Session,
   type UserSession,
 } from '@thallesp/nestjs-better-auth';
 import { API_PREFIX } from '../../common/constants.js';
-import { requireActiveOrganizationId } from '../auth/session.util.js';
+import { ApiKeysService } from '../auth/api-keys.service.js';
 import { AiService } from './ai.service.js';
 import {
   AnalyticsAskResponseDto,
@@ -41,7 +45,10 @@ import {
 @ApiTags('ai')
 @Controller(API_PREFIX)
 export class AiController {
-  constructor(private readonly aiService: AiService) {}
+  constructor(
+    private readonly aiService: AiService,
+    private readonly apiKeysService: ApiKeysService,
+  ) {}
 
   @Get('matches/:id/recap')
   @AllowAnonymous()
@@ -105,8 +112,13 @@ export class AiController {
   }
 
   @Post('analytics/ask')
-  @OrgRoles(['organizer', 'commentator'])
+  @OptionalAuth()
   @ApiCookieAuth('better-auth.session_token')
+  @ApiHeader({
+    name: 'x-api-key',
+    required: false,
+    description: 'Scoped Better Auth API key (read or organizer)',
+  })
   @ApiOperation({
     operationId: 'askLeagueAnalytics',
     summary:
@@ -114,10 +126,25 @@ export class AiController {
   })
   @ApiCreatedResponse({ type: AnalyticsAskResponseDto })
   async askAnalytics(
-    @Session() session: UserSession,
+    @Session() session: UserSession | undefined,
     @Body({ schema: askAnalyticsSchema }) body: AskAnalyticsInput,
+    @Req() req: Request,
   ): Promise<AnalyticsAskResponseDto> {
-    const organizationId = requireActiveOrganizationId(session);
-    return this.aiService.askAnalytics(organizationId, body);
+    const xApiKey =
+      typeof req.headers['x-api-key'] === 'string'
+        ? req.headers['x-api-key']
+        : undefined;
+    const authorization =
+      typeof req.headers.authorization === 'string'
+        ? req.headers.authorization
+        : undefined;
+    const access = await this.apiKeysService.resolveOrgAccess({
+      session,
+      xApiKey,
+      authorization,
+      allowedRoles: ['organizer', 'commentator'],
+      requiredScope: 'read',
+    });
+    return this.aiService.askAnalytics(access.organizationId, body);
   }
 }

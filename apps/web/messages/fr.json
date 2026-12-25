@@ -1028,6 +1028,36 @@
         "logsEmpty": "Aucune entrée d'audit sur ce match."
       },
       "error": "Opération refusée ({detail})."
+    },
+    "apiKeys": {
+      "title": "Clés API & Serveur MCP",
+      "subtitle": "Connectez Claude Desktop, Cursor ou tout assistant compatible MCP via des clés Better Auth scopées et révocables.",
+      "nameLabel": "Nom de la clé",
+      "namePlaceholder": "Claude Desktop Commentateur",
+      "scopeLabel": "Portée",
+      "scopes": {
+        "read": "Lecture & analyse",
+        "organizer": "Organisateur (écriture)"
+      },
+      "expiryLabel": "Expiration",
+      "expiries": {
+        "d30": "30 jours",
+        "d90": "90 jours",
+        "d365": "1 an",
+        "never": "Sans expiration"
+      },
+      "createButton": "Créer",
+      "creating": "Création…",
+      "createdNotice": "Clé créée ! Copiez-la maintenant : elle ne sera plus affichée après fermeture.",
+      "copyKey": "Copier la clé",
+      "snippetTitle": "Configuration MCP (HTTP Streamable :4200/mcp)",
+      "copySnippet": "Copier le JSON",
+      "copied": "Copié",
+      "loading": "Chargement des clés…",
+      "empty": "Aucune clé API active dans cette organisation.",
+      "createdAt": "Créée le {date}",
+      "expiresAt": "Expire le {date}",
+      "revokeButton": "Révoquer"
     }
   },
   "errors": {
