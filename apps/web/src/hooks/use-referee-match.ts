@@ -203,6 +203,27 @@ export function useRefereeMatch(
           };
         }
 
+        if (action.type === 'RECORD_SIGNATURE') {
+          const { error, response } = await api.POST(
+            '/api/matches/{id}/signatures',
+            {
+              params: { path: { id: action.matchId } },
+              body: action.payload,
+            },
+          );
+          if (response.ok) return { outcome: 'synced' };
+          if (response.status >= 500) {
+            return {
+              outcome: 'retryable_error',
+              message: extractApiErrorMessage(error, response.status),
+            };
+          }
+          return {
+            outcome: 'permanent_error',
+            message: extractApiErrorMessage(error, response.status),
+          };
+        }
+
         const { error, response } = await api.POST('/api/matches/{id}/finish', {
           params: { path: { id: action.matchId } },
           body: action.payload,
@@ -299,6 +320,13 @@ export function useRefereeMatch(
       void queryClient.invalidateQueries({ queryKey: docsQueryKey });
     };
 
+    const handleSignatureChange = () => {
+      setSseState('connected');
+      void queryClient.invalidateQueries({
+        queryKey: ['match-signatures', matchId],
+      });
+    };
+
     source.addEventListener('connected', handleConnected);
     source.addEventListener('heartbeat', handleConnected);
     source.addEventListener('match.started', handleMatchChange);
@@ -307,6 +335,7 @@ export function useRefereeMatch(
     source.addEventListener('match.finished', handleMatchChange);
     source.addEventListener('match.disputed', handleMatchChange);
     source.addEventListener('match.corrected', handleMatchChange);
+    source.addEventListener('match.signature_recorded', handleSignatureChange);
     source.addEventListener('document.ready', handleDocumentReady);
 
     source.onerror = () => {

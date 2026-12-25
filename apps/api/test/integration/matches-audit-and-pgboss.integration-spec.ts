@@ -269,11 +269,14 @@ describe('Matches lifecycle, derived scores, knockout promotion, audit_logs & pg
       afterState: Record<string, unknown>;
     }>;
 
-    expect(logs).toHaveLength(2);
-    expect(logs[0]!.action).toBe('MATCH_POST_CLOSURE_CORRECTION');
-    expect(logs[0]!.beforeState).toMatchObject({ status: 'DISPUTED', homeScore: 2 });
-    expect(logs[0]!.afterState).toMatchObject({ status: 'FINISHED', homeScore: 3 });
-    expect(logs[1]!.action).toBe('MATCH_DISPUTED');
+    const manualLogs = logs.filter(
+      (entry) => entry.action !== 'DISCIPLINE_EVALUATED',
+    );
+    expect(manualLogs).toHaveLength(2);
+    expect(manualLogs[0]!.action).toBe('MATCH_POST_CLOSURE_CORRECTION');
+    expect(manualLogs[0]!.beforeState).toMatchObject({ status: 'DISPUTED', homeScore: 2 });
+    expect(manualLogs[0]!.afterState).toMatchObject({ status: 'FINISHED', homeScore: 3 });
+    expect(manualLogs[1]!.action).toBe('MATCH_DISPUTED');
 
     // 9. Verify real pg-boss v12 RevalidateWorker processed web.revalidate-cache on schema pgboss
     const deadline = Date.now() + 10_000;

@@ -206,7 +206,21 @@
       "schedule": "Schedule",
       "bracket": "Bracket",
       "scorers": "Top Scorers",
-      "elo": "ELO"
+      "elo": "ELO",
+      "live": "Live Play-by-Play"
+    },
+    "liveFeed": {
+      "title": "Live Play-by-Play (Referee & Media)",
+      "selectMatch": "Choose a match",
+      "empty": "No live events or editorial commentary for this match yet.",
+      "officialBadge": "Official",
+      "mediaBadge": "Media",
+      "kinds": {
+        "TEXT": "Commentary",
+        "TACTICAL_SUB": "Tactical sub",
+        "PHOTO": "Field photo",
+        "HIGHLIGHT": "Highlight"
+      }
     },
     "standings": {
       "caption": "Official tournament standings",
@@ -410,6 +424,37 @@
       "voidAction": "Void",
       "voidAriaLabel": "Void {event} event"
     },
+    "absences": {
+      "title": "Injured, Unavailable & Suspended Players",
+      "empty": "No absences or suspensions reported for this match.",
+      "remaining": "{count, plural, one {# match left} other {# matches left}}",
+      "statuses": {
+        "AVAILABLE": "Available",
+        "INJURED": "Injured",
+        "UNAVAILABLE": "Unavailable",
+        "SUSPENDED": "Suspended"
+      }
+    },
+    "signatures": {
+      "title": "Official Tactile Signatures",
+      "subtitle": "Capture both captains' and the referee's signatures before exporting the certified PDF match sheet.",
+      "startRequired": "Start the match to unlock the tactile signature pad.",
+      "roles": {
+        "REFEREE": "Referee",
+        "HOME_CAPTAIN": "Home Capt.",
+        "AWAY_CAPTAIN": "Away Capt."
+      },
+      "signerNameLabel": "Signer full name",
+      "signerNamePlaceholder": "First and last name",
+      "clearButton": "Clear",
+      "saveButton": "Save signature",
+      "saving": "Saving…",
+      "signedBadge": "Signed",
+      "savedOffline": "Signature saved offline (auto-syncs when back online).",
+      "savedOnline": "Signature recorded with SHA-256 integrity hash.",
+      "emptyStroke": "Please draw a signature before saving.",
+      "hashLabel": "SHA-256"
+    },
     "pdf": {
       "title": "Official Match Sheet (PDF)",
       "description": "Generate and download the signed report in the active language ({locale}).",
@@ -507,28 +552,77 @@
     "captainSpace": {
       "metaTitle": "My Team — Street-Fut",
       "heading": "Captain Space",
-      "subtitle": "Manage your official squad roster, jersey numbers and PDF player licenses.",
+      "subtitle": "Manage your official squad roster, availability, matchday lineup and PDF licenses.",
       "empty": "No teams are assigned to you as captain in this organization yet.",
       "rosterTitle": "{team} Roster",
-      "openPortal": "Tournament portal"
+      "openPortal": "Tournament portal",
+      "lineupHeading": "Pre-Match Lineup Sheet",
+      "lineupMatchLabel": "Match to prepare",
+      "lineupNoMatch": "No scheduled matches for this team yet.",
+      "lineupSave": "Save lineup sheet",
+      "lineupSaving": "Saving…",
+      "lineupSaved": "Match lineup saved.",
+      "lineupCounts": "Starters: {starters}/{maxStarters} · Substitutes: {subs}/{maxSubs}",
+      "lineupRoles": {
+        "NONE": "Not selected",
+        "STARTER": "Starter",
+        "SUBSTITUTE": "Substitute"
+      },
+      "suspendedLocked": "Suspended ({count, plural, one {# match} other {# matches}}) — locked",
+      "availability": {
+        "AVAILABLE": "Available",
+        "INJURED": "Injured",
+        "UNAVAILABLE": "Unavailable",
+        "SUSPENDED": "Suspended"
+      },
+      "rsvp": {
+        "PENDING": "Pending",
+        "CONFIRMED": "Attending",
+        "DECLINED": "Absent"
+      }
     },
     "playerSpace": {
       "metaTitle": "Player Space — Street-Fut",
       "heading": "Player Space",
-      "subtitle": "Your official player card, competition stats and downloadable PDF license.",
+      "subtitle": "Your official player card, pre-match RSVP availability, suspensions and competition stats.",
       "empty": "No player record is linked to your account yet.",
       "goalsOrPoints": "Goals / Points",
       "assists": "Assists",
       "yellowCards": "Yellow cards",
       "redCards": "Red cards",
-      "viewPublicCard": "Public profile"
+      "viewPublicCard": "Public profile",
+      "availabilityLabel": "My availability",
+      "availabilitySaved": "Availability updated.",
+      "suspendedBanner": "You are suspended ({count, plural, one {# match remaining} other {# matches remaining}}) — only the disciplinary committee can lift it.",
+      "upcomingTitle": "Upcoming Matches & RSVP",
+      "upcomingEmpty": "No upcoming scheduled matches.",
+      "confirmRsvp": "Attending",
+      "declineRsvp": "Absent",
+      "rsvpSaved": "RSVP response saved."
     },
     "mediaSpace": {
       "metaTitle": "Media & Commentator Space — Street-Fut",
       "heading": "Media & Live Coverage",
       "subtitle": "Access live tournaments and public portals in your organization for match coverage.",
       "empty": "No active tournaments in this organization yet.",
-      "openLivePortal": "Open live portal"
+      "openLivePortal": "Open live portal",
+      "commentateMatch": "Live commentary",
+      "consoleTitle": "Editorial Live Ticker Console",
+      "consoleSubtitle": "Post text commentary, tactical substitutions, highlights and field photos synced live over SSE.",
+      "kindLabel": "Entry type",
+      "minuteLabel": "Minute",
+      "contentLabel": "Live update",
+      "contentPlaceholder": "Brilliant volley tipped onto the bar by the goalkeeper!",
+      "photoLabel": "Field photo (PNG, JPEG or WebP)",
+      "uploadPhoto": "Attach photo",
+      "uploadingPhoto": "Uploading…",
+      "photoAttached": "Photo attached",
+      "publishButton": "Publish live",
+      "publishing": "Publishing…",
+      "publishedNotice": "Update broadcast live over SSE.",
+      "deleteAction": "Delete",
+      "feedEmpty": "No editorial commentary published for this match yet.",
+      "backToMedia": "Back to media space"
     },
     "adminSpace": {
       "metaTitle": "Super-Admin — Street-Fut",
@@ -620,6 +714,7 @@
         "teams": "Teams & Rosters",
         "schedule": "Schedule & Referees",
         "documents": "PDF Documents",
+        "discipline": "Discipline & Suspensions",
         "audit": "Disputes & Audit"
       },
       "teams": {
@@ -678,6 +773,23 @@
           "PLAYER_LICENSE": "Player license",
           "TOURNAMENT_BRACKET": "Tournament bracket"
         }
+      },
+      "discipline": {
+        "title": "Disciplinary Rules & Suspensions",
+        "subtitle": "Review automatic suspensions generated on match closure or lift a sanction (logged in audit_logs).",
+        "empty": "No suspensions recorded in this tournament yet.",
+        "activeBadge": "Active",
+        "servedBadge": "Served",
+        "progress": "{served}/{total} served",
+        "liftButton": "Lift suspension",
+        "liftPromptReason": "Manual lift by organizer",
+        "liftedNotice": "Suspension lifted and recorded in audit_logs.",
+        "colPlayer": "Player",
+        "colTeam": "Team",
+        "colReason": "Reason",
+        "colProgress": "Sanction",
+        "colStatus": "Status",
+        "colAction": "Action"
       },
       "audit": {
         "title": "Disputes & Post-Closure Corrections",

@@ -557,16 +557,25 @@ export class MatchesService {
       input.winnerTeamId,
     );
 
-    // Enqueue cache revalidation outside the PostgreSQL transaction
-    await this.jobsService.send(
-      JOB_QUEUES.REVALIDATE_CACHE,
-      {
-        tournamentSlug: context.tournamentSlug,
-        tournamentId: context.match.tournamentId,
-        matchId: context.match.id,
-      },
-      { singletonKey: `revalidate:tournament:${context.tournamentSlug}` },
-    );
+    // Enqueue cache revalidation + automatic disciplinary evaluation outside transaction
+    await Promise.all([
+      this.jobsService.send(
+        JOB_QUEUES.REVALIDATE_CACHE,
+        {
+          tournamentSlug: context.tournamentSlug,
+          tournamentId: context.match.tournamentId,
+          matchId: context.match.id,
+        },
+        { singletonKey: `revalidate:tournament:${context.tournamentSlug}` },
+      ),
+      this.jobsService.send(
+        JOB_QUEUES.EVALUATE_DISCIPLINE,
+        {
+          matchId: context.match.id,
+        },
+        { singletonKey: `discipline:match:${context.match.id}` },
+      ),
+    ]);
 
     await this.realtimeService.publish({
       type: 'match.finished',

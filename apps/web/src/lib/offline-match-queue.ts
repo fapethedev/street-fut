@@ -1,5 +1,6 @@
 import type {
   CreateMatchEventInput,
+  CreateMatchSignatureInput,
   FinishMatchInput,
 } from '@street-fut/shared';
 
@@ -35,11 +36,17 @@ export interface OfflineFinishMatchAction extends OfflineActionBase {
   payload: FinishMatchInput;
 }
 
+export interface OfflineRecordSignatureAction extends OfflineActionBase {
+  type: 'RECORD_SIGNATURE';
+  payload: CreateMatchSignatureInput;
+}
+
 export type OfflineMatchAction =
   | OfflineRecordEventAction
   | OfflineVoidEventAction
   | OfflineStartMatchAction
-  | OfflineFinishMatchAction;
+  | OfflineFinishMatchAction
+  | OfflineRecordSignatureAction;
 
 export type NewOfflineMatchAction =
   | {
@@ -62,6 +69,11 @@ export type NewOfflineMatchAction =
       type: 'FINISH_MATCH';
       matchId: string;
       payload: FinishMatchInput;
+    }
+  | {
+      type: 'RECORD_SIGNATURE';
+      matchId: string;
+      payload: CreateMatchSignatureInput;
     };
 
 export interface QueueExecutionResult {

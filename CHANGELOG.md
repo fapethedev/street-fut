@@ -4,6 +4,32 @@ Toutes les évolutions notables de **Street-Fut** sont documentées dans ce fich
 
 ---
 
+## [1.2.0] — 2026-12-25
+
+Logistique de club d'avant-match (RSVP & feuilles de présence), moteur disciplinaire et suspensions automatiques, signatures numériques tactiles injectées dans les feuilles PDF et **Live Ticker éditorial Play-by-Play** en temps réel.
+
+### Nouvelles fonctionnalités
+
+- **Logistique de club — RSVP & feuilles de présence** :
+  - Depuis **`/[locale]/dashboard/player`**, chaque joueur peut déclarer sa disponibilité (`Disponible`, `Blessé`, `Indisponible`) et confirmer/décliner sa présence (**RSVP**) avant chaque match programmé.
+  - Depuis **`/[locale]/dashboard/captain`**, les capitaines visualisent les réponses RSVP, ajustent les statuts de leur effectif et préparent la feuille de présence (`Titulaire` / `Remplaçant`) dans la limite du sport configuré.
+- **Règlement disciplinaire & suspensions automatiques (`pg-boss`)** :
+  - À chaque clôture de match (`FINISHED`), un worker asynchrone `pg-boss` évalue automatiquement les cartons rouges directs, cumuls de cartons jaunes, cartons bleus handball et exclusions 2 min selon les règles JSONB du tournoi.
+  - Les joueurs **`SUSPENDED`** sont automatiquement **verrouillés sur la feuille de présence** (blocage visuel côté capitaine + rejet strict `HTTP 409 Conflict` côté API), listés en pied de feuille de match (interface arbitre & PDF) avec les blessés/indisponibles, et leur suspension est décrémentée automatiquement à chaque rencontre purgée.
+  - Nouvel onglet **« Discipline & suspensions »** dans la console organisateur pour suivre les sanctions actives et lever une suspension (journalisé dans `audit_logs`).
+- **Signatures numériques tactiles dans les feuilles de match PDF** :
+  - Nouveau **pad de signature tactile haute-DPI** (`<canvas>` Pointer Events, file hors-ligne IndexedDB) sur `/[locale]/referee/match/[id]` pour recueillir les validations de l'arbitre et des deux capitaines.
+  - Chaque signature est scellée avec une **empreinte SHA-256** du score officiel et injectée en image PNG directement dans la feuille de match PDF `@react-pdf/renderer`, accompagnée du récapitulatif réglementaire des joueurs blessés, indisponibles et suspendus.
+- **Live Ticker éditorial SSE (Play-by-Play média)** :
+  - Nouvelle console commentateur **`/[locale]/dashboard/media/match/[id]`** permettant de publier en direct commentaires texte, remplacements tactiques, temps forts et **photos terrain** (via `StorageAdapter` PostgreSQL/S3, strictement cloisonné `MATCH_PHOTO` pour le rôle `commentator`).
+  - Nouvel onglet public **« Direct Play-by-Play »** sur `/[locale]/tournaments/[slug]` fusionnant chronologiquement les faits officiels d'arbitrage et les publications média en temps réel via SSE.
+
+### Sécurité & Fiabilité
+
+- **Intégrité idempotente & audit** : marqueur `DISCIPLINE_EVALUATED` dans `audit_logs` empêchant toute double sanction lors des retries `pg-boss`, interdiction `HTTP 403` pour un joueur/capitaine de lever manuellement une suspension, et validation magique PNG (`<= 256 Ko`) sur les signatures tactiles.
+
+---
+
 ## [1.1.0] — 2026-12-21
 
 Transformation multi-sports configurable, nouvelle direction artistique sportive avec identité officielle **Street-Fut**, marque blanche par fédération, effets sonores terrain et espace connecté unifié par profil sous `/dashboard`.

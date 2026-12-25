@@ -82,6 +82,37 @@ export const JOB_QUEUES = {
   GENERATE_PDF: 'document.generate-pdf',
   RECOMPUTE_ELO: 'standings.recompute-elo',
   REVALIDATE_CACHE: 'web.revalidate-cache',
+  EVALUATE_DISCIPLINE: 'discipline.evaluate-match',
 } as const;
 
 export type JobQueueName = (typeof JOB_QUEUES)[keyof typeof JOB_QUEUES];
+
+export const PLAYER_AVAILABILITY_STATUSES = [
+  'AVAILABLE',
+  'INJURED',
+  'UNAVAILABLE',
+  'SUSPENDED',
+] as const;
+export type PlayerAvailabilityStatus =
+  (typeof PLAYER_AVAILABILITY_STATUSES)[number];
+
+export const RSVP_STATUSES = ['PENDING', 'CONFIRMED', 'DECLINED'] as const;
+export type RsvpStatus = (typeof RSVP_STATUSES)[number];
+
+export const LINEUP_ROLES = ['STARTER', 'SUBSTITUTE'] as const;
+export type LineupRole = (typeof LINEUP_ROLES)[number];
+
+export const SIGNATURE_ROLES = [
+  'HOME_CAPTAIN',
+  'AWAY_CAPTAIN',
+  'REFEREE',
+] as const;
+export type SignatureRole = (typeof SIGNATURE_ROLES)[number];
+
+export const COMMENTARY_KINDS = [
+  'TEXT',
+  'TACTICAL_SUB',
+  'PHOTO',
+  'HIGHLIGHT',
+] as const;
+export type CommentaryKind = (typeof COMMENTARY_KINDS)[number];

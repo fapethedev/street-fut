@@ -2,7 +2,7 @@
 
 import type { AppLocale } from '@street-fut/shared';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Radio } from 'lucide-react';
+import { ExternalLink, Mic, Radio } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -14,6 +14,54 @@ import { extractApiErrorMessage } from '@/lib/utils';
 interface MediaHubProps {
   locale: AppLocale;
   organizationId: string;
+}
+
+function TournamentMatchesQuickLinks({
+  locale,
+  tournamentId,
+}: {
+  locale: AppLocale;
+  tournamentId: string;
+}) {
+  const t = useTranslations('dashboard.mediaSpace');
+  const tTournaments = useTranslations('tournaments');
+
+  const matchesQuery = useQuery({
+    queryKey: ['media-tournament-matches', tournamentId],
+    queryFn: async () => {
+      const api = createBrowserApiClient(locale);
+      const { data, response } = await api.GET(
+        '/api/tournaments/{tournamentId}/matches',
+        { params: { path: { tournamentId } } },
+      );
+      if (!response.ok || !data) return [];
+      return data.slice(0, 6);
+    },
+  });
+
+  const matches = matchesQuery.data ?? [];
+  if (matches.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+      {matches.map((m) => (
+        <Link
+          key={m.id}
+          href={`/dashboard/media/match/${m.id}`}
+          className={buttonVariants({ size: 'sm', variant: 'outline' })}
+        >
+          <Mic className="mr-1.5 h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <span>
+            {tTournaments('schedule.roundLabel', {
+              round: m.round,
+              leg: m.leg,
+            })}{' '}
+            · {t('commentateMatch')}
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
 }
 
 export function MediaHub({ locale, organizationId }: MediaHubProps) {
@@ -84,6 +132,11 @@ export function MediaHub({ locale, organizationId }: MediaHubProps) {
               /{tournament.slug}
             </p>
           </div>
+
+          <TournamentMatchesQuickLinks
+            locale={locale}
+            tournamentId={tournament.id}
+          />
 
           <Link
             href={`/tournaments/${tournament.slug}`}

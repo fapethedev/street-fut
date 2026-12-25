@@ -554,6 +554,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{id}/lineups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve team lineups, RSVP statuses, availability and suspended players for a match */
+        get: operations["getMatchLineups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/rsvp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Confirm or decline pre-match attendance (player self, team captain, or organizer) */
+        put: operations["upsertMatchRsvp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/players/{id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update player availability status (INJURED/UNAVAILABLE/AVAILABLE; SUSPENDED reserved to organizers/discipline) */
+        patch: operations["updatePlayerAvailability"];
+        trace?: never;
+    };
+    "/api/matches/{id}/lineup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save match starters and substitutes for a team (strictly blocks SUSPENDED players with HTTP 409) */
+        put: operations["upsertMatchLineup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/suspensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active and historical player suspensions for a tournament */
+        get: operations["listTournamentSuspensions"];
+        put?: never;
+        /** Manually record a player suspension (audited in audit_logs) */
+        post: operations["createManualSuspension"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List injured, unavailable and suspended players for both teams of a match */
+        get: operations["getMatchAbsences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/evaluate-discipline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently trigger disciplinary evaluation for a finished match */
+        post: operations["evaluateMatchDiscipline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/suspensions/{id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Manually lift an active suspension (audited in audit_logs) */
+        patch: operations["liftSuspension"];
+        trace?: never;
+    };
+    "/api/matches/{id}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List digital signatures recorded on a match sheet */
+        get: operations["listMatchSignatures"];
+        put?: never;
+        /** Record a tactile PNG signature with SHA-256 score integrity hash on a match sheet */
+        post: operations["recordMatchSignature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/commentary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List editorial Play-by-Play commentary and field photos for a match */
+        get: operations["listMatchCommentary"];
+        put?: never;
+        /** Publish an editorial Play-by-Play update (comment, tactical sub, highlight or photo) to SSE live stream */
+        post: operations["postMatchCommentary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/commentary/{commentaryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an editorial Play-by-Play entry */
+        delete: operations["deleteMatchCommentary"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/standings": {
         parameters: {
             query?: never;
@@ -1197,6 +1387,24 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        PlayerUpcomingMatchDto: {
+            /** Format: uuid */
+            matchId: string;
+            /** @example 1 */
+            round: number;
+            /** @example 1 */
+            leg: number;
+            /** @example AS Bastille */
+            opponentName: string;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /**
+             * @example PENDING
+             * @enum {string}
+             */
+            rsvpStatus: "PENDING" | "CONFIRMED" | "DECLINED";
+            rsvpNote: string | null;
+        };
         MyPlayerProfileDto: {
             /** Format: uuid */
             id: string;
@@ -1209,6 +1417,12 @@ export interface components {
             jerseyNumber: number | null;
             /** @example LIC-2026-0042 */
             licenseCode: string | null;
+            /**
+             * @example AVAILABLE
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1241,6 +1455,9 @@ export interface components {
             yellowCards: number;
             /** @example 0 */
             redCards: number;
+            /** @example 0 */
+            activeSuspensionMatchesRemaining: number;
+            upcomingMatches: components["schemas"]["PlayerUpcomingMatchDto"][];
         };
         PlayerDto: {
             /** Format: uuid */
@@ -1254,6 +1471,12 @@ export interface components {
             jerseyNumber: number | null;
             /** @example LIC-2026-0042 */
             licenseCode: string | null;
+            /**
+             * @example AVAILABLE
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1488,6 +1711,187 @@ export interface components {
             beforeState: Record<string, never> | null;
             afterState: Record<string, never> | null;
             reason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        LineupPlayerDto: {
+            /** Format: uuid */
+            playerId: string;
+            /** Format: uuid */
+            teamId: string;
+            /** @example Karim Benali */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /**
+             * @example AVAILABLE
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
+            /**
+             * @example CONFIRMED
+             * @enum {string}
+             */
+            rsvpStatus: "PENDING" | "CONFIRMED" | "DECLINED";
+            /** @enum {string|null} */
+            lineupRole: "STARTER" | "SUBSTITUTE" | null;
+            /** @example false */
+            isSuspended: boolean;
+            /** @example 0 */
+            suspensionMatchesRemaining: number;
+        };
+        TeamLineupDto: {
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Belleville */
+            teamName: string;
+            players: components["schemas"]["LineupPlayerDto"][];
+        };
+        MatchLineupsResponseDto: {
+            /** Format: uuid */
+            matchId: string;
+            /** @example 5 */
+            startersCount: number;
+            /** @example 3 */
+            maxSubstitutes: number;
+            homeTeam: components["schemas"]["TeamLineupDto"] | null;
+            awayTeam: components["schemas"]["TeamLineupDto"] | null;
+        };
+        MatchRsvpDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            /** Format: uuid */
+            playerId: string;
+            /**
+             * @example CONFIRMED
+             * @enum {string}
+             */
+            status: "PENDING" | "CONFIRMED" | "DECLINED";
+            note: string | null;
+            /** Format: date-time */
+            respondedAt: string;
+        };
+        PlayerAvailabilityResponseDto: {
+            /** Format: uuid */
+            playerId: string;
+            /**
+             * @example INJURED
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SuspensionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tournamentId: string;
+            /** Format: uuid */
+            playerId: string;
+            /** @example Karim Benali */
+            playerName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Belleville */
+            teamName: string;
+            /** Format: uuid */
+            sourceMatchId: string | null;
+            /** @example DIRECT_RED_CARD */
+            reason: string;
+            /** @example 1 */
+            matchesTotal: number;
+            /** @example 0 */
+            matchesServed: number;
+            /** @example true */
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        MatchAbsencePlayerDto: {
+            /** Format: uuid */
+            playerId: string;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Belleville */
+            teamName: string;
+            /** @example Karim Benali */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /**
+             * @example SUSPENDED
+             * @enum {string}
+             */
+            status: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            reason: string | null;
+            /** @example 1 */
+            suspensionMatchesRemaining: number;
+        };
+        MatchAbsencesResponseDto: {
+            /** Format: uuid */
+            matchId: string;
+            homeAbsences: components["schemas"]["MatchAbsencePlayerDto"][];
+            awayAbsences: components["schemas"]["MatchAbsencePlayerDto"][];
+        };
+        EvaluateDisciplineResponseDto: {
+            /** Format: uuid */
+            matchId: string;
+            /** @example 1 */
+            createdSuspensions: number;
+            /** @example 0 */
+            advancedSuspensions: number;
+            /** @example false */
+            alreadyEvaluated: boolean;
+        };
+        MatchSignatureDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            /**
+             * @example REFEREE
+             * @enum {string}
+             */
+            signerRole: "HOME_CAPTAIN" | "AWAY_CAPTAIN" | "REFEREE";
+            /** @example Arbitre Central */
+            signerName: string;
+            /** @example data:image/png;base64,iVBOR... */
+            signatureDataUrl: string;
+            /** @example e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */
+            scoreSha256: string;
+            /** Format: date-time */
+            signedAt: string;
+        };
+        MatchCommentaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            authorUserId: string;
+            /** @example Média Terrain */
+            authorName: string;
+            /**
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
+            /** @example Superbe action collective côté gauche ! */
+            content: string;
+            /** @example 14 */
+            minute: number | null;
+            /** Format: uuid */
+            mediaAssetId: string | null;
+            /** @example /api/media/... */
+            photoUrl: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -3129,6 +3533,454 @@ export interface operations {
             };
             /** @description Match not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMatchLineups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchLineupsResponseDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upsertMatchRsvp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    playerId?: string;
+                    /** @enum {string} */
+                    status: "PENDING" | "CONFIRMED" | "DECLINED";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRsvpDto"];
+                };
+            };
+            /** @description Not allowed to update this RSVP */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match is no longer SCHEDULED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePlayerAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerAvailabilityResponseDto"];
+                };
+            };
+            /** @description Cannot update availability or lift active suspension */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upsertMatchLineup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    teamId: string;
+                    entries: {
+                        /** Format: uuid */
+                        playerId: string;
+                        /** @enum {string} */
+                        role: "STARTER" | "SUBSTITUTE";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchLineupsResponseDto"];
+                };
+            };
+            /** @description Invalid lineup or exceeds max count */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Suspended player selected or match already closed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTournamentSuspensions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspensionDto"][];
+                };
+            };
+        };
+    };
+    createManualSuspension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    playerId: string;
+                    /** @default 1 */
+                    matchesTotal?: number;
+                    reason: string;
+                    /** Format: uuid */
+                    sourceMatchId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Suspension created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMatchAbsences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchAbsencesResponseDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    evaluateMatchDiscipline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluateDisciplineResponseDto"];
+                };
+            };
+        };
+    };
+    liftSuspension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Suspension lifted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMatchSignatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchSignatureDto"][];
+                };
+            };
+        };
+    };
+    recordMatchSignature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    signerRole: "HOME_CAPTAIN" | "AWAY_CAPTAIN" | "REFEREE";
+                    signerName: string;
+                    signatureDataUrl: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchSignatureDto"];
+                };
+            };
+            /** @description Invalid PNG signature payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authorized for this signer role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match is still SCHEDULED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCommentaryDto"][];
+                };
+            };
+        };
+    };
+    postMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEXT
+                     * @enum {string}
+                     */
+                    kind?: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
+                    content: string;
+                    minute?: number | null;
+                    /** Format: uuid */
+                    mediaAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCommentaryDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Commentary deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not allowed to delete this entry */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

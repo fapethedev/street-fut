@@ -6,7 +6,9 @@ const databaseUrl =
 const revalidateSecret =
   process.env.REVALIDATE_SECRET ?? 'dev-only-revalidate-secret-key';
 const webPort = process.env.PLAYWRIGHT_WEB_PORT ?? '3100';
+const apiPort = process.env.PLAYWRIGHT_API_PORT ?? '4000';
 const webOrigin = `http://localhost:${webPort}`;
+const apiOrigin = `http://127.0.0.1:${apiPort}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -36,13 +38,13 @@ export default defineConfig({
   webServer: [
     {
       command: 'node ../api/dist/main.js',
-      url: 'http://127.0.0.1:4000/api/health',
+      url: `${apiOrigin}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,
       env: {
         ...process.env,
         NODE_ENV: 'development',
-        PORT: '4000',
+        PORT: apiPort,
         DATABASE_URL: databaseUrl,
         BETTER_AUTH_SECRET:
           process.env.BETTER_AUTH_SECRET ??
@@ -64,7 +66,7 @@ export default defineConfig({
       env: {
         ...process.env,
         NODE_ENV: 'production',
-        API_INTERNAL_URL: 'http://127.0.0.1:4000',
+        API_INTERNAL_URL: apiOrigin,
         WEB_APP_URL: webOrigin,
         NEXT_PUBLIC_SW_ENABLED: 'true',
         REVALIDATE_SECRET: revalidateSecret,

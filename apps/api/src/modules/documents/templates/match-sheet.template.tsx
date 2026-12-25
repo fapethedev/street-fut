@@ -198,8 +198,37 @@ const styles = StyleSheet.create({
     borderColor: '#94a3b8',
     borderRadius: 4,
     padding: 8,
-    minHeight: 62,
+    minHeight: 82,
     justifyContent: 'space-between',
+  },
+  signatureImg: {
+    height: 36,
+    objectFit: 'contain',
+    marginVertical: 4,
+  },
+  signatureHash: {
+    fontSize: 6.5,
+    color: '#64748b',
+    fontFamily: 'Helvetica',
+    marginTop: 2,
+  },
+  absencesBox: {
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    backgroundColor: '#fef2f2',
+    borderRadius: 4,
+    padding: 7,
+    marginBottom: 8,
+  },
+  absenceLine: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+    fontSize: 8,
+  },
+  absenceStatus: {
+    fontFamily: 'Helvetica-Bold',
+    color: '#b91c1c',
   },
   signatureLabel: {
     fontSize: 8,
@@ -389,30 +418,78 @@ export function MatchSheetDocument({ data }: { data: MatchSheetPdfData }) {
           </View>
         )}
 
+        <Text style={styles.sectionTitle}>{m.matchSheet.absencesTitle}</Text>
+        {(data.absences?.length ?? 0) === 0 ? (
+          <Text style={styles.emptyNotice}>{m.matchSheet.noAbsences}</Text>
+        ) : (
+          <View style={styles.absencesBox}>
+            {data.absences!.map((abs, idx) => (
+              <View key={`${abs.displayName}-${idx}`} style={styles.absenceLine}>
+                <Text>
+                  {abs.jerseyNumber !== null ? `#${abs.jerseyNumber} ` : ''}
+                  {abs.displayName} ({abs.teamName})
+                  {abs.reason ? ` — ${abs.reason}` : ''}
+                </Text>
+                <Text style={styles.absenceStatus}>
+                  {abs.status === 'INJURED' ||
+                  abs.status === 'UNAVAILABLE' ||
+                  abs.status === 'SUSPENDED'
+                    ? m.matchSheet.availabilityLabels[abs.status]
+                    : abs.status}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
         <Text style={styles.sectionTitle}>{m.matchSheet.signaturesTitle}</Text>
         <View style={styles.signaturesRow}>
-          <View style={styles.signatureBox}>
-            <Text style={styles.signatureLabel}>
-              {m.matchSheet.refereeSignature}
-            </Text>
-            <Text style={styles.signatureSub}>{refereeDisplay}</Text>
-          </View>
-          <View style={styles.signatureBox}>
-            <Text style={styles.signatureLabel}>
-              {m.matchSheet.homeCaptainSignature}
-            </Text>
-            <Text style={styles.signatureSub}>
-              {homeLabel} — {m.matchSheet.signatureHint}
-            </Text>
-          </View>
-          <View style={styles.signatureBox}>
-            <Text style={styles.signatureLabel}>
-              {m.matchSheet.awayCaptainSignature}
-            </Text>
-            <Text style={styles.signatureSub}>
-              {awayLabel} — {m.matchSheet.signatureHint}
-            </Text>
-          </View>
+          {(
+            [
+              {
+                role: 'REFEREE' as const,
+                label: m.matchSheet.refereeSignature,
+                fallbackSub: refereeDisplay,
+              },
+              {
+                role: 'HOME_CAPTAIN' as const,
+                label: m.matchSheet.homeCaptainSignature,
+                fallbackSub: `${homeLabel} — ${m.matchSheet.unsignedHint}`,
+              },
+              {
+                role: 'AWAY_CAPTAIN' as const,
+                label: m.matchSheet.awayCaptainSignature,
+                fallbackSub: `${awayLabel} — ${m.matchSheet.unsignedHint}`,
+              },
+            ] as const
+          ).map((slot) => {
+            const sig = data.signatures?.find(
+              (item) => item.signerRole === slot.role,
+            );
+            return (
+              <View key={slot.role} style={styles.signatureBox}>
+                <Text style={styles.signatureLabel}>{slot.label}</Text>
+                {sig ? (
+                  <View>
+                    <Image
+                      src={{ data: sig.signaturePng, format: 'png' }}
+                      style={styles.signatureImg}
+                    />
+                    <Text style={styles.signatureSub}>
+                      {sig.signerName} ·{' '}
+                      {formatPdfDateTime(sig.signedAt, data.locale)}
+                    </Text>
+                    <Text style={styles.signatureHash}>
+                      {m.matchSheet.integrityHash}:{' '}
+                      {sig.scoreSha256.slice(0, 16)}…
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={styles.signatureSub}>{slot.fallbackSub}</Text>
+                )}
+              </View>
+            );
+          })}
         </View>
 
         <View style={styles.footer} fixed>

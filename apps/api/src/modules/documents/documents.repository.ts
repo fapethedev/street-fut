@@ -12,9 +12,12 @@ import {
   documents,
   matchEvents,
   matches,
+  matchLineups,
+  matchSignatures,
   member,
   organization,
   players,
+  playerSuspensions,
   teams,
   tournaments,
   user,
@@ -292,58 +295,113 @@ export class DocumentsRepository {
       (id): id is string => Boolean(id),
     );
 
-    const [teamRows, playerRows, eventRows, auditRows, refereeRows] =
-      await Promise.all([
-        teamIds.length > 0
-          ? this.db
-              .select({ id: teams.id, name: teams.name })
-              .from(teams)
-              .where(inArray(teams.id, teamIds))
-          : Promise.resolve([]),
-        teamIds.length > 0
-          ? this.db
-              .select({
-                id: players.id,
-                teamId: players.teamId,
-                displayName: players.displayName,
-                jerseyNumber: players.jerseyNumber,
-              })
-              .from(players)
-              .where(inArray(players.teamId, teamIds))
-              .orderBy(asc(players.jerseyNumber), asc(players.displayName))
-          : Promise.resolve([]),
-        this.db
-          .select()
-          .from(matchEvents)
-          .where(
-            and(eq(matchEvents.matchId, matchId), isNull(matchEvents.voidedAt)),
-          )
-          .orderBy(asc(matchEvents.occurredAt), asc(matchEvents.createdAt)),
-        this.db
-          .select({
-            action: auditLogs.action,
-            reason: auditLogs.reason,
-            createdAt: auditLogs.createdAt,
-          })
-          .from(auditLogs)
-          .where(
-            and(
-              eq(auditLogs.entityType, 'match'),
-              eq(auditLogs.entityId, matchId),
-            ),
-          )
-          .orderBy(asc(auditLogs.createdAt)),
-        base.match.refereeUserId
-          ? this.db
-              .select({ name: user.name })
-              .from(user)
-              .where(eq(user.id, base.match.refereeUserId))
-              .limit(1)
-          : Promise.resolve([]),
-      ]);
+    const [
+      teamRows,
+      playerRows,
+      eventRows,
+      auditRows,
+      refereeRows,
+      lineupRows,
+      signatureRows,
+    ] = await Promise.all([
+      teamIds.length > 0
+        ? this.db
+            .select({ id: teams.id, name: teams.name })
+            .from(teams)
+            .where(inArray(teams.id, teamIds))
+        : Promise.resolve([]),
+      teamIds.length > 0
+        ? this.db
+            .select({
+              id: players.id,
+              teamId: players.teamId,
+              displayName: players.displayName,
+              jerseyNumber: players.jerseyNumber,
+              availabilityStatus: players.availabilityStatus,
+              availabilityNote: players.availabilityNote,
+            })
+            .from(players)
+            .where(inArray(players.teamId, teamIds))
+            .orderBy(asc(players.jerseyNumber), asc(players.displayName))
+        : Promise.resolve([]),
+      this.db
+        .select()
+        .from(matchEvents)
+        .where(
+          and(eq(matchEvents.matchId, matchId), isNull(matchEvents.voidedAt)),
+        )
+        .orderBy(asc(matchEvents.occurredAt), asc(matchEvents.createdAt)),
+      this.db
+        .select({
+          action: auditLogs.action,
+          reason: auditLogs.reason,
+          createdAt: auditLogs.createdAt,
+        })
+        .from(auditLogs)
+        .where(
+          and(
+            eq(auditLogs.entityType, 'match'),
+            eq(auditLogs.entityId, matchId),
+          ),
+        )
+        .orderBy(asc(auditLogs.createdAt)),
+      base.match.refereeUserId
+        ? this.db
+            .select({ name: user.name })
+            .from(user)
+            .where(eq(user.id, base.match.refereeUserId))
+            .limit(1)
+        : Promise.resolve([]),
+      this.db
+        .select()
+        .from(matchLineups)
+        .where(eq(matchLineups.matchId, matchId)),
+      this.db
+        .select()
+        .from(matchSignatures)
+        .where(eq(matchSignatures.matchId, matchId)),
+    ]);
+
+    const playerIds = playerRows.map((p) => p.id);
+    const activeSuspensionRows =
+      playerIds.length > 0
+        ? await this.db
+            .select({
+              playerId: playerSuspensions.playerId,
+              reason: playerSuspensions.reason,
+            })
+            .from(playerSuspensions)
+            .where(
+              and(
+                inArray(playerSuspensions.playerId, playerIds),
+                eq(playerSuspensions.active, true),
+              ),
+            )
+        : [];
+    const activeSuspensionMap = new Map(
+      activeSuspensionRows.map((s) => [s.playerId, s.reason]),
+    );
 
     const teamNameMap = new Map(teamRows.map((t) => [t.id, t.name]));
     const playerNameMap = new Map(playerRows.map((p) => [p.id, p.displayName]));
+    const lineupMap = new Map(lineupRows.map((l) => [l.playerId, l.role]));
+
+    const absences = playerRows
+      .filter(
+        (p) =>
+          p.availabilityStatus !== 'AVAILABLE' ||
+          activeSuspensionMap.has(p.id),
+      )
+      .map((p) => ({
+        displayName: p.displayName,
+        jerseyNumber: p.jerseyNumber,
+        teamName: teamNameMap.get(p.teamId) ?? '-',
+        status: activeSuspensionMap.has(p.id)
+          ? ('SUSPENDED' as const)
+          : p.availabilityStatus,
+        reason:
+          activeSuspensionMap.get(p.id) ?? p.availabilityNote ?? null,
+      }));
 
     return {
       documentId,
@@ -377,6 +435,7 @@ export class DocumentsRepository {
           id,
           displayName,
           jerseyNumber,
+          lineupRole: lineupMap.get(id) ?? null,
         })),
       awayPlayers: playerRows
         .filter((p) => p.teamId === base.match.awayTeamId)
@@ -384,6 +443,7 @@ export class DocumentsRepository {
           id,
           displayName,
           jerseyNumber,
+          lineupRole: lineupMap.get(id) ?? null,
         })),
       events: eventRows.map((ev) => ({
         id: ev.id,
@@ -399,6 +459,14 @@ export class DocumentsRepository {
         occurredAt: ev.occurredAt,
       })),
       auditEntries: auditRows,
+      absences,
+      signatures: signatureRows.map((sig) => ({
+        signerRole: sig.signerRole,
+        signerName: sig.signerName,
+        signaturePng: sig.signaturePng,
+        scoreSha256: sig.scoreSha256,
+        signedAt: sig.signedAt,
+      })),
     };
   }
 

@@ -21,10 +21,15 @@ import {
 import { organization, user } from './auth.schema.js';
 import {
   appLocaleEnum,
+  commentaryKindEnum,
   documentStatusEnum,
   documentTypeEnum,
+  lineupRoleEnum,
   matchEventTypeEnum,
   matchStatusEnum,
+  playerAvailabilityStatusEnum,
+  rsvpStatusEnum,
+  signatureRoleEnum,
   sportCategoryEnum,
   sportVariantEnum,
   tournamentFormatEnum,
@@ -149,6 +154,10 @@ export const players = pgTable(
     displayName: text('display_name').notNull(),
     jerseyNumber: integer('jersey_number'),
     licenseCode: text('license_code'),
+    availabilityStatus: playerAvailabilityStatusEnum('availability_status')
+      .notNull()
+      .default('AVAILABLE'),
+    availabilityNote: text('availability_note'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
       .notNull()
       .defaultNow(),
@@ -159,6 +168,7 @@ export const players = pgTable(
   (t) => [
     index('players_team_id_idx').on(t.teamId),
     index('players_user_id_idx').on(t.userId),
+    index('players_availability_idx').on(t.availabilityStatus),
     uniqueIndex('players_team_jersey_uidx').on(t.teamId, t.jerseyNumber),
     check(
       'players_jersey_non_negative_check',
@@ -513,6 +523,173 @@ export const organizationBranding = pgTable(
     check(
       'org_branding_accent_hex_check',
       sql`${t.accentColor} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
+  ],
+);
+
+export const matchRsvps = pgTable(
+  'match_rsvps',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    status: rsvpStatusEnum('status').notNull().default('PENDING'),
+    note: text('note'),
+    respondedAt: timestamp('responded_at', {
+      withTimezone: true,
+      mode: 'date',
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('match_rsvps_match_player_uidx').on(t.matchId, t.playerId),
+    index('match_rsvps_match_id_idx').on(t.matchId),
+    index('match_rsvps_player_id_idx').on(t.playerId),
+  ],
+);
+
+export const matchLineups = pgTable(
+  'match_lineups',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    role: lineupRoleEnum('role').notNull().default('STARTER'),
+    confirmedByUserId: text('confirmed_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('match_lineups_match_player_uidx').on(t.matchId, t.playerId),
+    index('match_lineups_match_team_idx').on(t.matchId, t.teamId),
+    index('match_lineups_player_id_idx').on(t.playerId),
+    index('match_lineups_confirmed_by_idx').on(t.confirmedByUserId),
+  ],
+);
+
+export const playerSuspensions = pgTable(
+  'player_suspensions',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    sourceMatchId: uuid('source_match_id').references(() => matches.id, {
+      onDelete: 'set null',
+    }),
+    reason: text('reason').notNull(),
+    matchesTotal: integer('matches_total').notNull().default(1),
+    matchesServed: integer('matches_served').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    resolvedAt: timestamp('resolved_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+  },
+  (t) => [
+    index('player_suspensions_tournament_active_idx').on(
+      t.tournamentId,
+      t.active,
+    ),
+    index('player_suspensions_player_active_idx').on(t.playerId, t.active),
+    index('player_suspensions_source_match_idx').on(t.sourceMatchId),
+    check(
+      'player_suspensions_matches_bounds_check',
+      sql`${t.matchesTotal} >= 1 AND ${t.matchesServed} >= 0 AND ${t.matchesServed} <= ${t.matchesTotal}`,
+    ),
+  ],
+);
+
+export const matchSignatures = pgTable(
+  'match_signatures',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    signerRole: signatureRoleEnum('signer_role').notNull(),
+    signerUserId: text('signer_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    signerName: text('signer_name').notNull(),
+    signaturePng: bytea('signature_png').notNull(),
+    scoreSha256: text('score_sha256').notNull(),
+    signedAt: timestamp('signed_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('match_signatures_match_role_uidx').on(t.matchId, t.signerRole),
+    index('match_signatures_match_id_idx').on(t.matchId),
+    index('match_signatures_signer_user_idx').on(t.signerUserId),
+    check(
+      'match_signatures_png_size_check',
+      sql`octet_length(${t.signaturePng}) > 0 AND octet_length(${t.signaturePng}) <= 262144`,
+    ),
+  ],
+);
+
+export const matchCommentary = pgTable(
+  'match_commentary',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    authorUserId: text('author_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    kind: commentaryKindEnum('kind').notNull().default('TEXT'),
+    content: text('content').notNull(),
+    minute: integer('minute'),
+    mediaAssetId: uuid('media_asset_id').references(() => mediaAssets.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('match_commentary_match_created_idx').on(t.matchId, t.createdAt),
+    index('match_commentary_author_idx').on(t.authorUserId),
+    index('match_commentary_media_idx').on(t.mediaAssetId),
+    check(
+      'match_commentary_minute_non_negative_check',
+      sql`${t.minute} IS NULL OR ${t.minute} >= 0`,
     ),
   ],
 );
