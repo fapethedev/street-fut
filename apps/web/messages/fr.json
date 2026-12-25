@@ -325,6 +325,21 @@
         "SILVER": "Argent",
         "PARTNER": "Partenaire"
       }
+    },
+    "ticketing": {
+      "title": "Billetterie & pass d'entrée QR",
+      "subtitle": "Récupérez votre billet gratuit avec QR code signé cryptographiquement (Ed25519), vérifiable hors-ligne à l'entrée du stade.",
+      "tierLabel": "Catégorie",
+      "freeBadge": "Gratuit",
+      "holderNameLabel": "Nom complet",
+      "holderNamePlaceholder": "Camille Laurent",
+      "holderEmailLabel": "Adresse e-mail",
+      "holderEmailPlaceholder": "spectateur@exemple.fr",
+      "claimButton": "Obtenir mon billet QR",
+      "claiming": "Émission…",
+      "claimedSuccess": "Billet émis avec succès !",
+      "downloadPassPdf": "Télécharger le billet PDF",
+      "claimAnother": "Réclamer un autre billet"
     }
   },
   "referee": {
@@ -556,7 +571,8 @@
       "scheduledGroup": "Matchs programmés",
       "finishedGroup": "Matchs clôturés",
       "assignedBadge": "Assigné",
-      "launchSheet": "Ouvrir la feuille terrain"
+      "launchSheet": "Ouvrir la feuille terrain",
+      "openScanner": "Scanner QR entrée"
     },
     "captainSpace": {
       "metaTitle": "Mon équipe — Street-Fut",
@@ -657,6 +673,40 @@
       "share": "Partager",
       "noMatches": "Générez d'abord un calendrier pour créer des affiches de match."
     },
+    "checkin": {
+      "metaTitle": "Scanner QR billetterie — Street-Fut",
+      "title": "Contrôle d'accès QR hors-ligne",
+      "subtitle": "Préchargez le manifeste chiffré (Ed25519 + SHA-256) pour valider les billets à l'entrée du stade sans réseau 4G.",
+      "online": "En ligne",
+      "offline": "Hors-ligne",
+      "pendingCount": "{count, plural, one {# scan en attente} other {# scans en attente}}",
+      "manifestSummary": "{total} billets · {checkedIn} déjà entrés",
+      "ed25519Ready": "Clé publique Ed25519 & empreintes SHA-256 chargées localement.",
+      "noManifest": "Aucun manifeste local chargé. Préchargez les billets avant de couper le réseau.",
+      "preloadButton": "Précharger les billets hors-ligne",
+      "loadingManifest": "Chargement…",
+      "manifestLoaded": "Manifeste local mis à jour ({count} billets).",
+      "preloadRequired": "Préchargez d'abord le manifeste de billets avant de scanner.",
+      "syncNow": "Synchroniser",
+      "syncedNotice": "{count, plural, one {# scan synchronisé avec le serveur.} other {# scans synchronisés avec le serveur.}}",
+      "cameraTitle": "Scan caméra / image",
+      "startCamera": "Activer la caméra",
+      "stopCamera": "Arrêter la caméra",
+      "uploadImage": "Lire une image QR",
+      "cameraUnsupported": "Caméra indisponible dans ce navigateur. Utilisez la lecture d'image ou la saisie manuelle.",
+      "qrNotFoundInImage": "Aucun QR code détecté dans cette image.",
+      "manualTitle": "Douchette / saisie manuelle",
+      "gateLabel": "Porte / Accès",
+      "tokenLabel": "Jeton QR signé (SF1....)",
+      "verifyButton": "Vérifier le billet",
+      "results": {
+        "ACCEPTED": "Entrée validée",
+        "ALREADY_CHECKED_IN": "Déjà scanné (doublon refusé)",
+        "INVALID_SIGNATURE": "Signature QR invalide",
+        "REVOKED": "Billet révoqué",
+        "UNKNOWN_TICKET": "Billet inconnu pour ce tournoi"
+      }
+    },
     "adminSpace": {
       "metaTitle": "Super-Administration — Street-Fut",
       "heading": "Console Super-Admin Plateforme",
@@ -749,6 +799,7 @@
         "documents": "Documents PDF",
         "discipline": "Discipline & suspensions",
         "sponsors": "Sponsors & partenaires",
+        "ticketing": "Billetterie QR",
         "social": "Affiches sociales",
         "audit": "Litiges & audit"
       },
@@ -851,6 +902,37 @@
         "activeBadge": "Actif",
         "inactiveBadge": "Inactif",
         "globalBadge": "Global org"
+      },
+      "ticketing": {
+        "title": "Billetterie & contrôle d'accès QR",
+        "subtitle": "Créez des catégories gratuites ou à régler sur place, émettez des billets signés Ed25519 et contrôlez les entrées même hors-ligne.",
+        "openScanner": "Ouvrir le scanner QR",
+        "tierCreated": "Catégorie de billet créée.",
+        "ticketIssued": "Billet signé émis avec succès.",
+        "createTierHeading": "Nouvelle catégorie",
+        "tierNameLabel": "Nom de la catégorie",
+        "tierNamePlaceholder": "Tribune Nord",
+        "priceLabel": "Prix (€)",
+        "capacityLabel": "Capacité (optionnel)",
+        "unlimitedPlaceholder": "Illimitée",
+        "createTierButton": "Créer la catégorie",
+        "issueHeading": "Émettre un billet",
+        "tierLabel": "Catégorie",
+        "holderNameLabel": "Titulaire",
+        "holderEmailLabel": "E-mail (optionnel)",
+        "issueButton": "Émettre le billet",
+        "emptyTickets": "Aucun billet émis pour ce tournoi.",
+        "colCode": "Code",
+        "colHolder": "Titulaire",
+        "colTier": "Catégorie",
+        "colStatus": "Statut",
+        "colActions": "Actions",
+        "revokeButton": "Révoquer",
+        "statuses": {
+          "VALID": "Valide",
+          "CHECKED_IN": "Entré",
+          "REVOKED": "Révoqué"
+        }
       },
       "audit": {
         "title": "Litiges et corrections post-clôture",

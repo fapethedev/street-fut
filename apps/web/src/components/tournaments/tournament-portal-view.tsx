@@ -16,6 +16,7 @@ import { EloTable } from './elo-table';
 import { InteractiveBracket } from './interactive-bracket';
 import { LivePlayByPlayFeed } from './live-play-by-play-feed';
 import { MatchesScheduleTable } from './matches-schedule-table';
+import { PublicTicketingCard } from './public-ticketing-card';
 import { SponsorsStrip } from './sponsors-strip';
 import { StandingsTable } from './standings-table';
 import { TopScorersTable } from './top-scorers-table';
@@ -399,6 +400,8 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
             />
           )}
         </div>
+
+        <PublicTicketingCard locale={locale} tournamentId={tournament.id} />
 
         <SponsorsStrip sponsors={sponsors} />
       </div>

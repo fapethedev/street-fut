@@ -14,6 +14,7 @@ import { DocumentsCenterPanel } from './documents-center-panel';
 import { ScheduleRefereesPanel } from './schedule-referees-panel';
 import { SponsorsPanel } from './sponsors-panel';
 import { TeamsRosterPanel } from './teams-roster-panel';
+import { TicketingPanel } from './ticketing-panel';
 
 type TournamentDetailDto = components['schemas']['TournamentDetailDto'];
 type OpsTab =
@@ -22,6 +23,7 @@ type OpsTab =
   | 'documents'
   | 'discipline'
   | 'sponsors'
+  | 'ticketing'
   | 'social'
   | 'audit';
 
@@ -47,6 +49,7 @@ export function TournamentOpsConsole({
     'documents',
     'discipline',
     'sponsors',
+    'ticketing',
     'social',
     'audit',
   ];
@@ -143,6 +146,9 @@ export function TournamentOpsConsole({
         )}
         {activeTab === 'sponsors' && (
           <SponsorsPanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'ticketing' && (
+          <TicketingPanel locale={locale} tournamentId={tournament.id} />
         )}
         {activeTab === 'social' && (
           <SocialPosterStudio

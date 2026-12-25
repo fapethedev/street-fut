@@ -20,6 +20,7 @@ import { SignaturesModule } from './modules/signatures/signatures.module.js';
 import { SponsorsModule } from './modules/sponsors/sponsors.module.js';
 import { StandingsModule } from './modules/standings/standings.module.js';
 import { StorageModule } from './modules/storage/storage.module.js';
+import { TicketingModule } from './modules/ticketing/ticketing.module.js';
 import { TournamentsModule } from './modules/tournaments/tournaments.module.js';
 import { ObserveModule } from './observe.js';
 
@@ -56,6 +57,7 @@ import { ObserveModule } from './observe.js';
     DisciplineModule,
     SignaturesModule,
     SponsorsModule,
+    TicketingModule,
     CommentaryModule,
     StandingsModule,
     RealtimeModule,

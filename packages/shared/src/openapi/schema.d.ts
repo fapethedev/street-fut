@@ -778,6 +778,160 @@ export interface paths {
         patch: operations["updateSponsor"];
         trace?: never;
     };
+    "/api/tournaments/{tournamentId}/ticket-tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public ticket tiers (or all tiers for organizers) */
+        get: operations["listTicketTiers"];
+        put?: never;
+        /** Create a ticket tier for a tournament */
+        post: operations["createTicketTier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ticket-tiers/{tierId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a ticket tier */
+        patch: operations["updateTicketTier"];
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/tickets/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim a free public ticket anonymously and receive a signed Ed25519 QR token */
+        post: operations["claimPublicTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/tickets/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a ticket (FREE, PAY_AT_GATE, or PAID) as an organizer */
+        post: operations["issueTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all tickets issued for a tournament */
+        get: operations["listTournamentTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{ticketId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Revoke a ticket so it is rejected during gate check-in */
+        patch: operations["revokeTicket"];
+        trace?: never;
+    };
+    "/api/tickets/{ticketId}/pass.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download printable PDF event pass containing the signed Ed25519 QR code */
+        get: operations["downloadTicketPassPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/checkin-manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the offline QR check-in manifest (Ed25519 public key + SHA-256 token hashes) */
+        get: operations["getCheckinManifest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/checkins/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently ingest offline QR check-in scans with anti-duplicate enforcement */
+        post: operations["syncTicketCheckins"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -1954,6 +2108,70 @@ export interface components {
             isActive: boolean;
             createdAt: string;
             updatedAt: string;
+        };
+        TicketTierDto: {
+            id: string;
+            organizationId: string;
+            tournamentId: string;
+            name: string;
+            description?: string | null;
+            priceCents: number;
+            currency: string;
+            capacity?: number | null;
+            soldCount: number;
+            isPublic: boolean;
+            isActive: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TicketDto: {
+            id: string;
+            tournamentId: string;
+            tierId: string;
+            tierName: string;
+            ticketCode: string;
+            holderName: string;
+            holderEmail?: string | null;
+            /** @enum {string} */
+            paymentStatus: "FREE" | "PAY_AT_GATE" | "PAID" | "CANCELLED";
+            paymentProvider: string;
+            paymentReference?: string | null;
+            /** @enum {string} */
+            status: "VALID" | "CHECKED_IN" | "REVOKED";
+            qrToken: string;
+            qrTokenHash: string;
+            checkedInAt?: string | null;
+            passPdfUrl: string;
+            createdAt: string;
+        };
+        ManifestTicketItemDto: {
+            id: string;
+            ticketCode: string;
+            tierName: string;
+            holderName: string;
+            /** @enum {string} */
+            status: "VALID" | "CHECKED_IN" | "REVOKED";
+            tokenHash: string;
+            checkedInAt?: string | null;
+        };
+        CheckinManifestDto: {
+            tournamentId: string;
+            tournamentName: string;
+            publicKeyPem: string;
+            issuedAt: string;
+            tickets: components["schemas"]["ManifestTicketItemDto"][];
+        };
+        CheckinSyncItemResultDto: {
+            clientScanId: string;
+            /** @enum {string} */
+            result: "ACCEPTED" | "ALREADY_CHECKED_IN" | "INVALID_SIGNATURE" | "REVOKED" | "UNKNOWN_TICKET";
+            ticketId?: string | null;
+            ticketCode?: string | null;
+            holderName?: string | null;
+            deduplicated: boolean;
+        };
+        CheckinSyncResponseDto: {
+            results: components["schemas"]["CheckinSyncItemResultDto"][];
         };
         MatchCommentaryDto: {
             /** Format: uuid */
@@ -4174,6 +4392,334 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listTicketTiers: {
+        parameters: {
+            query?: {
+                includeAll?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTierDto"][];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createTicketTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    /** @default 0 */
+                    priceCents?: number;
+                    /** @default EUR */
+                    currency?: string;
+                    capacity?: number | null;
+                    /** @default true */
+                    isPublic?: boolean;
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTierDto"];
+                };
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTicketTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    priceCents?: number;
+                    capacity?: number | null;
+                    isPublic?: boolean;
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTierDto"];
+                };
+            };
+            /** @description Capacity lower than issued tickets */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    claimPublicTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tierId: string;
+                    holderName: string;
+                    /** Format: email */
+                    holderEmail: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+            /** @description Tier is not free */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tier sold out */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    issueTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tierId: string;
+                    holderName: string;
+                    /** Format: email */
+                    holderEmail?: string | null;
+                    /**
+                     * @default FREE
+                     * @enum {string}
+                     */
+                    paymentStatus?: "FREE" | "PAY_AT_GATE" | "PAID";
+                    paymentReference?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+            /** @description Tier sold out */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTournamentTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"][];
+                };
+            };
+        };
+    };
+    revokeTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+        };
+    };
+    downloadTicketPassPdf: {
+        parameters: {
+            query?: {
+                token?: string;
+            };
+            header?: never;
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Binary PDF stream (application/pdf) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valid token or organizer/referee required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCheckinManifest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckinManifestDto"];
+                };
+            };
+        };
+    };
+    syncTicketCheckins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tournamentId: string;
+                    scans: {
+                        /** Format: uuid */
+                        clientScanId: string;
+                        token: string;
+                        /** Format: date-time */
+                        scannedAt: string;
+                        gateLabel?: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckinSyncResponseDto"];
+                };
             };
         };
     };
