@@ -17,6 +17,7 @@ import { InteractiveBracket } from './interactive-bracket';
 import { LivePlayByPlayFeed } from './live-play-by-play-feed';
 import { MatchesScheduleTable } from './matches-schedule-table';
 import { PublicTicketingCard } from './public-ticketing-card';
+import { PushSubscribeButton } from './push-subscribe-button';
 import { SponsorsStrip } from './sponsors-strip';
 import { StandingsTable } from './standings-table';
 import { TopScorersTable } from './top-scorers-table';
@@ -220,6 +221,12 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
                 })}
               </span>
             ) : null}
+            <div className="ml-auto">
+              <PushSubscribeButton
+                locale={locale}
+                tournamentId={tournament.id}
+              />
+            </div>
           </div>
         </header>
 

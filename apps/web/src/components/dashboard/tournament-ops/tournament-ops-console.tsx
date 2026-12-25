@@ -11,6 +11,7 @@ import { SocialPosterStudio } from '@/components/social/social-poster-studio';
 import { DisciplinePanel } from './discipline-panel';
 import { DisputesAuditPanel } from './disputes-audit-panel';
 import { DocumentsCenterPanel } from './documents-center-panel';
+import { NotificationsPanel } from './notifications-panel';
 import { ScheduleRefereesPanel } from './schedule-referees-panel';
 import { SponsorsPanel } from './sponsors-panel';
 import { TeamsRosterPanel } from './teams-roster-panel';
@@ -25,6 +26,7 @@ type OpsTab =
   | 'sponsors'
   | 'ticketing'
   | 'social'
+  | 'notifications'
   | 'audit';
 
 interface TournamentOpsConsoleProps {
@@ -51,6 +53,7 @@ export function TournamentOpsConsole({
     'sponsors',
     'ticketing',
     'social',
+    'notifications',
     'audit',
   ];
 
@@ -157,6 +160,9 @@ export function TournamentOpsConsole({
             tournamentSlug={tournament.slug}
             tournamentName={tournament.name}
           />
+        )}
+        {activeTab === 'notifications' && (
+          <NotificationsPanel locale={locale} tournamentId={tournament.id} />
         )}
         {activeTab === 'audit' && (
           <DisputesAuditPanel locale={locale} tournamentId={tournament.id} />

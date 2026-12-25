@@ -932,6 +932,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications/push-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return Web Push VAPID public key when configured */
+        get: operations["getPushConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Subscribe a browser Service Worker to tournament Web Push alerts */
+        post: operations["savePushSubscription"];
+        /** Remove a Web Push subscription endpoint */
+        delete: operations["unsubscribePushSubscription"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/notification-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List webhook notification channels for a tournament */
+        get: operations["listNotificationChannels"];
+        put?: never;
+        /** Create a Discord, Telegram, WhatsApp, or HMAC custom webhook channel */
+        post: operations["createNotificationChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notification-channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a notification channel */
+        delete: operations["deleteNotificationChannel"];
+        options?: never;
+        head?: never;
+        /** Update a notification channel */
+        patch: operations["updateNotificationChannel"];
+        trace?: never;
+    };
+    "/api/notification-channels/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a test notification delivery via pg-boss */
+        post: operations["testNotificationChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/notification-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recent notification delivery attempts for a tournament */
+        get: operations["listNotificationDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -2172,6 +2277,42 @@ export interface components {
         };
         CheckinSyncResponseDto: {
             results: components["schemas"]["CheckinSyncItemResultDto"][];
+        };
+        PushConfigDto: {
+            enabled: boolean;
+            publicKey?: string | null;
+        };
+        NotificationChannelDto: {
+            id: string;
+            organizationId: string;
+            tournamentId?: string | null;
+            name: string;
+            /** @enum {string} */
+            type: "DISCORD" | "TELEGRAM" | "WHATSAPP" | "CUSTOM_WEBHOOK";
+            webhookUrl: string;
+            hasSigningSecret: boolean;
+            telegramChatId?: string | null;
+            whatsappPhoneNumberId?: string | null;
+            /** @enum {string} */
+            locale: "fr" | "en";
+            events: ("SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED")[];
+            isActive: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
+        NotificationDeliveryDto: {
+            id: string;
+            channelId?: string | null;
+            subscriptionId?: string | null;
+            tournamentId: string;
+            /** @enum {string} */
+            eventType: "SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED";
+            /** @enum {string} */
+            status: "SENT" | "SKIPPED" | "FAILED";
+            attempts: number;
+            httpStatus?: number | null;
+            errorMessage?: string | null;
+            deliveredAt: string;
         };
         MatchCommentaryDto: {
             /** Format: uuid */
@@ -4719,6 +4860,270 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckinSyncResponseDto"];
+                };
+            };
+        };
+    };
+    getPushConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfigDto"];
+                };
+            };
+        };
+    };
+    savePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                    keys: {
+                        p256dh: string;
+                        auth: string;
+                    };
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                    /** Format: uuid */
+                    tournamentId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        subscribed?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    unsubscribePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        unsubscribed?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    listNotificationChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelDto"][];
+                };
+            };
+        };
+    };
+    createNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    type: "DISCORD" | "TELEGRAM" | "WHATSAPP" | "CUSTOM_WEBHOOK";
+                    /** Format: uri */
+                    webhookUrl: string;
+                    signingSecret?: string | null;
+                    telegramChatId?: string | null;
+                    whatsappPhoneNumberId?: string | null;
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                    /**
+                     * @default [
+                     *       "SCHEDULE_PUBLISHED",
+                     *       "MATCH_STARTED",
+                     *       "GOAL_SCORED",
+                     *       "MATCH_FINISHED"
+                     *     ]
+                     */
+                    events?: ("SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED")[];
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelDto"];
+                };
+            };
+        };
+    };
+    deleteNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        deleted?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    updateNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** Format: uri */
+                    webhookUrl?: string;
+                    signingSecret?: string | null;
+                    telegramChatId?: string | null;
+                    whatsappPhoneNumberId?: string | null;
+                    /** @enum {string} */
+                    locale?: "fr" | "en";
+                    events?: ("SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED")[];
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelDto"];
+                };
+            };
+        };
+    };
+    testNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        queued?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    listNotificationDeliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDeliveryDto"][];
                 };
             };
         };

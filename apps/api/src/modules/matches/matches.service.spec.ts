@@ -206,6 +206,11 @@ describe('MatchesService', () => {
     const repo = {
       findMatchContext: vi.fn().mockResolvedValue(ctx),
       getOrganizationMemberRole: vi.fn().mockResolvedValue('referee'),
+      findMatchParticipants: vi.fn().mockResolvedValue({
+        refereeName: null,
+        homeTeam: { id: 'team-a', name: 'Team A' },
+        awayTeam: { id: 'team-b', name: 'Team B' },
+      }),
       recordEventIdempotent,
     } as unknown as MatchesRepository;
 
