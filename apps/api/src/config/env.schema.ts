@@ -46,6 +46,8 @@ export const envSchema = z.object({
   S3_REGION: z.string().default('auto'),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
+  TICKET_SIGNING_PRIVATE_KEY: z.string().optional(),
+  TICKET_SIGNING_PUBLIC_KEY: z.string().optional(),
   OBSERVE_APP_KEY: z.string().optional(),
   OBSERVE_APP_SECRET: z.string().optional(),
 });

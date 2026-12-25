@@ -2,7 +2,7 @@
 
 import type { AppLocale, components } from '@street-fut/shared';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Flag } from 'lucide-react';
+import { ArrowRight, Flag, QrCode } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -160,17 +160,29 @@ export function RefereeHub({ locale, organizationId }: RefereeHubProps) {
                       </Badge>
                     )}
 
-                    <Link
-                      href={`/referee/match/${match.id}`}
-                      className={buttonVariants({ size: 'sm' })}
-                    >
-                      <Flag className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                      {t('launchSheet')}
-                      <ArrowRight
-                        className="ml-1.5 h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/dashboard/checkin/${match.tournamentId}`}
+                        className={buttonVariants({
+                          size: 'sm',
+                          variant: 'outline',
+                        })}
+                        aria-label={t('openScanner')}
+                      >
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href={`/referee/match/${match.id}`}
+                        className={buttonVariants({ size: 'sm' })}
+                      >
+                        <Flag className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                        {t('launchSheet')}
+                        <ArrowRight
+                          className="ml-1.5 h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               );

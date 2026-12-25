@@ -325,6 +325,21 @@
         "SILVER": "Silver",
         "PARTNER": "Partner"
       }
+    },
+    "ticketing": {
+      "title": "Ticketing & QR Entry Passes",
+      "subtitle": "Claim your free ticket with a cryptographically signed QR code (Ed25519), verifiable offline at the stadium gate.",
+      "tierLabel": "Tier",
+      "freeBadge": "Free",
+      "holderNameLabel": "Full name",
+      "holderNamePlaceholder": "Alex Taylor",
+      "holderEmailLabel": "Email address",
+      "holderEmailPlaceholder": "fan@example.com",
+      "claimButton": "Get my QR ticket",
+      "claiming": "Issuing…",
+      "claimedSuccess": "Ticket issued successfully!",
+      "downloadPassPdf": "Download PDF pass",
+      "claimAnother": "Claim another ticket"
     }
   },
   "referee": {
@@ -556,7 +571,8 @@
       "scheduledGroup": "Scheduled matches",
       "finishedGroup": "Finished matches",
       "assignedBadge": "Assigned",
-      "launchSheet": "Open field sheet"
+      "launchSheet": "Open field sheet",
+      "openScanner": "QR Gate Scanner"
     },
     "captainSpace": {
       "metaTitle": "My Team — Street-Fut",
@@ -657,6 +673,40 @@
       "share": "Share",
       "noMatches": "Generate a schedule first to create match posters."
     },
+    "checkin": {
+      "metaTitle": "QR Ticketing Scanner — Street-Fut",
+      "title": "Offline QR Access Control",
+      "subtitle": "Preload the signed manifest (Ed25519 + SHA-256) to validate tickets at the stadium gate without mobile data.",
+      "online": "Online",
+      "offline": "Offline",
+      "pendingCount": "{count, plural, one {# pending scan} other {# pending scans}}",
+      "manifestSummary": "{total} tickets · {checkedIn} checked in",
+      "ed25519Ready": "Ed25519 public key & SHA-256 hashes loaded locally.",
+      "noManifest": "No local manifest loaded. Preload tickets before going offline.",
+      "preloadButton": "Preload offline tickets",
+      "loadingManifest": "Loading…",
+      "manifestLoaded": "Local manifest updated ({count} tickets).",
+      "preloadRequired": "Preload the ticket manifest before scanning.",
+      "syncNow": "Sync now",
+      "syncedNotice": "{count, plural, one {# scan synced to the server.} other {# scans synced to the server.}}",
+      "cameraTitle": "Camera / image scan",
+      "startCamera": "Start camera",
+      "stopCamera": "Stop camera",
+      "uploadImage": "Read QR image",
+      "cameraUnsupported": "Camera unavailable in this browser. Use image upload or manual token input.",
+      "qrNotFoundInImage": "No QR code detected in this image.",
+      "manualTitle": "USB scanner / manual input",
+      "gateLabel": "Gate / Access",
+      "tokenLabel": "Signed QR token (SF1....)",
+      "verifyButton": "Verify ticket",
+      "results": {
+        "ACCEPTED": "Entry accepted",
+        "ALREADY_CHECKED_IN": "Already scanned (duplicate rejected)",
+        "INVALID_SIGNATURE": "Invalid QR signature",
+        "REVOKED": "Ticket revoked",
+        "UNKNOWN_TICKET": "Unknown ticket for this tournament"
+      }
+    },
     "adminSpace": {
       "metaTitle": "Super-Admin — Street-Fut",
       "heading": "Platform Super-Admin Console",
@@ -749,6 +799,7 @@
         "documents": "PDF Documents",
         "discipline": "Discipline & Suspensions",
         "sponsors": "Sponsors & Partners",
+        "ticketing": "QR Ticketing",
         "social": "Social Posters",
         "audit": "Disputes & Audit"
       },
@@ -851,6 +902,37 @@
         "activeBadge": "Active",
         "inactiveBadge": "Inactive",
         "globalBadge": "Org-wide"
+      },
+      "ticketing": {
+        "title": "Ticketing & QR Access Control",
+        "subtitle": "Create free or pay-at-gate tiers, issue Ed25519 signed tickets, and verify entries even offline.",
+        "openScanner": "Open QR scanner",
+        "tierCreated": "Ticket tier created.",
+        "ticketIssued": "Signed ticket issued successfully.",
+        "createTierHeading": "New tier",
+        "tierNameLabel": "Tier name",
+        "tierNamePlaceholder": "North Stand",
+        "priceLabel": "Price (€)",
+        "capacityLabel": "Capacity (optional)",
+        "unlimitedPlaceholder": "Unlimited",
+        "createTierButton": "Create tier",
+        "issueHeading": "Issue ticket",
+        "tierLabel": "Tier",
+        "holderNameLabel": "Holder name",
+        "holderEmailLabel": "Email (optional)",
+        "issueButton": "Issue ticket",
+        "emptyTickets": "No tickets issued for this tournament yet.",
+        "colCode": "Code",
+        "colHolder": "Holder",
+        "colTier": "Tier",
+        "colStatus": "Status",
+        "colActions": "Actions",
+        "revokeButton": "Revoke",
+        "statuses": {
+          "VALID": "Valid",
+          "CHECKED_IN": "Checked in",
+          "REVOKED": "Revoked"
+        }
       },
       "audit": {
         "title": "Disputes & Post-Closure Corrections",

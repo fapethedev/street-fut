@@ -13,11 +13,13 @@ import {
 declare const __STREET_FUT_SW_MANIFEST__: Array<PrecacheEntry | string>;
 
 const runtimeCaching: RuntimeCaching[] = [
-  // CRITICAL: Never cache Better Auth endpoints, SSE live streams or internal revalidation
+  // CRITICAL: Never cache Better Auth endpoints, SSE live streams, internal revalidation, ticketing or notifications
   {
     matcher: ({ url }) =>
       url.pathname.startsWith('/api/auth') ||
       url.pathname.startsWith('/api/realtime') ||
+      url.pathname.startsWith('/api/tickets') ||
+      url.pathname.startsWith('/api/notifications') ||
       url.pathname.startsWith('/internal/'),
     handler: new NetworkOnly(),
   },
