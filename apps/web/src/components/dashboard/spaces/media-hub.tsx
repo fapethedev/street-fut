@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { AnalyticsAssistantPanel } from '@/components/dashboard/analytics-assistant-panel';
 import { SocialPosterStudio } from '@/components/social/social-poster-studio';
 import { Link } from '@/i18n/navigation';
 import { createBrowserApiClient } from '@/lib/api-client';
@@ -158,6 +159,13 @@ export function MediaHub({ locale, organizationId }: MediaHubProps) {
           tournamentId={tournaments[0].id}
           tournamentSlug={tournaments[0].slug}
           tournamentName={tournaments[0].name}
+        />
+      )}
+
+      {tournaments[0] && (
+        <AnalyticsAssistantPanel
+          locale={locale}
+          tournamentId={tournaments[0].id}
         />
       )}
     </div>

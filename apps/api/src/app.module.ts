@@ -5,6 +5,7 @@ import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { AiModule } from './modules/ai/ai.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { BrandingModule } from './modules/branding/branding.module.js';
 import { CommentaryModule } from './modules/commentary/commentary.module.js';
@@ -62,6 +63,7 @@ import { ObserveModule } from './observe.js';
     TicketingModule,
     NotificationsModule,
     FanEngagementModule,
+    AiModule,
     CommentaryModule,
     StandingsModule,
     RealtimeModule,

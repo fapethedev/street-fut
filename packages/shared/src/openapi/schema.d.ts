@@ -1122,6 +1122,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{id}/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch the bilingual AI match recap for a match (nullable if pending) */
+        get: operations["getMatchRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/recap/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Regenerate bilingual FR/EN AI recap and refresh vector index */
+        post: operations["regenerateMatchRecap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/suspension-risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List currently suspended players and players one yellow card away from suspension */
+        get: operations["getTournamentSuspensionRisks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/broadcast-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prepare a commentator broadcast briefing (recent form, suspension risks, top scorers, recap) */
+        get: operations["getMatchBroadcastBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a natural-language analytics question via safe Zod-validated SQL templates and vector similarity search */
+        post: operations["askLeagueAnalytics"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -2448,6 +2533,63 @@ export interface components {
             totalVotes: number;
             candidates: components["schemas"]["MvpVoteCandidateDto"][];
             winner?: components["schemas"]["MvpVoteCandidateDto"] | null;
+        };
+        MatchRecapDto: {
+            id: string;
+            matchId: string;
+            tournamentId: string;
+            /** @enum {string} */
+            locale: "fr" | "en";
+            headline: string;
+            summary: string;
+            highlights: string[];
+            /** @enum {string} */
+            provider: "deterministic" | "gemini" | "openai" | "ollama";
+            modelName: string;
+            generatedAt: string;
+        };
+        SuspensionRiskPlayerDto: {
+            playerId: string;
+            displayName: string;
+            jerseyNumber?: number | null;
+            teamId: string;
+            teamName: string;
+            yellowCards: number;
+            redCards: number;
+            yellowThreshold: number;
+            isCurrentlySuspended: boolean;
+            matchesRemaining: number;
+            atRiskNextCard: boolean;
+        };
+        MatchBroadcastBriefDto: {
+            matchId: string;
+            tournamentId: string;
+            tournamentName: string;
+            tournamentSlug: string;
+            status: string;
+            homeTeamName: string;
+            awayTeamName: string;
+            homeScore: number;
+            awayScore: number;
+            recentForm: Record<string, never>[];
+            suspensionRisks: components["schemas"]["SuspensionRiskPlayerDto"][];
+            topScorers: Record<string, never>[];
+            recap?: components["schemas"]["MatchRecapDto"] | null;
+        };
+        AnalyticsCitationDto: {
+            sourceType: string;
+            sourceId: string;
+            matchId?: string | null;
+            similarity: number;
+            snippet: string;
+        };
+        AnalyticsAskResponseDto: {
+            question: string;
+            /** @enum {string} */
+            intent: "GOALS_CONCEDED_AFTER_MINUTE" | "GOALS_SCORED_BY_PERIOD" | "TEAM_RECENT_FORM" | "PLAYERS_AT_SUSPENSION_RISK" | "DISCIPLINE_BY_TEAM" | "TOP_SCORERS_AND_ASSISTS" | "HOME_AWAY_EFFICIENCY" | "SEMANTIC_RECAP_SEARCH";
+            answer: string;
+            rows: Record<string, never>[];
+            citations: components["schemas"]["AnalyticsCitationDto"][];
         };
         MatchCommentaryDto: {
             /** Format: uuid */
@@ -5407,6 +5549,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchMvpResultsDto"];
+                };
+            };
+        };
+    };
+    getMatchRecap: {
+        parameters: {
+            query?: {
+                locale?: "fr" | "en";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRecapDto"];
+                };
+            };
+        };
+    };
+    regenerateMatchRecap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRecapDto"][];
+                };
+            };
+        };
+    };
+    getTournamentSuspensionRisks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspensionRiskPlayerDto"][];
+                };
+            };
+        };
+    };
+    getMatchBroadcastBrief: {
+        parameters: {
+            query?: {
+                locale?: "fr" | "en";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchBroadcastBriefDto"];
+                };
+            };
+        };
+    };
+    askLeagueAnalytics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    question: string;
+                    /** Format: uuid */
+                    tournamentId?: string;
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsAskResponseDto"];
                 };
             };
         };

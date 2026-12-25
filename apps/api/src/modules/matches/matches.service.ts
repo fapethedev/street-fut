@@ -634,6 +634,13 @@ export class MatchesService {
         { singletonKey: `discipline:match:${context.match.id}` },
       ),
       this.jobsService.send(
+        JOB_QUEUES.GENERATE_MATCH_RECAP,
+        {
+          matchId: context.match.id,
+        },
+        { singletonKey: `ai:recap:${context.match.id}` },
+      ),
+      this.jobsService.send(
         JOB_QUEUES.DISPATCH_NOTIFICATION,
         {
           eventType: 'MATCH_FINISHED',

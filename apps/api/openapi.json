@@ -4942,6 +4942,249 @@
         ]
       }
     },
+    "/api/matches/{id}/recap": {
+      "get": {
+        "operationId": "getMatchRecap",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fr",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRecapDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Fetch the bilingual AI match recap for a match (nullable if pending)",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/matches/{id}/recap/regenerate": {
+      "post": {
+        "operationId": "regenerateMatchRecap",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchRecapDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Regenerate bilingual FR/EN AI recap and refresh vector index",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/suspension-risks": {
+      "get": {
+        "operationId": "getTournamentSuspensionRisks",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuspensionRiskPlayerDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List currently suspended players and players one yellow card away from suspension",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/matches/{id}/broadcast-brief": {
+      "get": {
+        "operationId": "getMatchBroadcastBrief",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fr",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchBroadcastBriefDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Prepare a commentator broadcast briefing (recent form, suspension risks, top scorers, recap)",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/analytics/ask": {
+      "post": {
+        "operationId": "askLeagueAnalytics",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 400
+                  },
+                  "tournamentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "locale": {
+                    "default": "fr",
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "question"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsAskResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Answer a natural-language analytics question via safe Zod-validated SQL templates and vector similarity search",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/matches/{id}/commentary": {
       "get": {
         "operationId": "listMatchCommentary",
@@ -9176,6 +9419,260 @@
           "windowReason",
           "totalVotes",
           "candidates"
+        ]
+      },
+      "MatchRecapDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "tournamentId": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ]
+          },
+          "headline": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "gemini",
+              "openai",
+              "ollama"
+            ]
+          },
+          "modelName": {
+            "type": "string"
+          },
+          "generatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "tournamentId",
+          "locale",
+          "headline",
+          "summary",
+          "highlights",
+          "provider",
+          "modelName",
+          "generatedAt"
+        ]
+      },
+      "SuspensionRiskPlayerDto": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "teamId": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "yellowCards": {
+            "type": "number"
+          },
+          "redCards": {
+            "type": "number"
+          },
+          "yellowThreshold": {
+            "type": "number"
+          },
+          "isCurrentlySuspended": {
+            "type": "boolean"
+          },
+          "matchesRemaining": {
+            "type": "number"
+          },
+          "atRiskNextCard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "playerId",
+          "displayName",
+          "teamId",
+          "teamName",
+          "yellowCards",
+          "redCards",
+          "yellowThreshold",
+          "isCurrentlySuspended",
+          "matchesRemaining",
+          "atRiskNextCard"
+        ]
+      },
+      "MatchBroadcastBriefDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "tournamentId": {
+            "type": "string"
+          },
+          "tournamentName": {
+            "type": "string"
+          },
+          "tournamentSlug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "homeTeamName": {
+            "type": "string"
+          },
+          "awayTeamName": {
+            "type": "string"
+          },
+          "homeScore": {
+            "type": "number"
+          },
+          "awayScore": {
+            "type": "number"
+          },
+          "recentForm": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "suspensionRisks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuspensionRiskPlayerDto"
+            }
+          },
+          "topScorers": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "recap": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchRecapDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "matchId",
+          "tournamentId",
+          "tournamentName",
+          "tournamentSlug",
+          "status",
+          "homeTeamName",
+          "awayTeamName",
+          "homeScore",
+          "awayScore",
+          "recentForm",
+          "suspensionRisks",
+          "topScorers"
+        ]
+      },
+      "AnalyticsCitationDto": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "similarity": {
+            "type": "number"
+          },
+          "snippet": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceType",
+          "sourceId",
+          "similarity",
+          "snippet"
+        ]
+      },
+      "AnalyticsAskResponseDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "GOALS_CONCEDED_AFTER_MINUTE",
+              "GOALS_SCORED_BY_PERIOD",
+              "TEAM_RECENT_FORM",
+              "PLAYERS_AT_SUSPENSION_RISK",
+              "DISCIPLINE_BY_TEAM",
+              "TOP_SCORERS_AND_ASSISTS",
+              "HOME_AWAY_EFFICIENCY",
+              "SEMANTIC_RECAP_SEARCH"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsCitationDto"
+            }
+          }
+        },
+        "required": [
+          "question",
+          "intent",
+          "answer",
+          "rows",
+          "citations"
         ]
       },
       "MatchCommentaryDto": {
