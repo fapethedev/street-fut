@@ -633,6 +633,30 @@
       "feedEmpty": "No editorial commentary published for this match yet.",
       "backToMedia": "Back to media space"
     },
+    "socialStudio": {
+      "title": "Social Poster Studio (next/og)",
+      "subtitle": "Generate branded posters on the fly with partner logos ready for WhatsApp, X, or Instagram.",
+      "templateLabel": "Poster template",
+      "formatLabel": "Aspect ratio",
+      "languageLabel": "Poster language",
+      "matchLabel": "Match",
+      "templates": {
+        "standings": "Current standings",
+        "top-scorer": "Top scorers",
+        "matchday": "Matchday announcement",
+        "final-score": "Final score"
+      },
+      "formats": {
+        "16:9": "Landscape 16:9 (X / WhatsApp)",
+        "1:1": "Square 1:1 (Instagram)",
+        "9:16": "Story 9:16 (Vertical)"
+      },
+      "downloadPng": "Download PNG",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "share": "Share",
+      "noMatches": "Generate a schedule first to create match posters."
+    },
     "adminSpace": {
       "metaTitle": "Super-Admin — Street-Fut",
       "heading": "Platform Super-Admin Console",
@@ -725,6 +749,7 @@
         "documents": "PDF Documents",
         "discipline": "Discipline & Suspensions",
         "sponsors": "Sponsors & Partners",
+        "social": "Social Posters",
         "audit": "Disputes & Audit"
       },
       "teams": {

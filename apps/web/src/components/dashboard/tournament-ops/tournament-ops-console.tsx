@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { SocialPosterStudio } from '@/components/social/social-poster-studio';
 import { DisciplinePanel } from './discipline-panel';
 import { DisputesAuditPanel } from './disputes-audit-panel';
 import { DocumentsCenterPanel } from './documents-center-panel';
@@ -21,6 +22,7 @@ type OpsTab =
   | 'documents'
   | 'discipline'
   | 'sponsors'
+  | 'social'
   | 'audit';
 
 interface TournamentOpsConsoleProps {
@@ -45,6 +47,7 @@ export function TournamentOpsConsole({
     'documents',
     'discipline',
     'sponsors',
+    'social',
     'audit',
   ];
 
@@ -140,6 +143,14 @@ export function TournamentOpsConsole({
         )}
         {activeTab === 'sponsors' && (
           <SponsorsPanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'social' && (
+          <SocialPosterStudio
+            locale={locale}
+            tournamentId={tournament.id}
+            tournamentSlug={tournament.slug}
+            tournamentName={tournament.name}
+          />
         )}
         {activeTab === 'audit' && (
           <DisputesAuditPanel locale={locale} tournamentId={tournament.id} />
