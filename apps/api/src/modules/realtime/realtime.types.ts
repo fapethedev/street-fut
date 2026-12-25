@@ -9,6 +9,9 @@ export type LiveNotificationType =
   | 'match.finished'
   | 'match.disputed'
   | 'match.corrected'
+  | 'match.signature_recorded'
+  | 'match.commentary_posted'
+  | 'match.commentary_deleted'
   | 'document.ready';
 
 export interface LiveNotificationPayload {

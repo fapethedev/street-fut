@@ -691,6 +691,24 @@ export interface paths {
         patch: operations["liftSuspension"];
         trace?: never;
     };
+    "/api/matches/{id}/signatures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List digital signatures recorded on a match sheet */
+        get: operations["listMatchSignatures"];
+        put?: never;
+        /** Record a tactile PNG signature with SHA-256 score integrity hash on a match sheet */
+        post: operations["recordMatchSignature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/standings": {
         parameters: {
             query?: never;
@@ -1798,6 +1816,25 @@ export interface components {
             advancedSuspensions: number;
             /** @example false */
             alreadyEvaluated: boolean;
+        };
+        MatchSignatureDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            /**
+             * @example REFEREE
+             * @enum {string}
+             */
+            signerRole: "HOME_CAPTAIN" | "AWAY_CAPTAIN" | "REFEREE";
+            /** @example Arbitre Central */
+            signerName: string;
+            /** @example data:image/png;base64,iVBOR... */
+            signatureDataUrl: string;
+            /** @example e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */
+            scoreSha256: string;
+            /** Format: date-time */
+            signedAt: string;
         };
         StandingEntryDto: {
             /** @example 1 */
@@ -3722,6 +3759,78 @@ export interface operations {
         responses: {
             /** @description Suspension lifted */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMatchSignatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchSignatureDto"][];
+                };
+            };
+        };
+    };
+    recordMatchSignature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    signerRole: "HOME_CAPTAIN" | "AWAY_CAPTAIN" | "REFEREE";
+                    signerName: string;
+                    signatureDataUrl: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchSignatureDto"];
+                };
+            };
+            /** @description Invalid PNG signature payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not authorized for this signer role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match is still SCHEDULED */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

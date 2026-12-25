@@ -14,6 +14,7 @@ import { MatchPdfPanel } from './match-pdf-panel';
 import { MatchTimeline } from './match-timeline';
 import { QuickEventPad } from './quick-event-pad';
 import { ScoreboardHeader } from './scoreboard-header';
+import { SignaturePad } from './signature-pad';
 
 interface RefereeMatchConsoleProps {
   matchId: string;
@@ -171,6 +172,16 @@ export function RefereeMatchConsole({
       <MatchAbsencesFooter
         matchId={matchId}
         locale={locale}
+        homeTeamName={state.match.homeTeam?.name ?? t('tbdTeam')}
+        awayTeamName={state.match.awayTeam?.name ?? t('tbdTeam')}
+        isOnline={state.isOnline}
+      />
+
+      <SignaturePad
+        matchId={matchId}
+        locale={locale}
+        matchStatus={state.match.status}
+        defaultRefereeName={state.match.refereeName}
         homeTeamName={state.match.homeTeam?.name ?? t('tbdTeam')}
         awayTeamName={state.match.awayTeam?.name ?? t('tbdTeam')}
         isOnline={state.isOnline}
