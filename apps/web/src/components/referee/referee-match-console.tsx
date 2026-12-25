@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRefereeMatch } from '@/hooks/use-referee-match';
 import { Link } from '@/i18n/navigation';
 import type { MatchDetail } from '@/lib/referee-optimistic';
+import { MatchAbsencesFooter } from './match-absences-footer';
 import { MatchLifecycleBar } from './match-lifecycle-bar';
 import { MatchPdfPanel } from './match-pdf-panel';
 import { MatchTimeline } from './match-timeline';
@@ -165,6 +166,14 @@ export function RefereeMatchConsole({
         match={state.match}
         pendingClientEventIds={state.pendingClientEventIds}
         onVoidEvent={state.voidEvent}
+      />
+
+      <MatchAbsencesFooter
+        matchId={matchId}
+        locale={locale}
+        homeTeamName={state.match.homeTeam?.name ?? t('tbdTeam')}
+        awayTeamName={state.match.awayTeam?.name ?? t('tbdTeam')}
+        isOnline={state.isOnline}
       />
 
       <MatchPdfPanel

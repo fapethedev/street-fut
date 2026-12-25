@@ -410,6 +410,17 @@
       "voidAction": "Annuler",
       "voidAriaLabel": "Annuler l'événement {event}"
     },
+    "absences": {
+      "title": "Joueurs blessés, indisponibles et suspendus",
+      "empty": "Aucune absence ni suspension déclarée pour cette rencontre.",
+      "remaining": "{count, plural, one {# match restant} other {# matchs restants}}",
+      "statuses": {
+        "AVAILABLE": "Disponible",
+        "INJURED": "Blessé",
+        "UNAVAILABLE": "Indisponible",
+        "SUSPENDED": "Suspendu"
+      }
+    },
     "pdf": {
       "title": "Feuille de match officielle (PDF)",
       "description": "Générez et téléchargez le rapport signé dans la langue active ({locale}).",
@@ -652,6 +663,7 @@
         "teams": "Équipes & effectifs",
         "schedule": "Calendrier & arbitres",
         "documents": "Documents PDF",
+        "discipline": "Discipline & suspensions",
         "audit": "Litiges & audit"
       },
       "teams": {
@@ -710,6 +722,23 @@
           "PLAYER_LICENSE": "Licence joueur",
           "TOURNAMENT_BRACKET": "Arbre de tournoi"
         }
+      },
+      "discipline": {
+        "title": "Règlement disciplinaire & suspensions",
+        "subtitle": "Suivez les suspensions calculées automatiquement à la clôture de chaque match ou levez une sanction (journalisé dans audit_logs).",
+        "empty": "Aucune suspension enregistrée dans ce tournoi.",
+        "activeBadge": "Active",
+        "servedBadge": "Purgée",
+        "progress": "{served}/{total} purgés",
+        "liftButton": "Lever la suspension",
+        "liftPromptReason": "Levée manuelle par l'organisateur",
+        "liftedNotice": "Suspension levée et journalisée dans audit_logs.",
+        "colPlayer": "Joueur",
+        "colTeam": "Équipe",
+        "colReason": "Motif",
+        "colProgress": "Sanction",
+        "colStatus": "Statut",
+        "colAction": "Action"
       },
       "audit": {
         "title": "Litiges et corrections post-clôture",
