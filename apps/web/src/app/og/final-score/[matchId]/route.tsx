@@ -152,7 +152,7 @@ export async function GET(
           <div
             style={{
               display: 'flex',
-              flex: dims.isVertical ? undefined : 1,
+              ...(dims.isVertical ? {} : { flex: 1 }),
               justifyContent: 'center',
               textAlign: 'center',
               fontSize: dims.isSquare ? 34 : 40,
@@ -183,7 +183,7 @@ export async function GET(
           <div
             style={{
               display: 'flex',
-              flex: dims.isVertical ? undefined : 1,
+              ...(dims.isVertical ? {} : { flex: 1 }),
               justifyContent: 'center',
               textAlign: 'center',
               fontSize: dims.isSquare ? 34 : 40,

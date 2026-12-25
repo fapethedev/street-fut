@@ -4,6 +4,31 @@ Toutes les évolutions notables de **Street-Fut** sont documentées dans ce fich
 
 ---
 
+## [1.3.0] — 2026-12-25
+
+Sponsors & partenaires (portail public, affiches sociales et pied de page PDF), générateur automatique d'affiches **`next/og` (Satori)**, billetterie événementielle avec **QR Code Ed25519 vérifiable hors-ligne** dans la PWA Serwist et **notifications multi-canaux** via `pg-boss` (Web Push VAPID & webhooks).
+
+### Nouvelles fonctionnalités
+
+- **Sponsors & partenaires (`SponsorsModule`)** :
+  - Nouvel onglet **« Sponsors & partenaires »** dans la console organisateur avec gestion des paliers (`TITLE`, `GOLD`, `SILVER`, `PARTNER`), portée (tournoi ou organisation entière), ordre d'affichage et téléversement de logos (`SPONSOR_LOGO` via `StorageAdapter`).
+  - Affichage automatique sur le portail public **`/[locale]/tournaments/[slug]`**, sur toutes les affiches sociales `next/og` et en **pied de page des 3 documents PDF officiels** (`MATCH_SHEET`, `PLAYER_LICENSE`, `TOURNAMENT_BRACKET`) ainsi que des billets PDF.
+- **Générateur d'affiches sociales `next/og` (Satori)** :
+  - 4 route handlers **`/og/matchday/[matchId]`**, **`/og/final-score/[matchId]`**, **`/og/standings/[slug]`** et **`/og/top-scorer/[slug]`** supportant les formats **`16:9`**, **`1:1`** et **`9:16`**, multilingues `fr`/`en`, aux couleurs marque blanche et avec logos partenaires (100 % hors-ligne sans police externe).
+  - Balises `openGraph.images` / `twitter:summary_large_image` dynamiques sur les portails publics et **Studio d'affiches sociales** 1-clic (aperçu, téléchargement PNG, copie du lien, partage) intégré à `/dashboard/media` et à la console organisateur.
+- **Billetterie événementielle & scanner QR hors-ligne (`TicketingModule`)** :
+  - Gestion des catégories gratuites ou à régler sur place (derrière l'interface **`PaymentProvider`** prête pour Stripe/PayTech), **réclamation publique anonyme** de billets gratuits sur `/[locale]/tournaments/[slug]` et billet imprimable **`pass.pdf`** avec QR code PNG.
+  - Jetons compacts **`SF1.*`** signés en **Ed25519** (clé publique SPKI embarquée dans le manifeste hors-ligne), scanner PWA **`/[locale]/dashboard/checkin/[tournamentId]`** (caméra `jsqr`, lecture d'image ou douchette/saisie manuelle), vérification et détection anti-doublon **100 % hors-ligne** dans IndexedDB, puis synchronisation par lots idempotente (`FOR UPDATE` PostgreSQL) au retour du réseau.
+- **Notifications multi-canaux via `pg-boss` (`NotificationsModule`)** :
+  - Worker asynchrone **`notification.dispatch`** déclenché à chaque publication de calendrier, coup d'envoi, point/but et fin de match.
+  - Support **Web Push natif (VAPID)** avec écouteurs `push` / `notificationclick` dans le Service Worker Serwist et bouton d'abonnement public, plus webhooks **Discord Embeds**, **Telegram**, **WhatsApp Business** et **HMAC personnalisé** (`X-Street-Fut-Signature`) avec journalisation `notification_deliveries`.
+
+### Sécurité & Fiabilité
+
+- **Contrôle strict & zéro fuite** : exclusion `/og/*` dans `src/proxy.ts`, blocage SSRF des webhooks privés/non-HTTPS en production, réservation atomique de capacité des billets (`CHECK` + `UPDATE` conditionnel `409 Conflict`), masquage des sponsors inactifs aux appels anonymes, et import `namespace` de `web-push` compatible Node 24 ESM.
+
+---
+
 ## [1.2.0] — 2026-12-25
 
 Logistique de club d'avant-match (RSVP & feuilles de présence), moteur disciplinaire et suspensions automatiques, signatures numériques tactiles injectées dans les feuilles PDF et **Live Ticker éditorial Play-by-Play** en temps réel.
