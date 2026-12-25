@@ -340,6 +340,14 @@
       "claimedSuccess": "Billet émis avec succès !",
       "downloadPassPdf": "Télécharger le billet PDF",
       "claimAnother": "Réclamer un autre billet"
+    },
+    "push": {
+      "enable": "Alertes live",
+      "disable": "Alertes actives",
+      "subscribed": "Abonné aux alertes push.",
+      "unsubscribed": "Alertes désactivées.",
+      "denied": "Permission de notification refusée.",
+      "unsupported": "Web Push non supporté par ce navigateur."
     }
   },
   "referee": {
@@ -801,6 +809,7 @@
         "sponsors": "Sponsors & partenaires",
         "ticketing": "Billetterie QR",
         "social": "Affiches sociales",
+        "notifications": "Notifications",
         "audit": "Litiges & audit"
       },
       "teams": {
@@ -933,6 +942,28 @@
           "CHECKED_IN": "Entré",
           "REVOKED": "Révoqué"
         }
+      },
+      "notifications": {
+        "title": "Notifications multi-canaux (pg-boss)",
+        "subtitle": "Configurez des webhooks Discord, Telegram, WhatsApp ou HMAC personnalisés pour diffuser automatiquement coups d'envoi, buts et scores finaux.",
+        "nameLabel": "Nom du canal",
+        "namePlaceholder": "Discord Officiel",
+        "typeLabel": "Type",
+        "localeLabel": "Langue",
+        "webhookUrlLabel": "URL du webhook",
+        "secretLabel": "Secret HMAC (optionnel)",
+        "secretPlaceholder": "Min. 8 caractères",
+        "createButton": "Ajouter le canal",
+        "createdNotice": "Canal de notification enregistré.",
+        "testQueued": "Notification de test placée dans la file pg-boss.",
+        "emptyChannels": "Aucun canal webhook configuré pour ce tournoi.",
+        "testButton": "Envoyer un test",
+        "deleteButton": "Supprimer",
+        "deliveriesTitle": "Historique des livraisons",
+        "colEvent": "Événement",
+        "colStatus": "Statut",
+        "colHttp": "HTTP",
+        "colError": "Détail"
       },
       "audit": {
         "title": "Litiges et corrections post-clôture",

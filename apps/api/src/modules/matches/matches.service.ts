@@ -232,15 +232,33 @@ export class MatchesService {
     }
 
     const started = await this.repository.startMatch(matchId, userId);
-    await this.realtimeService.publish({
-      type: 'match.started',
-      tournamentId: started.tournamentId,
-      matchId: started.id,
-      status: started.status,
-      homeScore: started.homeScore,
-      awayScore: started.awayScore,
-      updatedAt: started.updatedAt.toISOString(),
-    });
+    const participants = await this.repository.findMatchParticipants(started);
+    await Promise.all([
+      this.realtimeService.publish({
+        type: 'match.started',
+        tournamentId: started.tournamentId,
+        matchId: started.id,
+        status: started.status,
+        homeScore: started.homeScore,
+        awayScore: started.awayScore,
+        updatedAt: started.updatedAt.toISOString(),
+      }),
+      this.jobsService.send(
+        JOB_QUEUES.DISPATCH_NOTIFICATION,
+        {
+          eventType: 'MATCH_STARTED',
+          tournamentId: started.tournamentId,
+          tournamentSlug: context.tournamentSlug,
+          tournamentName: context.tournamentName,
+          matchId: started.id,
+          homeTeamName: participants.homeTeam?.name ?? null,
+          awayTeamName: participants.awayTeam?.name ?? null,
+          homeScore: started.homeScore,
+          awayScore: started.awayScore,
+        },
+        { singletonKey: `notify:start:${started.id}` },
+      ),
+    ]);
     return toMatchDto(started);
   }
 
@@ -303,6 +321,26 @@ export class MatchesService {
         eventId: result.event.id,
         updatedAt: result.match.updatedAt.toISOString(),
       });
+      if (TEAM_REQUIRED_SCORING_EVENTS.has(input.type)) {
+        const participants = await this.repository.findMatchParticipants(
+          result.match,
+        );
+        await this.jobsService.send(
+          JOB_QUEUES.DISPATCH_NOTIFICATION,
+          {
+            eventType: 'GOAL_SCORED',
+            tournamentId: result.match.tournamentId,
+            tournamentSlug: context.tournamentSlug,
+            tournamentName: context.tournamentName,
+            matchId: result.match.id,
+            homeTeamName: participants.homeTeam?.name ?? null,
+            awayTeamName: participants.awayTeam?.name ?? null,
+            homeScore: result.match.homeScore,
+            awayScore: result.match.awayScore,
+          },
+          { singletonKey: `notify:event:${result.event.id}` },
+        );
+      }
     }
 
     return {
@@ -558,6 +596,9 @@ export class MatchesService {
     );
 
     // Enqueue cache revalidation + automatic disciplinary evaluation outside transaction
+    const participants = await this.repository.findMatchParticipants(
+      result.match,
+    );
     await Promise.all([
       this.jobsService.send(
         JOB_QUEUES.REVALIDATE_CACHE,
@@ -574,6 +615,21 @@ export class MatchesService {
           matchId: context.match.id,
         },
         { singletonKey: `discipline:match:${context.match.id}` },
+      ),
+      this.jobsService.send(
+        JOB_QUEUES.DISPATCH_NOTIFICATION,
+        {
+          eventType: 'MATCH_FINISHED',
+          tournamentId: result.match.tournamentId,
+          tournamentSlug: context.tournamentSlug,
+          tournamentName: context.tournamentName,
+          matchId: result.match.id,
+          homeTeamName: participants.homeTeam?.name ?? null,
+          awayTeamName: participants.awayTeam?.name ?? null,
+          homeScore: result.match.homeScore,
+          awayScore: result.match.awayScore,
+        },
+        { singletonKey: `notify:finish:${result.match.id}` },
       ),
     ]);
 

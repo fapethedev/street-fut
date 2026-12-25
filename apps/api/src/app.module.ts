@@ -13,6 +13,7 @@ import { DocumentsModule } from './modules/documents/documents.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MatchesModule } from './modules/matches/matches.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RsvpModule } from './modules/rsvp/rsvp.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
@@ -58,6 +59,7 @@ import { ObserveModule } from './observe.js';
     SignaturesModule,
     SponsorsModule,
     TicketingModule,
+    NotificationsModule,
     CommentaryModule,
     StandingsModule,
     RealtimeModule,

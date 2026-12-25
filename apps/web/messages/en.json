@@ -340,6 +340,14 @@
       "claimedSuccess": "Ticket issued successfully!",
       "downloadPassPdf": "Download PDF pass",
       "claimAnother": "Claim another ticket"
+    },
+    "push": {
+      "enable": "Live alerts",
+      "disable": "Alerts on",
+      "subscribed": "Subscribed to push alerts.",
+      "unsubscribed": "Alerts disabled.",
+      "denied": "Notification permission denied.",
+      "unsupported": "Web Push not supported in this browser."
     }
   },
   "referee": {
@@ -801,6 +809,7 @@
         "sponsors": "Sponsors & Partners",
         "ticketing": "QR Ticketing",
         "social": "Social Posters",
+        "notifications": "Notifications",
         "audit": "Disputes & Audit"
       },
       "teams": {
@@ -933,6 +942,28 @@
           "CHECKED_IN": "Checked in",
           "REVOKED": "Revoked"
         }
+      },
+      "notifications": {
+        "title": "Multi-channel Notifications (pg-boss)",
+        "subtitle": "Configure Discord, Telegram, WhatsApp, or HMAC custom webhooks to broadcast kick-offs, goals, and final scores automatically.",
+        "nameLabel": "Channel name",
+        "namePlaceholder": "Official Discord",
+        "typeLabel": "Type",
+        "localeLabel": "Language",
+        "webhookUrlLabel": "Webhook URL",
+        "secretLabel": "HMAC secret (optional)",
+        "secretPlaceholder": "Min. 8 characters",
+        "createButton": "Add channel",
+        "createdNotice": "Notification channel saved.",
+        "testQueued": "Test notification queued in pg-boss.",
+        "emptyChannels": "No webhook channels configured for this tournament yet.",
+        "testButton": "Send test",
+        "deleteButton": "Delete",
+        "deliveriesTitle": "Recent deliveries",
+        "colEvent": "Event",
+        "colStatus": "Status",
+        "colHttp": "HTTP",
+        "colError": "Details"
       },
       "audit": {
         "title": "Disputes & Post-Closure Corrections",
