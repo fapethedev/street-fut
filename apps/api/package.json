@@ -28,7 +28,7 @@
     "openapi:emit": "nest build && node dist/openapi/emit-openapi.js"
   },
   "dependencies": {
-    "@better-auth/api-key": "^1.7.32",
+    "@better-auth/api-key": "1.7.32",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.1",
@@ -40,7 +40,7 @@
     "@scalar/nestjs-api-reference": "^1.2.50",
     "@street-fut/shared": "workspace:*",
     "@thallesp/nestjs-better-auth": "^2.8.1",
-    "better-auth": "^1.7.30",
+    "better-auth": "1.7.32",
     "drizzle-orm": "^0.45.4",
     "helmet": "^9.0.0",
     "nodemailer": "^7.0.3",

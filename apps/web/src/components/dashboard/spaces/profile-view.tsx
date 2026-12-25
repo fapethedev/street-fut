@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Check, LogOut, Shield, SlidersHorizontal, UserCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { ApiKeysPanel } from '@/components/dashboard/api-keys-panel';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -230,6 +231,18 @@ export function ProfileView({ authContext }: ProfileViewProps) {
           <LocaleSwitcher />
         </CardContent>
       </Card>
+
+      {authContext.session.activeOrganizationId &&
+        (authContext.capabilities.canCommentate ||
+          authContext.capabilities.canManageTournaments) && (
+          <ApiKeysPanel
+            locale={authContext.locale}
+            organizationId={authContext.session.activeOrganizationId}
+            canCreateOrganizerKey={
+              authContext.capabilities.canManageTournaments
+            }
+          />
+        )}
     </div>
   );
 }

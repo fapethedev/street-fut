@@ -39,6 +39,7 @@ async function MediaSpaceContent({ locale }: { locale: AppLocale }) {
     <MediaHub
       locale={locale}
       organizationId={authContext.session.activeOrganizationId}
+      canCreateOrganizerKey={authContext.capabilities.canManageTournaments}
     />
   );
 }

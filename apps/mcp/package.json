@@ -1,0 +1,26 @@
+{
+  "name": "@street-fut/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "xmcp dev",
+    "build": "xmcp build",
+    "start": "node dist/http.js",
+    "start:stdio": "node dist/stdio.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@street-fut/shared": "workspace:*",
+    "xmcp": "^1.17.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@xmcp-dev/compiler": "^1.17.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.2"
+  }
+}

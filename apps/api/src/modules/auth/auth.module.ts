@@ -1,17 +1,21 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthModule as BetterAuthModule } from '@thallesp/nestjs-better-auth';
 import type { AppEnv } from '../../config/env.schema.js';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
 import { JobsService } from '../jobs/jobs.service.js';
+import { ApiKeysController } from './api-keys.controller.js';
+import { ApiKeysService } from './api-keys.service.js';
 import { AuthContextService } from './auth-context.service.js';
 import { createBetterAuth } from './auth.config.js';
 import { AuthContextController } from './auth.controller.js';
 
+@Global()
 @Module({
   imports: [
     BetterAuthModule.forRootAsync({
+      isGlobal: true,
       inject: [DRIZZLE_DB, ConfigService, JobsService],
       useFactory: (
         db: Database,
@@ -38,8 +42,8 @@ import { AuthContextController } from './auth.controller.js';
       }),
     }),
   ],
-  controllers: [AuthContextController],
-  providers: [AuthContextService],
-  exports: [BetterAuthModule, AuthContextService],
+  controllers: [AuthContextController, ApiKeysController],
+  providers: [AuthContextService, ApiKeysService],
+  exports: [BetterAuthModule, AuthContextService, ApiKeysService],
 })
 export class AuthModule {}

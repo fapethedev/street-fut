@@ -1,3 +1,4 @@
+import { apiKey } from '@better-auth/api-key';
 import { organizationAc, organizationRoles } from '@street-fut/shared';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -19,7 +20,53 @@ export interface CreateAuthOptions {
   jobsService?: Pick<JobsService, 'enqueueEmail'>;
 }
 
-export function createBetterAuth({ db, env, jobsService }: CreateAuthOptions) {
+export interface BetterAuthApiKeyRecord {
+  id: string;
+  configId: string;
+  name: string | null;
+  start: string | null;
+  prefix: string | null;
+  referenceId: string;
+  enabled: boolean;
+  expiresAt: Date | null;
+  lastRequest: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  metadata: unknown;
+  permissions?: Record<string, string[]> | null;
+}
+
+export interface BetterAuthInstance {
+  handler: (request: Request) => Promise<Response>;
+  api: {
+    createApiKey: (input: {
+      body: {
+        name?: string;
+        userId?: string;
+        prefix?: string;
+        expiresIn?: number | null;
+        metadata?: Record<string, unknown>;
+        rateLimitEnabled?: boolean;
+        rateLimitMax?: number;
+        rateLimitTimeWindow?: number;
+      };
+    }) => Promise<BetterAuthApiKeyRecord & { key: string }>;
+    verifyApiKey: (input: {
+      body: { key: string };
+    }) => Promise<{
+      valid: boolean;
+      error: { message?: string; code?: string } | null;
+      key: BetterAuthApiKeyRecord | null;
+    }>;
+  };
+  [key: string]: unknown;
+}
+
+export function createBetterAuth({
+  db,
+  env,
+  jobsService,
+}: CreateAuthOptions): BetterAuthInstance {
   const isProd = env.NODE_ENV === 'production';
   const apiLocalOrigin = `http://localhost:${env.PORT}`;
 
@@ -103,8 +150,19 @@ export function createBetterAuth({ db, env, jobsService }: CreateAuthOptions) {
           );
         },
       }),
+      apiKey({
+        defaultPrefix: 'sfk_',
+        enableMetadata: true,
+        enableSessionForAPIKeys: false,
+        requireName: true,
+        minimumNameLength: 2,
+        maximumNameLength: 80,
+        rateLimit: {
+          enabled: isProd,
+          timeWindow: 60 * 60 * 1000,
+          maxRequests: 1000,
+        },
+      }),
     ],
-  });
+  }) as unknown as BetterAuthInstance;
 }
-
-export type BetterAuthInstance = ReturnType<typeof createBetterAuth>;

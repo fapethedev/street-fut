@@ -89,6 +89,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth-context/verify-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate a Better Auth API key and return active org membership & effective MCP scope */
+        post: operations["verifyApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List MCP/automation API keys for the current user in the active organization */
+        get: operations["listApiKeys"];
+        put?: never;
+        /** Create a scoped Better Auth API key (commentators are strictly restricted to read scope) */
+        post: operations["createApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an API key belonging to the current user in the active org */
+        delete: operations["revokeApiKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1540,6 +1592,81 @@ export interface components {
             /** @example admin */
             scope: string;
         };
+        VerifyApiKeyResponseDto: {
+            /** @example true */
+            valid: boolean;
+            /** @example ak_01J... */
+            keyId: string | null;
+            /** @example usr_01J... */
+            userId: string | null;
+            /** @example org_01J... */
+            organizationId: string | null;
+            /** @example commentator */
+            orgRole: string | null;
+            /** @enum {string|null} */
+            scope: "read" | "organizer" | null;
+            /** @example null */
+            reason: string | null;
+        };
+        ApiKeySummaryDto: {
+            /** @example ak_01J... */
+            id: string;
+            /** @example Claude Desktop Commentator */
+            name: string;
+            /** @example sfk_Ab */
+            start: string | null;
+            /** @example sfk_ */
+            prefix: string | null;
+            /** @example org_01J... */
+            organizationId: string;
+            /**
+             * @example read
+             * @enum {string}
+             */
+            scope: "read" | "organizer";
+            /** @example true */
+            enabled: boolean;
+            /** @example null */
+            expiresAt: string | null;
+            /** @example null */
+            lastRequest: string | null;
+            /** @example 2026-12-25T10:00:00.000Z */
+            createdAt: string;
+        };
+        CreateApiKeyResponseDto: {
+            /** @example ak_01J... */
+            id: string;
+            /** @example Claude Desktop Commentator */
+            name: string;
+            /** @example sfk_Ab */
+            start: string | null;
+            /** @example sfk_ */
+            prefix: string | null;
+            /** @example org_01J... */
+            organizationId: string;
+            /**
+             * @example read
+             * @enum {string}
+             */
+            scope: "read" | "organizer";
+            /** @example true */
+            enabled: boolean;
+            /** @example null */
+            expiresAt: string | null;
+            /** @example null */
+            lastRequest: string | null;
+            /** @example 2026-12-25T10:00:00.000Z */
+            createdAt: string;
+            /**
+             * @description Plaintext API key returned strictly once upon creation
+             * @example sfk_example_shown_only_once
+             */
+            key: string;
+        };
+        RevokeApiKeyResponseDto: {
+            /** @example true */
+            revoked: boolean;
+        };
         HealthResponseDto: {
             /**
              * @example ok
@@ -2974,6 +3101,123 @@ export interface operations {
             };
         };
     };
+    verifyApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    apiKey: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyApiKeyResponseDto"];
+                };
+            };
+        };
+    };
+    listApiKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeySummaryDto"][];
+                };
+            };
+        };
+    };
+    createApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * @default read
+                     * @enum {string}
+                     */
+                    scope?: "read" | "organizer";
+                    expiresInDays?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateApiKeyResponseDto"];
+                };
+            };
+            /** @description Invalid API key payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeApiKeyResponseDto"];
+                };
+            };
+            /** @description API key not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getHealth: {
         parameters: {
             query?: never;
@@ -3421,7 +3665,10 @@ export interface operations {
     generateTournamentSchedule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Organizer-scoped Better Auth API key (read keys are rejected) */
+                "x-api-key"?: string;
+            };
             path: {
                 id: string;
             };
@@ -5648,7 +5895,10 @@ export interface operations {
     askLeagueAnalytics: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Scoped Better Auth API key (read or organizer) */
+                "x-api-key"?: string;
+            };
             path?: never;
             cookie?: never;
         };

@@ -210,6 +210,187 @@
         ]
       }
     },
+    "/api/auth-context/verify-api-key": {
+      "post": {
+        "operationId": "verifyApiKey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "apiKey"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyApiKeyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Validate a Better Auth API key and return active org membership & effective MCP scope",
+        "tags": [
+          "auth-context"
+        ]
+      }
+    },
+    "/api/api-keys": {
+      "get": {
+        "operationId": "listApiKeys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeySummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List MCP/automation API keys for the current user in the active organization",
+        "tags": [
+          "api-keys"
+        ]
+      },
+      "post": {
+        "operationId": "createApiKey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "scope": {
+                    "default": "read",
+                    "type": "string",
+                    "enum": [
+                      "read",
+                      "organizer"
+                    ]
+                  },
+                  "expiresInDays": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateApiKeyResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid API key payload"
+          },
+          "403": {
+            "description": "Insufficient role or scope"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Create a scoped Better Auth API key (commentators are strictly restricted to read scope)",
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
+    "/api/api-keys/{id}": {
+      "delete": {
+        "operationId": "revokeApiKey",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeApiKeyResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "API key not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Revoke an API key belonging to the current user in the active org",
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "getHealth",
@@ -1289,6 +1470,15 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Organizer-scoped Better Auth API key (read keys are rejected)",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -5128,7 +5318,17 @@
     "/api/analytics/ask": {
       "post": {
         "operationId": "askLeagueAnalytics",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Scoped Better Auth API key (read or organizer)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -6237,6 +6437,205 @@
         "required": [
           "authorized",
           "scope"
+        ]
+      },
+      "VerifyApiKeyResponseDto": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "example": true
+          },
+          "keyId": {
+            "type": "string",
+            "example": "ak_01J...",
+            "nullable": true
+          },
+          "userId": {
+            "type": "string",
+            "example": "usr_01J...",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "example": "org_01J...",
+            "nullable": true
+          },
+          "orgRole": {
+            "type": "string",
+            "example": "commentator",
+            "nullable": true
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "read",
+              "organizer"
+            ],
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "example": null,
+            "nullable": true
+          }
+        },
+        "required": [
+          "valid",
+          "keyId",
+          "userId",
+          "organizationId",
+          "orgRole",
+          "scope",
+          "reason"
+        ]
+      },
+      "ApiKeySummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ak_01J..."
+          },
+          "name": {
+            "type": "string",
+            "example": "Claude Desktop Commentator"
+          },
+          "start": {
+            "type": "string",
+            "example": "sfk_Ab",
+            "nullable": true
+          },
+          "prefix": {
+            "type": "string",
+            "example": "sfk_",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "example": "org_01J..."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "read",
+              "organizer"
+            ],
+            "example": "read"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "lastRequest": {
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-25T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "start",
+          "prefix",
+          "organizationId",
+          "scope",
+          "enabled",
+          "expiresAt",
+          "lastRequest",
+          "createdAt"
+        ]
+      },
+      "CreateApiKeyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ak_01J..."
+          },
+          "name": {
+            "type": "string",
+            "example": "Claude Desktop Commentator"
+          },
+          "start": {
+            "type": "string",
+            "example": "sfk_Ab",
+            "nullable": true
+          },
+          "prefix": {
+            "type": "string",
+            "example": "sfk_",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "example": "org_01J..."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "read",
+              "organizer"
+            ],
+            "example": "read"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "lastRequest": {
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "example": "2026-12-25T10:00:00.000Z"
+          },
+          "key": {
+            "type": "string",
+            "example": "sfk_example_shown_only_once",
+            "description": "Plaintext API key returned strictly once upon creation"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "start",
+          "prefix",
+          "organizationId",
+          "scope",
+          "enabled",
+          "expiresAt",
+          "lastRequest",
+          "createdAt",
+          "key"
+        ]
+      },
+      "RevokeApiKeyResponseDto": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "revoked"
         ]
       },
       "HealthResponseDto": {

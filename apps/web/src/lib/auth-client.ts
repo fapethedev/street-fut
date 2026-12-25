@@ -1,3 +1,4 @@
+import { apiKeyClient } from '@better-auth/api-key/client';
 import { organizationAc, organizationRoles } from '@street-fut/shared';
 import {
   adminClient,
@@ -19,5 +20,6 @@ export const authClient = createAuthClient({
     }),
     adminClient(),
     magicLinkClient(),
+    apiKeyClient(),
   ],
 });
