@@ -31,6 +31,7 @@ description: Conventions PostgreSQL 18, Drizzle ORM et isolation du schéma pg-b
    - Toute modification post-clôture (`FINISHED` / `DISPUTED`) écrit impérativement une entrée dans `audit_logs` dans la même transaction Drizzle (`db.transaction(async (tx) => ...)`).
    - **Stockage médias & marque blanche** : `media_assets` stocke par défaut les images validées (magic bytes PNG/JPEG/WebP, max 5 Mo, contrainte `CHECK` sur `size_bytes`) en `bytea` PostgreSQL (`StorageAdapter` abstrait basculable vers S3/R2 via `STORAGE_DRIVER=s3`) ; `organization_branding` stocke les couleurs `#RRGGBB` validées par `CHECK (~ '^#[0-9a-fA-F]{6}$')`.
    - **Rate-limiting sans Redis** : `throttler_entries` persiste les fenêtres `@nestjs/throttler` directement dans PostgreSQL (`PgThrottlerStorage` avec UPSERT atomique et fallback mémoire en mode hors-ligne).
+   - **Logistique club, discipline, signatures & Live Ticker** : migration `0006` ajoutant `players.availability_status` (`AVAILABLE`/`INJURED`/`UNAVAILABLE`/`SUSPENDED`), `match_rsvps`, `match_lineups`, `player_suspensions` (`CHECK (matches_served <= matches_total)`), `match_signatures` (`signature_png bytea` <= 256 Ko + `score_sha256`), et `match_commentary` (refs `media_assets`).
 
 ## Patterns SQL *Window Functions* (classements & stats)
 

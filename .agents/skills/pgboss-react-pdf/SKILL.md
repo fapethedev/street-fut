@@ -33,5 +33,6 @@ description: Conventions des files transactionnelles pg-boss v12 (schéma pgboss
 2. **Traductions & Formatage**
    - Maintenir la parité stricte `fr` / `en` dans `apps/api/src/modules/documents/i18n/pdf-messages.ts` (vérifiée par test unitaire) et formater dates/heures avec `Intl.DateTimeFormat(..., { timeZone: 'UTC' })`.
 3. **Contenu officiel & traçabilité**
-   - Inclure sur chaque feuille de match générée : identifiant unique du match, tournoi, organisation, compositions, chronologie complète issue de `match_events`, journal d'audit post-clôture le cas échéant, arbitre et cadres de signatures.
+   - Inclure sur chaque feuille de match générée : identifiant unique du match, tournoi, organisation, compositions (rôles `match_lineups`), chronologie complète issue de `match_events`, journal d'audit post-clôture le cas échéant, **bloc réglementaire des joueurs blessés/indisponibles/suspendus**, arbitre et **images PNG des 3 signatures tactiles + empreinte SHA-256**.
+   - File disciplinaire `discipline.evaluate-match` (`EvaluateDisciplineWorker`) déclenchée à chaque transition `FINISHED` (avec marqueur d'idempotence `DISCIPLINE_EVALUATED` dans `audit_logs`) pour créer les suspensions automatiques et décrémenter les matchs purgés.
    - Publier un événement `document.ready` via `RealtimeService` (`pg_notify`) dès passage à `READY` pour mettre à jour l'écran arbitre en direct.
