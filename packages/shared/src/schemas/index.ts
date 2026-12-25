@@ -3,4 +3,7 @@ export * from './common.js';
 export * from './documents.js';
 export * from './match-ops.js';
 export * from './matches.js';
+export * from './notifications.js';
+export * from './sponsors.js';
+export * from './ticketing.js';
 export * from './tournaments.js';

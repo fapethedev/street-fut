@@ -709,6 +709,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/{tournamentId}/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active sponsors (tournament-scoped and organization-wide) ordered by tier */
+        get: operations["listTournamentSponsors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{organizationId}/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active sponsors and partners for an organization */
+        get: operations["listOrganizationSponsors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create an organization-wide or tournament sponsor */
+        post: operations["createSponsor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sponsors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a sponsor */
+        delete: operations["deleteSponsor"];
+        options?: never;
+        head?: never;
+        /** Update a sponsor */
+        patch: operations["updateSponsor"];
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -1870,6 +1939,21 @@ export interface components {
             scoreSha256: string;
             /** Format: date-time */
             signedAt: string;
+        };
+        SponsorDto: {
+            id: string;
+            organizationId: string;
+            tournamentId?: string | null;
+            name: string;
+            /** @enum {string} */
+            tier: "TITLE" | "GOLD" | "SILVER" | "PARTNER";
+            websiteUrl?: string | null;
+            logoMediaId?: string | null;
+            logoUrl?: string | null;
+            displayOrder: number;
+            isActive: boolean;
+            createdAt: string;
+            updatedAt: string;
         };
         MatchCommentaryDto: {
             /** Format: uuid */
@@ -3890,6 +3974,202 @@ export interface operations {
             };
             /** @description Match is still SCHEDULED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTournamentSponsors: {
+        parameters: {
+            query?: {
+                includeInactive?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"][];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listOrganizationSponsors: {
+        parameters: {
+            query?: {
+                includeInactive?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"][];
+                };
+            };
+        };
+    };
+    createSponsor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tournamentId?: string | null;
+                    name: string;
+                    /**
+                     * @default PARTNER
+                     * @enum {string}
+                     */
+                    tier?: "TITLE" | "GOLD" | "SILVER" | "PARTNER";
+                    /** Format: uri */
+                    websiteUrl?: string | null;
+                    /** Format: uuid */
+                    logoMediaId?: string | null;
+                    /** @default 0 */
+                    displayOrder?: number;
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"];
+                };
+            };
+            /** @description Invalid sponsor payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteSponsor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        deleted?: boolean;
+                    };
+                };
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sponsor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateSponsor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tournamentId?: string | null;
+                    name?: string;
+                    /** @enum {string} */
+                    tier?: "TITLE" | "GOLD" | "SILVER" | "PARTNER";
+                    /** Format: uri */
+                    websiteUrl?: string | null;
+                    /** Format: uuid */
+                    logoMediaId?: string | null;
+                    displayOrder?: number;
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"];
+                };
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sponsor not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

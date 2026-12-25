@@ -15,6 +15,9 @@ export const organizationStatement = {
   commentary: ['create', 'delete'],
   playerSelf: ['read', 'rsvp'],
   branding: ['read', 'update'],
+  sponsor: ['create', 'read', 'update', 'delete'],
+  ticket: ['create', 'read', 'issue', 'revoke', 'checkin'],
+  notification: ['read', 'manage'],
 } as const;
 
 export const ac = createAccessControl(organizationStatement);
@@ -37,6 +40,9 @@ export const organizer = ac.newRole({
   document: ['generate', 'download'],
   commentary: ['create', 'delete'],
   branding: ['read', 'update'],
+  sponsor: ['create', 'read', 'update', 'delete'],
+  ticket: ['create', 'read', 'issue', 'revoke', 'checkin'],
+  notification: ['read', 'manage'],
 });
 
 export const referee = ac.newRole({
@@ -47,6 +53,8 @@ export const referee = ac.newRole({
   matchEvent: ['create', 'void'],
   document: ['generate', 'download'],
   branding: ['read'],
+  sponsor: ['read'],
+  ticket: ['read', 'checkin'],
 });
 
 export const captain = ac.newRole({
@@ -56,6 +64,7 @@ export const captain = ac.newRole({
   match: ['read'],
   document: ['download'],
   branding: ['read'],
+  sponsor: ['read'],
 });
 
 export const player = ac.newRole({
@@ -66,6 +75,7 @@ export const player = ac.newRole({
   playerSelf: ['read', 'rsvp'],
   document: ['download'],
   branding: ['read'],
+  sponsor: ['read'],
 });
 
 export const commentator = ac.newRole({
@@ -75,6 +85,7 @@ export const commentator = ac.newRole({
   match: ['read'],
   commentary: ['create', 'delete'],
   branding: ['read'],
+  sponsor: ['read'],
 });
 
 export const organizationRoles = {
