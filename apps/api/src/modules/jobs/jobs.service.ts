@@ -68,6 +68,7 @@ export class JobsService
       JOB_QUEUES.GENERATE_PDF,
       JOB_QUEUES.RECOMPUTE_ELO,
       JOB_QUEUES.REVALIDATE_CACHE,
+      JOB_QUEUES.EVALUATE_DISCIPLINE,
     ];
 
     for (const queue of queues) {

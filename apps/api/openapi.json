@@ -2872,6 +2872,234 @@
         ]
       }
     },
+    "/api/tournaments/{tournamentId}/suspensions": {
+      "get": {
+        "operationId": "listTournamentSuspensions",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuspensionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List active and historical player suspensions for a tournament",
+        "tags": [
+          "discipline"
+        ]
+      },
+      "post": {
+        "operationId": "createManualSuspension",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "playerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "matchesTotal": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  },
+                  "sourceMatchId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "playerId",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Suspension created"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Manually record a player suspension (audited in audit_logs)",
+        "tags": [
+          "discipline"
+        ]
+      }
+    },
+    "/api/matches/{id}/absences": {
+      "get": {
+        "operationId": "getMatchAbsences",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchAbsencesResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found"
+          }
+        },
+        "summary": "List injured, unavailable and suspended players for both teams of a match",
+        "tags": [
+          "discipline"
+        ]
+      }
+    },
+    "/api/matches/{id}/evaluate-discipline": {
+      "post": {
+        "operationId": "evaluateMatchDiscipline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateDisciplineResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Idempotently trigger disciplinary evaluation for a finished match",
+        "tags": [
+          "discipline"
+        ]
+      }
+    },
+    "/api/suspensions/{id}/lift": {
+      "patch": {
+        "operationId": "liftSuspension",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suspension lifted"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Manually lift an active suspension (audited in audit_logs)",
+        "tags": [
+          "discipline"
+        ]
+      }
+    },
     "/api/tournaments/{tournamentId}/standings": {
       "get": {
         "operationId": "getTournamentStandings",
@@ -6027,6 +6255,193 @@
           "availabilityStatus",
           "availabilityNote",
           "updatedAt"
+        ]
+      },
+      "SuspensionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerName": {
+            "type": "string",
+            "example": "Karim Benali"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Belleville"
+          },
+          "sourceMatchId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "example": "DIRECT_RED_CARD"
+          },
+          "matchesTotal": {
+            "type": "number",
+            "example": 1
+          },
+          "matchesServed": {
+            "type": "number",
+            "example": 0
+          },
+          "active": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "playerId",
+          "playerName",
+          "jerseyNumber",
+          "teamId",
+          "teamName",
+          "sourceMatchId",
+          "reason",
+          "matchesTotal",
+          "matchesServed",
+          "active",
+          "createdAt",
+          "resolvedAt"
+        ]
+      },
+      "MatchAbsencePlayerDto": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Belleville"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Karim Benali"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "INJURED",
+              "UNAVAILABLE",
+              "SUSPENDED"
+            ],
+            "example": "SUSPENDED"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "suspensionMatchesRemaining": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "playerId",
+          "teamId",
+          "teamName",
+          "displayName",
+          "jerseyNumber",
+          "status",
+          "reason",
+          "suspensionMatchesRemaining"
+        ]
+      },
+      "MatchAbsencesResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "homeAbsences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchAbsencePlayerDto"
+            }
+          },
+          "awayAbsences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchAbsencePlayerDto"
+            }
+          }
+        },
+        "required": [
+          "matchId",
+          "homeAbsences",
+          "awayAbsences"
+        ]
+      },
+      "EvaluateDisciplineResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdSuspensions": {
+            "type": "number",
+            "example": 1
+          },
+          "advancedSuspensions": {
+            "type": "number",
+            "example": 0
+          },
+          "alreadyEvaluated": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "matchId",
+          "createdSuspensions",
+          "advancedSuspensions",
+          "alreadyEvaluated"
         ]
       },
       "StandingEntryDto": {

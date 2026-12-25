@@ -7,13 +7,14 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { DisciplinePanel } from './discipline-panel';
 import { DisputesAuditPanel } from './disputes-audit-panel';
 import { DocumentsCenterPanel } from './documents-center-panel';
 import { ScheduleRefereesPanel } from './schedule-referees-panel';
 import { TeamsRosterPanel } from './teams-roster-panel';
 
 type TournamentDetailDto = components['schemas']['TournamentDetailDto'];
-type OpsTab = 'teams' | 'schedule' | 'documents' | 'audit';
+type OpsTab = 'teams' | 'schedule' | 'documents' | 'discipline' | 'audit';
 
 interface TournamentOpsConsoleProps {
   locale: AppLocale;
@@ -31,7 +32,13 @@ export function TournamentOpsConsole({
   const tTournaments = useTranslations('tournaments');
   const [activeTab, setActiveTab] = useState<OpsTab>('teams');
 
-  const tabs: OpsTab[] = ['teams', 'schedule', 'documents', 'audit'];
+  const tabs: OpsTab[] = [
+    'teams',
+    'schedule',
+    'documents',
+    'discipline',
+    'audit',
+  ];
 
   return (
     <div className="space-y-6" data-testid="tournament-ops-console">
@@ -119,6 +126,9 @@ export function TournamentOpsConsole({
         )}
         {activeTab === 'documents' && (
           <DocumentsCenterPanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'discipline' && (
+          <DisciplinePanel locale={locale} tournamentId={tournament.id} />
         )}
         {activeTab === 'audit' && (
           <DisputesAuditPanel locale={locale} tournamentId={tournament.id} />

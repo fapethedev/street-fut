@@ -622,6 +622,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/{tournamentId}/suspensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active and historical player suspensions for a tournament */
+        get: operations["listTournamentSuspensions"];
+        put?: never;
+        /** Manually record a player suspension (audited in audit_logs) */
+        post: operations["createManualSuspension"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/absences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List injured, unavailable and suspended players for both teams of a match */
+        get: operations["getMatchAbsences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/evaluate-discipline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently trigger disciplinary evaluation for a finished match */
+        post: operations["evaluateMatchDiscipline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/suspensions/{id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Manually lift an active suspension (audited in audit_logs) */
+        patch: operations["liftSuspension"];
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/standings": {
         parameters: {
             query?: never;
@@ -1663,6 +1732,72 @@ export interface components {
             availabilityNote: string | null;
             /** Format: date-time */
             updatedAt: string;
+        };
+        SuspensionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tournamentId: string;
+            /** Format: uuid */
+            playerId: string;
+            /** @example Karim Benali */
+            playerName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Belleville */
+            teamName: string;
+            /** Format: uuid */
+            sourceMatchId: string | null;
+            /** @example DIRECT_RED_CARD */
+            reason: string;
+            /** @example 1 */
+            matchesTotal: number;
+            /** @example 0 */
+            matchesServed: number;
+            /** @example true */
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
+        MatchAbsencePlayerDto: {
+            /** Format: uuid */
+            playerId: string;
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Belleville */
+            teamName: string;
+            /** @example Karim Benali */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /**
+             * @example SUSPENDED
+             * @enum {string}
+             */
+            status: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            reason: string | null;
+            /** @example 1 */
+            suspensionMatchesRemaining: number;
+        };
+        MatchAbsencesResponseDto: {
+            /** Format: uuid */
+            matchId: string;
+            homeAbsences: components["schemas"]["MatchAbsencePlayerDto"][];
+            awayAbsences: components["schemas"]["MatchAbsencePlayerDto"][];
+        };
+        EvaluateDisciplineResponseDto: {
+            /** Format: uuid */
+            matchId: string;
+            /** @example 1 */
+            createdSuspensions: number;
+            /** @example 0 */
+            advancedSuspensions: number;
+            /** @example false */
+            alreadyEvaluated: boolean;
         };
         StandingEntryDto: {
             /** @example 1 */
@@ -3459,6 +3594,134 @@ export interface operations {
             };
             /** @description Suspended player selected or match already closed */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTournamentSuspensions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspensionDto"][];
+                };
+            };
+        };
+    };
+    createManualSuspension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    playerId: string;
+                    /** @default 1 */
+                    matchesTotal?: number;
+                    reason: string;
+                    /** Format: uuid */
+                    sourceMatchId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Suspension created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMatchAbsences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchAbsencesResponseDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    evaluateMatchDiscipline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluateDisciplineResponseDto"];
+                };
+            };
+        };
+    };
+    liftSuspension: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Suspension lifted */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -410,6 +410,17 @@
       "voidAction": "Void",
       "voidAriaLabel": "Void {event} event"
     },
+    "absences": {
+      "title": "Injured, Unavailable & Suspended Players",
+      "empty": "No absences or suspensions reported for this match.",
+      "remaining": "{count, plural, one {# match left} other {# matches left}}",
+      "statuses": {
+        "AVAILABLE": "Available",
+        "INJURED": "Injured",
+        "UNAVAILABLE": "Unavailable",
+        "SUSPENDED": "Suspended"
+      }
+    },
     "pdf": {
       "title": "Official Match Sheet (PDF)",
       "description": "Generate and download the signed report in the active language ({locale}).",
@@ -652,6 +663,7 @@
         "teams": "Teams & Rosters",
         "schedule": "Schedule & Referees",
         "documents": "PDF Documents",
+        "discipline": "Discipline & Suspensions",
         "audit": "Disputes & Audit"
       },
       "teams": {
@@ -710,6 +722,23 @@
           "PLAYER_LICENSE": "Player license",
           "TOURNAMENT_BRACKET": "Tournament bracket"
         }
+      },
+      "discipline": {
+        "title": "Disciplinary Rules & Suspensions",
+        "subtitle": "Review automatic suspensions generated on match closure or lift a sanction (logged in audit_logs).",
+        "empty": "No suspensions recorded in this tournament yet.",
+        "activeBadge": "Active",
+        "servedBadge": "Served",
+        "progress": "{served}/{total} served",
+        "liftButton": "Lift suspension",
+        "liftPromptReason": "Manual lift by organizer",
+        "liftedNotice": "Suspension lifted and recorded in audit_logs.",
+        "colPlayer": "Player",
+        "colTeam": "Team",
+        "colReason": "Reason",
+        "colProgress": "Sanction",
+        "colStatus": "Status",
+        "colAction": "Action"
       },
       "audit": {
         "title": "Disputes & Post-Closure Corrections",
