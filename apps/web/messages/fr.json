@@ -206,7 +206,21 @@
       "schedule": "Calendrier",
       "bracket": "Arbre",
       "scorers": "Buteurs",
-      "elo": "ELO"
+      "elo": "ELO",
+      "live": "Direct Play-by-Play"
+    },
+    "liveFeed": {
+      "title": "Direct Play-by-Play (Arbitre & Média)",
+      "selectMatch": "Choisir une rencontre",
+      "empty": "Aucun événement ni commentaire en direct pour ce match.",
+      "officialBadge": "Officiel",
+      "mediaBadge": "Média",
+      "kinds": {
+        "TEXT": "Commentaire",
+        "TACTICAL_SUB": "Remplacement tactique",
+        "PHOTO": "Photo terrain",
+        "HIGHLIGHT": "Temps fort"
+      }
     },
     "standings": {
       "caption": "Classement général officiel",
@@ -591,7 +605,24 @@
       "heading": "Espace Média & Direct",
       "subtitle": "Accédez aux rencontres et portails en direct de l'organisation pour vos couvertures terrain.",
       "empty": "Aucun tournoi actif dans cette organisation pour le moment.",
-      "openLivePortal": "Ouvrir le portail live"
+      "openLivePortal": "Ouvrir le portail live",
+      "commentateMatch": "Commenter en direct",
+      "consoleTitle": "Console Live Ticker éditorial",
+      "consoleSubtitle": "Publiez des commentaires texte, remplacements tactiques, temps forts et photos terrain synchronisés en direct SSE.",
+      "kindLabel": "Type de publication",
+      "minuteLabel": "Minute",
+      "contentLabel": "Message en direct",
+      "contentPlaceholder": "Frappe magnifique repoussée par le gardien sur la ligne !",
+      "photoLabel": "Photo terrain (PNG, JPEG ou WebP)",
+      "uploadPhoto": "Joindre une photo",
+      "uploadingPhoto": "Envoi…",
+      "photoAttached": "Photo jointe",
+      "publishButton": "Publier dans le direct",
+      "publishing": "Publication…",
+      "publishedNotice": "Publication diffusée en direct via SSE.",
+      "deleteAction": "Supprimer",
+      "feedEmpty": "Aucun commentaire éditorial publié sur ce match.",
+      "backToMedia": "Retour à l'espace média"
     },
     "adminSpace": {
       "metaTitle": "Super-Administration — Street-Fut",

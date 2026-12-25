@@ -3216,6 +3216,167 @@
         ]
       }
     },
+    "/api/matches/{id}/commentary": {
+      "get": {
+        "operationId": "listMatchCommentary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchCommentaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List editorial Play-by-Play commentary and field photos for a match",
+        "tags": [
+          "commentary"
+        ]
+      },
+      "post": {
+        "operationId": "postMatchCommentary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "default": "TEXT",
+                    "type": "string",
+                    "enum": [
+                      "TEXT",
+                      "TACTICAL_SUB",
+                      "PHOTO",
+                      "HIGHLIGHT"
+                    ]
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "minute": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "mediaAssetId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchCommentaryDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Publish an editorial Play-by-Play update (comment, tactical sub, highlight or photo) to SSE live stream",
+        "tags": [
+          "commentary"
+        ]
+      }
+    },
+    "/api/matches/{id}/commentary/{commentaryId}": {
+      "delete": {
+        "operationId": "deleteMatchCommentary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "commentaryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Commentary deleted"
+          },
+          "403": {
+            "description": "Not allowed to delete this entry"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Delete an editorial Play-by-Play entry",
+        "tags": [
+          "commentary"
+        ]
+      }
+    },
     "/api/tournaments/{tournamentId}/standings": {
       "get": {
         "operationId": "getTournamentStandings",
@@ -6605,6 +6766,71 @@
           "signatureDataUrl",
           "scoreSha256",
           "signedAt"
+        ]
+      },
+      "MatchCommentaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorUserId": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string",
+            "example": "Média Terrain"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "TACTICAL_SUB",
+              "PHOTO",
+              "HIGHLIGHT"
+            ],
+            "example": "TEXT"
+          },
+          "content": {
+            "type": "string",
+            "example": "Superbe action collective côté gauche !"
+          },
+          "minute": {
+            "type": "number",
+            "nullable": true,
+            "example": 14
+          },
+          "mediaAssetId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/api/media/..."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "authorUserId",
+          "authorName",
+          "kind",
+          "content",
+          "minute",
+          "mediaAssetId",
+          "photoUrl",
+          "createdAt"
         ]
       },
       "StandingEntryDto": {

@@ -1,7 +1,8 @@
 'use client';
 
 import { Radio, Trophy, Users, Calendar } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import type { AppLocale } from '@street-fut/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { SportFieldBackdrop } from '@/components/brand/sport-field-backdrop';
 import { StreetFutLogo } from '@/components/brand/street-fut-logo';
@@ -13,11 +14,18 @@ import type { PublicTournamentPortalBundle } from '@/lib/public-tournaments-cach
 import { playSoundEffect } from '@/lib/sound-engine';
 import { EloTable } from './elo-table';
 import { InteractiveBracket } from './interactive-bracket';
+import { LivePlayByPlayFeed } from './live-play-by-play-feed';
 import { MatchesScheduleTable } from './matches-schedule-table';
 import { StandingsTable } from './standings-table';
 import { TopScorersTable } from './top-scorers-table';
 
-type PortalTab = 'standings' | 'schedule' | 'bracket' | 'scorers' | 'elo';
+type PortalTab =
+  | 'standings'
+  | 'schedule'
+  | 'bracket'
+  | 'scorers'
+  | 'elo'
+  | 'live';
 
 interface TournamentPortalViewProps {
   bundle: PublicTournamentPortalBundle;
@@ -25,6 +33,7 @@ interface TournamentPortalViewProps {
 
 export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
   const t = useTranslations('tournaments');
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const {
     tournament,
@@ -94,6 +103,8 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
     source.addEventListener('match.event_voided', handleRefresh);
     source.addEventListener('match.finished', handleFinished);
     source.addEventListener('match.corrected', handleRefresh);
+    source.addEventListener('match.commentary_posted', handleRefresh);
+    source.addEventListener('match.commentary_deleted', handleRefresh);
     source.onerror = () => setLiveConnected(false);
 
     return () => {
@@ -103,8 +114,8 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
 
   const tabs: PortalTab[] =
     tournament.format === 'KNOCKOUT'
-      ? ['bracket', 'schedule', 'standings', 'scorers', 'elo']
-      : ['standings', 'schedule', 'scorers', 'elo', 'bracket'];
+      ? ['bracket', 'schedule', 'live', 'standings', 'scorers', 'elo']
+      : ['standings', 'schedule', 'live', 'scorers', 'elo', 'bracket'];
 
   const rules = tournament.rulesConfig;
 
@@ -377,6 +388,13 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
           )}
           {activeTab === 'elo' && (
             <EloTable tournamentSlug={tournament.slug} rows={elo.rankings} />
+          )}
+          {activeTab === 'live' && (
+            <LivePlayByPlayFeed
+              locale={locale}
+              matches={matches}
+              teams={teams}
+            />
           )}
         </div>
       </div>
