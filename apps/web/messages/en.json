@@ -375,6 +375,9 @@
       "colExact": "Exact",
       "colOutcome": "Result",
       "colTotal": "Matches"
+    },
+    "recap": {
+      "badge": "Official AI Match Recap"
     }
   },
   "referee": {
@@ -708,6 +711,21 @@
       "share": "Share",
       "noMatches": "Generate a schedule first to create match posters."
     },
+    "analytics": {
+      "title": "AI Analyst & Statistics",
+      "subtitle": "Query league data in natural language (safe Zod-validated SQL templates + PostgreSQL vector search).",
+      "questionLabel": "Your question",
+      "questionPlaceholder": "Which team concedes the most goals after minute 75?",
+      "askButton": "Analyze",
+      "asking": "Analyzing…",
+      "citationsTitle": "Relevant excerpts",
+      "examples": {
+        "lateGoals": "Which team concedes the most goals after minute 75?",
+        "suspensionRisks": "List players at suspension risk",
+        "recentForm": "Show recent form over the last 5 matches",
+        "discipline": "Card breakdown by team"
+      }
+    },
     "checkin": {
       "metaTitle": "QR Ticketing Scanner — Street-Fut",
       "title": "Offline QR Access Control",
@@ -837,6 +855,7 @@
         "ticketing": "QR Ticketing",
         "social": "Social Posters",
         "notifications": "Notifications",
+        "analytics": "AI Analyst",
         "audit": "Disputes & Audit"
       },
       "teams": {

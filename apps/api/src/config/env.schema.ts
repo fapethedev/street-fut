@@ -51,6 +51,13 @@ export const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default('mailto:no-reply@street-fut.local'),
+  AI_PROVIDER: z
+    .enum(['deterministic', 'gemini', 'openai', 'ollama'])
+    .default('deterministic'),
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().optional(),
+  AI_EMBEDDING_MODEL: z.string().optional(),
+  OLLAMA_BASE_URL: z.string().default('http://localhost:11434'),
   OBSERVE_APP_KEY: z.string().optional(),
   OBSERVE_APP_SECRET: z.string().optional(),
 });

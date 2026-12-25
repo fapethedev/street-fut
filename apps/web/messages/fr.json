@@ -375,6 +375,9 @@
       "colExact": "Exact",
       "colOutcome": "Issue",
       "colTotal": "Matchs"
+    },
+    "recap": {
+      "badge": "Compte-rendu IA officiel"
     }
   },
   "referee": {
@@ -708,6 +711,21 @@
       "share": "Partager",
       "noMatches": "Générez d'abord un calendrier pour créer des affiches de match."
     },
+    "analytics": {
+      "title": "Analyste IA & Statistiques",
+      "subtitle": "Interrogez la base de la ligue en langage naturel (intentions SQL encadrées + recherche vectorielle PostgreSQL).",
+      "questionLabel": "Votre question",
+      "questionPlaceholder": "Quelle équipe encaisse le plus de buts après la 75e minute ?",
+      "askButton": "Analyser",
+      "asking": "Analyse…",
+      "citationsTitle": "Extraits pertinents",
+      "examples": {
+        "lateGoals": "Quelle équipe encaisse le plus de buts après la 75e minute ?",
+        "suspensionRisks": "Quels joueurs sont sous menace de suspension ?",
+        "recentForm": "Résume la forme des 5 derniers matchs",
+        "discipline": "Bilan des cartons par équipe"
+      }
+    },
     "checkin": {
       "metaTitle": "Scanner QR billetterie — Street-Fut",
       "title": "Contrôle d'accès QR hors-ligne",
@@ -837,6 +855,7 @@
         "ticketing": "Billetterie QR",
         "social": "Affiches sociales",
         "notifications": "Notifications",
+        "analytics": "Analyste IA",
         "audit": "Litiges & audit"
       },
       "teams": {
