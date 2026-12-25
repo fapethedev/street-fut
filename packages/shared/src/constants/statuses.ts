@@ -84,6 +84,7 @@ export const JOB_QUEUES = {
   REVALIDATE_CACHE: 'web.revalidate-cache',
   EVALUATE_DISCIPLINE: 'discipline.evaluate-match',
   DISPATCH_NOTIFICATION: 'notification.dispatch',
+  GENERATE_MATCH_RECAP: 'ai.generate-match-recap',
 } as const;
 
 export type JobQueueName = (typeof JOB_QUEUES)[keyof typeof JOB_QUEUES];
@@ -165,3 +166,33 @@ export const NOTIFICATION_DELIVERY_STATUSES = [
 ] as const;
 export type NotificationDeliveryStatus =
   (typeof NOTIFICATION_DELIVERY_STATUSES)[number];
+
+export const AI_PROVIDERS = [
+  'deterministic',
+  'gemini',
+  'openai',
+  'ollama',
+] as const;
+export type AiProviderName = (typeof AI_PROVIDERS)[number];
+
+export const EMBEDDING_SOURCE_TYPES = [
+  'MATCH_RECAP',
+  'COMMENTARY',
+  'MATCH_SUMMARY',
+] as const;
+export type EmbeddingSourceType = (typeof EMBEDDING_SOURCE_TYPES)[number];
+
+export const ANALYTICS_INTENTS = [
+  'GOALS_CONCEDED_AFTER_MINUTE',
+  'GOALS_SCORED_BY_PERIOD',
+  'TEAM_RECENT_FORM',
+  'PLAYERS_AT_SUSPENSION_RISK',
+  'DISCIPLINE_BY_TEAM',
+  'TOP_SCORERS_AND_ASSISTS',
+  'HOME_AWAY_EFFICIENCY',
+  'SEMANTIC_RECAP_SEARCH',
+] as const;
+export type AnalyticsIntent = (typeof ANALYTICS_INTENTS)[number];
+
+export const API_KEY_SCOPES = ['read', 'organizer'] as const;
+export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];

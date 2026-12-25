@@ -1,9 +1,11 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 import {
+  AI_PROVIDERS,
   CHECKIN_RESULTS,
   COMMENTARY_KINDS,
   DOCUMENT_STATUSES,
   DOCUMENT_TYPES,
+  EMBEDDING_SOURCE_TYPES,
   LINEUP_ROLES,
   LOCALES,
   MATCH_EVENT_TYPES,
@@ -67,4 +69,9 @@ export const notificationEventTypeEnum = pgEnum(
 export const notificationDeliveryStatusEnum = pgEnum(
   'notification_delivery_status',
   NOTIFICATION_DELIVERY_STATUSES,
+);
+export const aiProviderEnum = pgEnum('ai_provider', AI_PROVIDERS);
+export const embeddingSourceTypeEnum = pgEnum(
+  'embedding_source_type',
+  EMBEDDING_SOURCE_TYPES,
 );

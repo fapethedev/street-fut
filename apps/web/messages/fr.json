@@ -207,7 +207,8 @@
       "bracket": "Arbre",
       "scorers": "Buteurs",
       "elo": "ELO",
-      "live": "Direct Play-by-Play"
+      "live": "Direct Play-by-Play",
+      "pickem": "Pronostics & MVP"
     },
     "liveFeed": {
       "title": "Direct Play-by-Play (Arbitre & Média)",
@@ -348,6 +349,32 @@
       "unsubscribed": "Alertes désactivées.",
       "denied": "Permission de notification refusée.",
       "unsupported": "Web Push non supporté par ce navigateur."
+    },
+    "pickem": {
+      "title": "Pronostics (Pick'em)",
+      "subtitle": "3 pts pour un score exact, 1 pt pour la bonne issue. Verrouillé automatiquement au coup d'envoi.",
+      "noMatches": "Aucun match programmé à pronostiquer.",
+      "locked": "Verrouillé",
+      "savePrediction": "Valider",
+      "predictionSaved": "Pronostic enregistré.",
+      "mvpTitle": "Vote Homme du Match (MVP)",
+      "mvpSubtitle": "Ouvert dans les 10 dernières minutes du match et jusqu'à 15 minutes après le coup de sifflet final.",
+      "mvpOpen": "Vote ouvert",
+      "mvpClosed": "Vote fermé",
+      "selectMvpMatch": "Sélectionner un match",
+      "voteButton": "Voter",
+      "mvpVoteSaved": "Vote MVP pris en compte !",
+      "mvpEmpty": "Aucun joueur disponible pour ce match.",
+      "leaderboardTitle": "Classement des pronostiqueurs",
+      "leaderboardCaption": "Classement Pick'em calculé via Window Functions PostgreSQL",
+      "leaderboardEmpty": "Aucun pronostic enregistré pour ce tournoi.",
+      "leaderboardSearch": "Rechercher un pronostiqueur…",
+      "colRank": "#",
+      "colPlayer": "Participant",
+      "colPoints": "Pts",
+      "colExact": "Exact",
+      "colOutcome": "Issue",
+      "colTotal": "Matchs"
     }
   },
   "referee": {

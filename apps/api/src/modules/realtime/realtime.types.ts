@@ -12,6 +12,7 @@ export type LiveNotificationType =
   | 'match.signature_recorded'
   | 'match.commentary_posted'
   | 'match.commentary_deleted'
+  | 'match.mvp_voted'
   | 'document.ready';
 
 export interface LiveNotificationPayload {

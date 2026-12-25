@@ -16,6 +16,7 @@ import { EloTable } from './elo-table';
 import { InteractiveBracket } from './interactive-bracket';
 import { LivePlayByPlayFeed } from './live-play-by-play-feed';
 import { MatchesScheduleTable } from './matches-schedule-table';
+import { PickemMvpPanel } from './pickem-mvp-panel';
 import { PublicTicketingCard } from './public-ticketing-card';
 import { PushSubscribeButton } from './push-subscribe-button';
 import { SponsorsStrip } from './sponsors-strip';
@@ -28,7 +29,8 @@ type PortalTab =
   | 'bracket'
   | 'scorers'
   | 'elo'
-  | 'live';
+  | 'live'
+  | 'pickem';
 
 interface TournamentPortalViewProps {
   bundle: PublicTournamentPortalBundle;
@@ -118,8 +120,8 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
 
   const tabs: PortalTab[] =
     tournament.format === 'KNOCKOUT'
-      ? ['bracket', 'schedule', 'live', 'standings', 'scorers', 'elo']
-      : ['standings', 'schedule', 'live', 'scorers', 'elo', 'bracket'];
+      ? ['bracket', 'schedule', 'live', 'pickem', 'standings', 'scorers', 'elo']
+      : ['standings', 'schedule', 'live', 'pickem', 'scorers', 'elo', 'bracket'];
 
   const rules = tournament.rulesConfig;
 
@@ -402,6 +404,14 @@ export function TournamentPortalView({ bundle }: TournamentPortalViewProps) {
           {activeTab === 'live' && (
             <LivePlayByPlayFeed
               locale={locale}
+              matches={matches}
+              teams={teams}
+            />
+          )}
+          {activeTab === 'pickem' && (
+            <PickemMvpPanel
+              locale={locale}
+              tournamentId={tournament.id}
               matches={matches}
               teams={teams}
             />

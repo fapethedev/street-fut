@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   JOB_QUEUES,
@@ -14,6 +15,7 @@ import {
   type FinishMatchInput,
   type ListMatchesQuery,
 } from '@street-fut/shared';
+import { FanEngagementService } from '../fan-engagement/fan-engagement.service.js';
 import { JobsService } from '../jobs/jobs.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type {
@@ -108,6 +110,7 @@ export class MatchesService {
     private readonly repository: MatchesRepository,
     private readonly jobsService: JobsService,
     private readonly realtimeService: RealtimeService,
+    @Optional() private readonly fanEngagementService?: FanEngagementService,
   ) {}
 
   async listByTournament(
@@ -515,6 +518,14 @@ export class MatchesService {
       resolvedWinner,
     );
 
+    if (corrected.status === 'FINISHED') {
+      await this.fanEngagementService?.scoreMatchPredictions(
+        corrected.id,
+        corrected.homeScore,
+        corrected.awayScore,
+      );
+    }
+
     await this.jobsService.send(
       JOB_QUEUES.REVALIDATE_CACHE,
       {
@@ -593,6 +604,12 @@ export class MatchesService {
       context,
       userId,
       input.winnerTeamId,
+    );
+
+    await this.fanEngagementService?.scoreMatchPredictions(
+      result.match.id,
+      result.match.homeScore,
+      result.match.awayScore,
     );
 
     // Enqueue cache revalidation + automatic disciplinary evaluation outside transaction

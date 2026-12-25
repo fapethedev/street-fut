@@ -1037,6 +1037,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{id}/prediction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Submit or update a Pick’em score prediction before kick-off (locked once LIVE) */
+        put: operations["upsertMatchPrediction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/predictions/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List authenticated user Pick’em predictions for a tournament */
+        get: operations["listMyTournamentPredictions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/pickem-leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compute tournament Pick’em leaderboard using PostgreSQL Window Functions (RANK/DENSE_RANK) */
+        get: operations["getPickemLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/mvp-vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cast a single Man of the Match (MVP) vote during the final 10 minutes or 15 min post-match window */
+        post: operations["castMatchMvpVote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/mvp-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get live MVP voting window status and ranked player votes */
+        get: operations["getMatchMvpResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -2313,6 +2398,56 @@ export interface components {
             httpStatus?: number | null;
             errorMessage?: string | null;
             deliveredAt: string;
+        };
+        MatchPredictionDto: {
+            id: string;
+            tournamentId: string;
+            matchId: string;
+            userId: string;
+            predictedHomeScore: number;
+            predictedAwayScore: number;
+            pointsAwarded?: number | null;
+            scoredAt?: string | null;
+            updatedAt: string;
+        };
+        PickemLeaderboardRowDto: {
+            rank: number;
+            denseRank: number;
+            userId: string;
+            userName: string;
+            totalPoints: number;
+            exactHits: number;
+            outcomeHits: number;
+            totalPredictions: number;
+            scoredPredictions: number;
+        };
+        TournamentPickemLeaderboardDto: {
+            tournamentId: string;
+            leaderboard: components["schemas"]["PickemLeaderboardRowDto"][];
+        };
+        MvpVoteResponseDto: {
+            recorded: boolean;
+            matchId: string;
+            playerId: string;
+        };
+        MvpVoteCandidateDto: {
+            rank: number;
+            playerId: string;
+            displayName: string;
+            jerseyNumber?: number | null;
+            teamId: string;
+            teamName: string;
+            votes: number;
+            percentage: number;
+        };
+        MatchMvpResultsDto: {
+            matchId: string;
+            votingOpen: boolean;
+            windowReason: string;
+            opensInMinutes?: number | null;
+            totalVotes: number;
+            candidates: components["schemas"]["MvpVoteCandidateDto"][];
+            winner?: components["schemas"]["MvpVoteCandidateDto"] | null;
         };
         MatchCommentaryDto: {
             /** Format: uuid */
@@ -5124,6 +5259,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationDeliveryDto"][];
+                };
+            };
+        };
+    };
+    upsertMatchPrediction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    predictedHomeScore: number;
+                    predictedAwayScore: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchPredictionDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match already started or finished */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyTournamentPredictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchPredictionDto"][];
+                };
+            };
+        };
+    };
+    getPickemLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentPickemLeaderboardDto"];
+                };
+            };
+        };
+    };
+    castMatchMvpVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    playerId: string;
+                    voterFingerprint?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MvpVoteResponseDto"];
+                };
+            };
+            /** @description Player not participating in match */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Voting window closed or duplicate vote */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMatchMvpResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchMvpResultsDto"];
                 };
             };
         };

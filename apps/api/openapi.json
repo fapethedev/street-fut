@@ -4701,6 +4701,247 @@
         ]
       }
     },
+    "/api/matches/{id}/prediction": {
+      "put": {
+        "operationId": "upsertMatchPrediction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "predictedHomeScore": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 500
+                  },
+                  "predictedAwayScore": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 500
+                  }
+                },
+                "required": [
+                  "predictedHomeScore",
+                  "predictedAwayScore"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchPredictionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found"
+          },
+          "409": {
+            "description": "Match already started or finished"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Submit or update a Pick’em score prediction before kick-off (locked once LIVE)",
+        "tags": [
+          "fan-engagement"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/predictions/me": {
+      "get": {
+        "operationId": "listMyTournamentPredictions",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchPredictionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List authenticated user Pick’em predictions for a tournament",
+        "tags": [
+          "fan-engagement"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/pickem-leaderboard": {
+      "get": {
+        "operationId": "getPickemLeaderboard",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentPickemLeaderboardDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Compute tournament Pick’em leaderboard using PostgreSQL Window Functions (RANK/DENSE_RANK)",
+        "tags": [
+          "fan-engagement"
+        ]
+      }
+    },
+    "/api/matches/{id}/mvp-vote": {
+      "post": {
+        "operationId": "castMatchMvpVote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "playerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "voterFingerprint": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "playerId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MvpVoteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Player not participating in match"
+          },
+          "409": {
+            "description": "Voting window closed or duplicate vote"
+          }
+        },
+        "summary": "Cast a single Man of the Match (MVP) vote during the final 10 minutes or 15 min post-match window",
+        "tags": [
+          "fan-engagement"
+        ]
+      }
+    },
+    "/api/matches/{id}/mvp-results": {
+      "get": {
+        "operationId": "getMatchMvpResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchMvpResultsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get live MVP voting window status and ranked player votes",
+        "tags": [
+          "fan-engagement"
+        ]
+      }
+    },
     "/api/matches/{id}/commentary": {
       "get": {
         "operationId": "listMatchCommentary",
@@ -8730,6 +8971,211 @@
           "status",
           "attempts",
           "deliveredAt"
+        ]
+      },
+      "MatchPredictionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tournamentId": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "predictedHomeScore": {
+            "type": "number"
+          },
+          "predictedAwayScore": {
+            "type": "number"
+          },
+          "pointsAwarded": {
+            "type": "number",
+            "nullable": true
+          },
+          "scoredAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tournamentId",
+          "matchId",
+          "userId",
+          "predictedHomeScore",
+          "predictedAwayScore",
+          "updatedAt"
+        ]
+      },
+      "PickemLeaderboardRowDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number"
+          },
+          "denseRank": {
+            "type": "number"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "totalPoints": {
+            "type": "number"
+          },
+          "exactHits": {
+            "type": "number"
+          },
+          "outcomeHits": {
+            "type": "number"
+          },
+          "totalPredictions": {
+            "type": "number"
+          },
+          "scoredPredictions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rank",
+          "denseRank",
+          "userId",
+          "userName",
+          "totalPoints",
+          "exactHits",
+          "outcomeHits",
+          "totalPredictions",
+          "scoredPredictions"
+        ]
+      },
+      "TournamentPickemLeaderboardDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string"
+          },
+          "leaderboard": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickemLeaderboardRowDto"
+            }
+          }
+        },
+        "required": [
+          "tournamentId",
+          "leaderboard"
+        ]
+      },
+      "MvpVoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "playerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recorded",
+          "matchId",
+          "playerId"
+        ]
+      },
+      "MvpVoteCandidateDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number"
+          },
+          "playerId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "teamId": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "votes": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rank",
+          "playerId",
+          "displayName",
+          "teamId",
+          "teamName",
+          "votes",
+          "percentage"
+        ]
+      },
+      "MatchMvpResultsDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "votingOpen": {
+            "type": "boolean"
+          },
+          "windowReason": {
+            "type": "string"
+          },
+          "opensInMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "totalVotes": {
+            "type": "number"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MvpVoteCandidateDto"
+            }
+          },
+          "winner": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MvpVoteCandidateDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "matchId",
+          "votingOpen",
+          "windowReason",
+          "totalVotes",
+          "candidates"
         ]
       },
       "MatchCommentaryDto": {

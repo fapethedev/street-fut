@@ -207,7 +207,8 @@
       "bracket": "Bracket",
       "scorers": "Top Scorers",
       "elo": "ELO",
-      "live": "Live Play-by-Play"
+      "live": "Live Play-by-Play",
+      "pickem": "Pick'em & MVP"
     },
     "liveFeed": {
       "title": "Live Play-by-Play (Referee & Media)",
@@ -348,6 +349,32 @@
       "unsubscribed": "Alerts disabled.",
       "denied": "Notification permission denied.",
       "unsupported": "Web Push not supported in this browser."
+    },
+    "pickem": {
+      "title": "Match Predictions (Pick'em)",
+      "subtitle": "3 pts for exact score, 1 pt for correct outcome. Automatically locked at kick-off.",
+      "noMatches": "No scheduled matches available for predictions.",
+      "locked": "Locked",
+      "savePrediction": "Save",
+      "predictionSaved": "Prediction saved.",
+      "mvpTitle": "Man of the Match (MVP) Vote",
+      "mvpSubtitle": "Open during the final 10 minutes of play and up to 15 minutes after full time.",
+      "mvpOpen": "Voting open",
+      "mvpClosed": "Voting closed",
+      "selectMvpMatch": "Select match",
+      "voteButton": "Vote",
+      "mvpVoteSaved": "MVP vote recorded!",
+      "mvpEmpty": "No players available for this match.",
+      "leaderboardTitle": "Pick'em Leaderboard",
+      "leaderboardCaption": "Pick'em leaderboard computed via PostgreSQL Window Functions",
+      "leaderboardEmpty": "No predictions recorded for this tournament yet.",
+      "leaderboardSearch": "Search predictor…",
+      "colRank": "#",
+      "colPlayer": "Participant",
+      "colPoints": "Pts",
+      "colExact": "Exact",
+      "colOutcome": "Result",
+      "colTotal": "Matches"
     }
   },
   "referee": {
