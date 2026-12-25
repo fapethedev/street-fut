@@ -85,6 +85,7 @@ export const JOB_QUEUES = {
   EVALUATE_DISCIPLINE: 'discipline.evaluate-match',
   DISPATCH_NOTIFICATION: 'notification.dispatch',
   GENERATE_MATCH_RECAP: 'ai.generate-match-recap',
+  BUILD_ARCHIVE: 'archive.build-bundle',
 } as const;
 
 export type JobQueueName = (typeof JOB_QUEUES)[keyof typeof JOB_QUEUES];
@@ -196,3 +197,28 @@ export type AnalyticsIntent = (typeof ANALYTICS_INTENTS)[number];
 
 export const API_KEY_SCOPES = ['read', 'organizer'] as const;
 export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
+
+export const SEASON_STATUSES = ['ACTIVE', 'ARCHIVED'] as const;
+export type SeasonStatus = (typeof SEASON_STATUSES)[number];
+
+export const ARCHIVE_SCOPES = ['TOURNAMENT', 'SEASON'] as const;
+export type ArchiveScope = (typeof ARCHIVE_SCOPES)[number];
+
+export const ARCHIVE_STATUSES = ['PENDING', 'READY', 'FAILED'] as const;
+export type ArchiveStatus = (typeof ARCHIVE_STATUSES)[number];
+
+export const IMPORT_TARGETS = [
+  'TEAMS',
+  'PLAYERS',
+  'TEAMS_AND_PLAYERS',
+] as const;
+export type ImportTarget = (typeof IMPORT_TARGETS)[number];
+
+export const IMPORT_FORMATS = ['CSV', 'XLSX'] as const;
+export type ImportFormat = (typeof IMPORT_FORMATS)[number];
+
+export const IMPORT_MODES = ['CREATE_ONLY', 'UPSERT'] as const;
+export type ImportMode = (typeof IMPORT_MODES)[number];
+
+export const IMPORT_ROW_STATUSES = ['VALID', 'DUPLICATE', 'ERROR'] as const;
+export type ImportRowStatus = (typeof IMPORT_ROW_STATUSES)[number];

@@ -20,6 +20,9 @@ export const organizationStatement = {
   notification: ['read', 'manage'],
   analytics: ['ask'],
   apiKey: ['read', 'create', 'revoke'],
+  season: ['create', 'read', 'update', 'archive'],
+  archive: ['create', 'read', 'download'],
+  bulkImport: ['preview', 'commit'],
 } as const;
 
 export const ac = createAccessControl(organizationStatement);
@@ -47,6 +50,9 @@ export const organizer = ac.newRole({
   notification: ['read', 'manage'],
   analytics: ['ask'],
   apiKey: ['read', 'create', 'revoke'],
+  season: ['create', 'read', 'update', 'archive'],
+  archive: ['create', 'read', 'download'],
+  bulkImport: ['preview', 'commit'],
 });
 
 export const referee = ac.newRole({

@@ -856,7 +856,67 @@
         "social": "Affiches sociales",
         "notifications": "Notifications",
         "analytics": "Analyste IA",
+        "import": "Import / Export",
         "audit": "Litiges & audit"
+      },
+      "import": {
+        "title": "Import / Export de masse (CSV & Excel)",
+        "subtitle": "Importez des centaines d'équipes et de joueurs avec prévisualisation d'erreurs Zod avant validation atomique.",
+        "downloadTemplateCsv": "Modèle CSV",
+        "downloadTemplateXlsx": "Modèle Excel",
+        "exportCsv": "Exporter CSV",
+        "exportXlsx": "Exporter Excel",
+        "targetLabel": "Contenu importé",
+        "targets": {
+          "TEAMS_AND_PLAYERS": "Équipes + joueurs",
+          "TEAMS": "Équipes uniquement",
+          "PLAYERS": "Joueurs uniquement"
+        },
+        "modeLabel": "Mode d'import",
+        "modes": {
+          "UPSERT": "Créer et mettre à jour",
+          "CREATE_ONLY": "Créer uniquement"
+        },
+        "dropzoneLabel": "Déposez un fichier CSV ou Excel (.xlsx) ici",
+        "dropzoneHint": "Délimiteurs , ou ; détectés automatiquement · max 5 Mo / 2 000 lignes",
+        "fileSelected": "Fichier chargé : {fileName}",
+        "chooseFile": "Choisir un fichier",
+        "noFileSelected": "Sélectionnez d'abord un fichier.",
+        "summary": {
+          "total": "{count} lignes",
+          "valid": "{count} valides",
+          "duplicates": "{count} doublons",
+          "errors": "{count} erreurs"
+        },
+        "mappingFields": {
+          "teamName": "Équipe",
+          "shortName": "Sigle",
+          "seed": "Tête de série",
+          "eloRating": "ELO",
+          "displayName": "Joueur",
+          "jerseyNumber": "N° maillot",
+          "licenseCode": "Licence",
+          "availabilityStatus": "Disponibilité"
+        },
+        "unmapped": "Non mappé",
+        "colRow": "Ligne",
+        "colStatus": "Statut",
+        "colTeam": "Équipe",
+        "colPlayer": "Joueur",
+        "colJersey": "Maillot",
+        "colErrors": "Erreurs / Détail",
+        "statuses": {
+          "VALID": "Valide",
+          "DUPLICATE": "Doublon",
+          "ERROR": "Erreur"
+        },
+        "previewCaption": "Prévisualisation de l'import",
+        "previewEmpty": "Aucune ligne à afficher.",
+        "previewSearch": "Filtrer les lignes…",
+        "skipInvalidLabel": "Ignorer les lignes invalides ou en doublon",
+        "commitButton": "Importer {count} ligne(s)",
+        "committing": "Import en cours…",
+        "commitSuccess": "Import terminé : {teamsCreated} équipe(s) créée(s), {teamsUpdated} mise(s) à jour, {playersCreated} joueur(s) créé(s), {playersUpdated} mis à jour ({rowsSkipped} ignorée(s))."
       },
       "teams": {
         "addTeamHeading": "Inscrire une équipe",

@@ -64,6 +64,13 @@
       "when": 1798203520409,
       "tag": "0008_fan_engagement_ai_apikeys",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798239377025,
+      "tag": "0009_seasons_and_archives",
+      "breakpoints": true
     }
   ]
 }
