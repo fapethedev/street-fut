@@ -507,21 +507,53 @@
     "captainSpace": {
       "metaTitle": "My Team — Street-Fut",
       "heading": "Captain Space",
-      "subtitle": "Manage your official squad roster, jersey numbers and PDF player licenses.",
+      "subtitle": "Manage your official squad roster, availability, matchday lineup and PDF licenses.",
       "empty": "No teams are assigned to you as captain in this organization yet.",
       "rosterTitle": "{team} Roster",
-      "openPortal": "Tournament portal"
+      "openPortal": "Tournament portal",
+      "lineupHeading": "Pre-Match Lineup Sheet",
+      "lineupMatchLabel": "Match to prepare",
+      "lineupNoMatch": "No scheduled matches for this team yet.",
+      "lineupSave": "Save lineup sheet",
+      "lineupSaving": "Saving…",
+      "lineupSaved": "Match lineup saved.",
+      "lineupCounts": "Starters: {starters}/{maxStarters} · Substitutes: {subs}/{maxSubs}",
+      "lineupRoles": {
+        "NONE": "Not selected",
+        "STARTER": "Starter",
+        "SUBSTITUTE": "Substitute"
+      },
+      "suspendedLocked": "Suspended ({count, plural, one {# match} other {# matches}}) — locked",
+      "availability": {
+        "AVAILABLE": "Available",
+        "INJURED": "Injured",
+        "UNAVAILABLE": "Unavailable",
+        "SUSPENDED": "Suspended"
+      },
+      "rsvp": {
+        "PENDING": "Pending",
+        "CONFIRMED": "Attending",
+        "DECLINED": "Absent"
+      }
     },
     "playerSpace": {
       "metaTitle": "Player Space — Street-Fut",
       "heading": "Player Space",
-      "subtitle": "Your official player card, competition stats and downloadable PDF license.",
+      "subtitle": "Your official player card, pre-match RSVP availability, suspensions and competition stats.",
       "empty": "No player record is linked to your account yet.",
       "goalsOrPoints": "Goals / Points",
       "assists": "Assists",
       "yellowCards": "Yellow cards",
       "redCards": "Red cards",
-      "viewPublicCard": "Public profile"
+      "viewPublicCard": "Public profile",
+      "availabilityLabel": "My availability",
+      "availabilitySaved": "Availability updated.",
+      "suspendedBanner": "You are suspended ({count, plural, one {# match remaining} other {# matches remaining}}) — only the disciplinary committee can lift it.",
+      "upcomingTitle": "Upcoming Matches & RSVP",
+      "upcomingEmpty": "No upcoming scheduled matches.",
+      "confirmRsvp": "Attending",
+      "declineRsvp": "Absent",
+      "rsvpSaved": "RSVP response saved."
     },
     "mediaSpace": {
       "metaTitle": "Media & Commentator Space — Street-Fut",

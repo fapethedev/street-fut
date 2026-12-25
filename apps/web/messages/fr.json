@@ -507,21 +507,53 @@
     "captainSpace": {
       "metaTitle": "Mon équipe — Street-Fut",
       "heading": "Espace Capitaine",
-      "subtitle": "Pilotez l'effectif officiel, les numéros de maillot et les licences PDF de vos équipes.",
+      "subtitle": "Pilotez l'effectif officiel, les disponibilités, la feuille de présence et les licences PDF.",
       "empty": "Aucune équipe ne vous est rattachée comme capitaine dans cette organisation.",
       "rosterTitle": "Effectif de {team}",
-      "openPortal": "Portail tournoi"
+      "openPortal": "Portail tournoi",
+      "lineupHeading": "Feuille de présence d'avant-match",
+      "lineupMatchLabel": "Match à préparer",
+      "lineupNoMatch": "Aucun match programmé pour cette équipe.",
+      "lineupSave": "Enregistrer la feuille de présence",
+      "lineupSaving": "Enregistrement…",
+      "lineupSaved": "Feuille de présence enregistrée.",
+      "lineupCounts": "Titulaires : {starters}/{maxStarters} · Remplaçants : {subs}/{maxSubs}",
+      "lineupRoles": {
+        "NONE": "Non retenu",
+        "STARTER": "Titulaire",
+        "SUBSTITUTE": "Remplaçant"
+      },
+      "suspendedLocked": "Suspendu ({count, plural, one {# match} other {# matchs}}) — sélection bloquée",
+      "availability": {
+        "AVAILABLE": "Disponible",
+        "INJURED": "Blessé",
+        "UNAVAILABLE": "Indisponible",
+        "SUSPENDED": "Suspendu"
+      },
+      "rsvp": {
+        "PENDING": "En attente",
+        "CONFIRMED": "Présent",
+        "DECLINED": "Absent"
+      }
     },
     "playerSpace": {
       "metaTitle": "Espace Joueur — Street-Fut",
       "heading": "Espace Joueur",
-      "subtitle": "Votre carte joueur officielle, vos statistiques de compétition et votre licence PDF.",
+      "subtitle": "Votre carte joueur officielle, vos disponibilités RSVP, vos suspensions et vos statistiques.",
       "empty": "Aucune fiche joueur n'est encore liée à votre compte utilisateur.",
       "goalsOrPoints": "Buts / Points",
       "assists": "Passes",
       "yellowCards": "Cartons jaunes",
       "redCards": "Cartons rouges",
-      "viewPublicCard": "Fiche publique"
+      "viewPublicCard": "Fiche publique",
+      "availabilityLabel": "Ma disponibilité",
+      "availabilitySaved": "Disponibilité mise à jour.",
+      "suspendedBanner": "Vous êtes suspendu ({count, plural, one {# match restant} other {# matchs restants}}) — seule la commission disciplinaire peut lever cette suspension.",
+      "upcomingTitle": "Prochains matchs & RSVP",
+      "upcomingEmpty": "Aucun match programmé à venir.",
+      "confirmRsvp": "Présent",
+      "declineRsvp": "Absent",
+      "rsvpSaved": "Réponse RSVP enregistrée."
     },
     "mediaSpace": {
       "metaTitle": "Espace Média & Commentateur — Street-Fut",
