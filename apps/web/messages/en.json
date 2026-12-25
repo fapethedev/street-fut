@@ -421,6 +421,26 @@
         "SUSPENDED": "Suspended"
       }
     },
+    "signatures": {
+      "title": "Official Tactile Signatures",
+      "subtitle": "Capture both captains' and the referee's signatures before exporting the certified PDF match sheet.",
+      "startRequired": "Start the match to unlock the tactile signature pad.",
+      "roles": {
+        "REFEREE": "Referee",
+        "HOME_CAPTAIN": "Home Capt.",
+        "AWAY_CAPTAIN": "Away Capt."
+      },
+      "signerNameLabel": "Signer full name",
+      "signerNamePlaceholder": "First and last name",
+      "clearButton": "Clear",
+      "saveButton": "Save signature",
+      "saving": "Saving…",
+      "signedBadge": "Signed",
+      "savedOffline": "Signature saved offline (auto-syncs when back online).",
+      "savedOnline": "Signature recorded with SHA-256 integrity hash.",
+      "emptyStroke": "Please draw a signature before saving.",
+      "hashLabel": "SHA-256"
+    },
     "pdf": {
       "title": "Official Match Sheet (PDF)",
       "description": "Generate and download the signed report in the active language ({locale}).",

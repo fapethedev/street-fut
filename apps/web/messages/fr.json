@@ -421,6 +421,26 @@
         "SUSPENDED": "Suspendu"
       }
     },
+    "signatures": {
+      "title": "Signatures tactiles officielles",
+      "subtitle": "Recueillez la signature des deux capitaines et de l'arbitre avant d'éditer la feuille PDF officielle.",
+      "startRequired": "Démarrez le match pour activer le pad de signature tactile.",
+      "roles": {
+        "REFEREE": "Arbitre",
+        "HOME_CAPTAIN": "Cap. domicile",
+        "AWAY_CAPTAIN": "Cap. extérieur"
+      },
+      "signerNameLabel": "Nom complet du signataire",
+      "signerNamePlaceholder": "Nom et prénom",
+      "clearButton": "Effacer",
+      "saveButton": "Valider la signature",
+      "saving": "Enregistrement…",
+      "signedBadge": "Signé",
+      "savedOffline": "Signature enregistrée hors-ligne (synchronisée au retour du réseau).",
+      "savedOnline": "Signature enregistrée avec empreinte SHA-256.",
+      "emptyStroke": "Dessinez une signature avant de valider.",
+      "hashLabel": "SHA-256"
+    },
     "pdf": {
       "title": "Feuille de match officielle (PDF)",
       "description": "Générez et téléchargez le rapport signé dans la langue active ({locale}).",

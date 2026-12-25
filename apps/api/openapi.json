@@ -3100,6 +3100,122 @@
         ]
       }
     },
+    "/api/matches/{id}/signatures": {
+      "get": {
+        "operationId": "listMatchSignatures",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchSignatureDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List digital signatures recorded on a match sheet",
+        "tags": [
+          "signatures"
+        ]
+      },
+      "post": {
+        "operationId": "recordMatchSignature",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "signerRole": {
+                    "type": "string",
+                    "enum": [
+                      "HOME_CAPTAIN",
+                      "AWAY_CAPTAIN",
+                      "REFEREE"
+                    ]
+                  },
+                  "signerName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "signatureDataUrl": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 400000
+                  }
+                },
+                "required": [
+                  "signerRole",
+                  "signerName",
+                  "signatureDataUrl"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchSignatureDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid PNG signature payload"
+          },
+          "403": {
+            "description": "Not authorized for this signer role"
+          },
+          "409": {
+            "description": "Match is still SCHEDULED"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Record a tactile PNG signature with SHA-256 score integrity hash on a match sheet",
+        "tags": [
+          "signatures"
+        ]
+      }
+    },
     "/api/tournaments/{tournamentId}/standings": {
       "get": {
         "operationId": "getTournamentStandings",
@@ -6442,6 +6558,53 @@
           "createdSuspensions",
           "advancedSuspensions",
           "alreadyEvaluated"
+        ]
+      },
+      "MatchSignatureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signerRole": {
+            "type": "string",
+            "enum": [
+              "HOME_CAPTAIN",
+              "AWAY_CAPTAIN",
+              "REFEREE"
+            ],
+            "example": "REFEREE"
+          },
+          "signerName": {
+            "type": "string",
+            "example": "Arbitre Central"
+          },
+          "signatureDataUrl": {
+            "type": "string",
+            "example": "data:image/png;base64,iVBOR..."
+          },
+          "scoreSha256": {
+            "type": "string",
+            "example": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "signerRole",
+          "signerName",
+          "signatureDataUrl",
+          "scoreSha256",
+          "signedAt"
         ]
       },
       "StandingEntryDto": {

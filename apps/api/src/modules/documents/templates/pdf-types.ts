@@ -1,9 +1,33 @@
-import type { AppLocale, MatchEventType, MatchStatus } from '@street-fut/shared';
+import type {
+  AppLocale,
+  LineupRole,
+  MatchEventType,
+  MatchStatus,
+  PlayerAvailabilityStatus,
+  SignatureRole,
+} from '@street-fut/shared';
 
 export interface PdfPlayerItem {
   id: string;
   displayName: string;
   jerseyNumber: number | null;
+  lineupRole?: LineupRole | null;
+}
+
+export interface PdfAbsenceItem {
+  displayName: string;
+  jerseyNumber: number | null;
+  teamName: string;
+  status: PlayerAvailabilityStatus;
+  reason: string | null;
+}
+
+export interface PdfSignatureItem {
+  signerRole: SignatureRole;
+  signerName: string;
+  signaturePng: Buffer;
+  scoreSha256: string;
+  signedAt: Date;
 }
 
 export interface MatchSheetPdfData {
@@ -42,6 +66,8 @@ export interface MatchSheetPdfData {
     reason: string | null;
     createdAt: Date;
   }>;
+  absences?: PdfAbsenceItem[];
+  signatures?: PdfSignatureItem[];
 }
 
 export interface PlayerLicensePdfData {

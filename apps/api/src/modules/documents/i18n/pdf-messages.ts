@@ -37,11 +37,16 @@ export interface PdfMessages {
     auditTitle: string;
     auditAction: string;
     auditReason: string;
+    absencesTitle: string;
+    noAbsences: string;
+    availabilityLabels: Record<'INJURED' | 'UNAVAILABLE' | 'SUSPENDED', string>;
     signaturesTitle: string;
     refereeSignature: string;
     homeCaptainSignature: string;
     awayCaptainSignature: string;
     signatureHint: string;
+    unsignedHint: string;
+    integrityHash: string;
   };
   playerLicense: {
     title: string;
@@ -150,11 +155,20 @@ export const PDF_MESSAGES: Record<AppLocale, PdfMessages> = {
       auditTitle: 'Journal des corrections post-clôture',
       auditAction: 'Action',
       auditReason: 'Motif',
+      absencesTitle: 'Joueurs blessés, indisponibles et suspendus',
+      noAbsences: 'Aucune absence ni suspension enregistrée.',
+      availabilityLabels: {
+        INJURED: 'Blessé',
+        UNAVAILABLE: 'Indisponible',
+        SUSPENDED: 'Suspendu',
+      },
       signaturesTitle: 'Validation & signatures officielles',
       refereeSignature: 'Arbitre principal',
       homeCaptainSignature: 'Capitaine domicile',
       awayCaptainSignature: 'Capitaine extérieur',
       signatureHint: 'Nom et signature',
+      unsignedHint: 'Non signé',
+      integrityHash: 'Empreinte SHA-256',
     },
     playerLicense: {
       title: 'Licence joueur officielle',
@@ -262,11 +276,20 @@ export const PDF_MESSAGES: Record<AppLocale, PdfMessages> = {
       auditTitle: 'Post-Closure Audit Log',
       auditAction: 'Action',
       auditReason: 'Reason',
+      absencesTitle: 'Injured, Unavailable & Suspended Players',
+      noAbsences: 'No absences or suspensions recorded.',
+      availabilityLabels: {
+        INJURED: 'Injured',
+        UNAVAILABLE: 'Unavailable',
+        SUSPENDED: 'Suspended',
+      },
       signaturesTitle: 'Official Verification & Signatures',
       refereeSignature: 'Main Referee',
       homeCaptainSignature: 'Home Captain',
       awayCaptainSignature: 'Away Captain',
       signatureHint: 'Name & signature',
+      unsignedHint: 'Unsigned',
+      integrityHash: 'SHA-256 Hash',
     },
     playerLicense: {
       title: 'Official Player License',
