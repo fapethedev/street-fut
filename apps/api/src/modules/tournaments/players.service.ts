@@ -19,6 +19,8 @@ function toPlayerDto(row: PlayerRow): PlayerDto {
     displayName: row.displayName,
     jerseyNumber: row.jerseyNumber,
     licenseCode: row.licenseCode,
+    availabilityStatus: row.availabilityStatus,
+    availabilityNote: row.availabilityNote,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -55,6 +57,8 @@ export class PlayersService {
       displayName: row.player.displayName,
       jerseyNumber: row.player.jerseyNumber,
       licenseCode: row.player.licenseCode,
+      availabilityStatus: row.player.availabilityStatus,
+      availabilityNote: row.player.availabilityNote,
       createdAt: row.player.createdAt.toISOString(),
       updatedAt: row.player.updatedAt.toISOString(),
       teamName: row.teamName,
@@ -68,6 +72,16 @@ export class PlayersService {
       assists: row.assists,
       yellowCards: row.yellowCards,
       redCards: row.redCards,
+      activeSuspensionMatchesRemaining: row.activeSuspensionMatchesRemaining,
+      upcomingMatches: row.upcomingMatches.map((m) => ({
+        matchId: m.matchId,
+        round: m.round,
+        leg: m.leg,
+        opponentName: m.opponentName,
+        scheduledAt: m.scheduledAt ? m.scheduledAt.toISOString() : null,
+        rsvpStatus: m.rsvpStatus,
+        rsvpNote: m.rsvpNote,
+      })),
     }));
   }
 

@@ -554,6 +554,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/{id}/lineups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve team lineups, RSVP statuses, availability and suspended players for a match */
+        get: operations["getMatchLineups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/rsvp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Confirm or decline pre-match attendance (player self, team captain, or organizer) */
+        put: operations["upsertMatchRsvp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/players/{id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update player availability status (INJURED/UNAVAILABLE/AVAILABLE; SUSPENDED reserved to organizers/discipline) */
+        patch: operations["updatePlayerAvailability"];
+        trace?: never;
+    };
+    "/api/matches/{id}/lineup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save match starters and substitutes for a team (strictly blocks SUSPENDED players with HTTP 409) */
+        put: operations["upsertMatchLineup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tournaments/{tournamentId}/standings": {
         parameters: {
             query?: never;
@@ -1197,6 +1265,24 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        PlayerUpcomingMatchDto: {
+            /** Format: uuid */
+            matchId: string;
+            /** @example 1 */
+            round: number;
+            /** @example 1 */
+            leg: number;
+            /** @example AS Bastille */
+            opponentName: string;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /**
+             * @example PENDING
+             * @enum {string}
+             */
+            rsvpStatus: "PENDING" | "CONFIRMED" | "DECLINED";
+            rsvpNote: string | null;
+        };
         MyPlayerProfileDto: {
             /** Format: uuid */
             id: string;
@@ -1209,6 +1295,12 @@ export interface components {
             jerseyNumber: number | null;
             /** @example LIC-2026-0042 */
             licenseCode: string | null;
+            /**
+             * @example AVAILABLE
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1241,6 +1333,9 @@ export interface components {
             yellowCards: number;
             /** @example 0 */
             redCards: number;
+            /** @example 0 */
+            activeSuspensionMatchesRemaining: number;
+            upcomingMatches: components["schemas"]["PlayerUpcomingMatchDto"][];
         };
         PlayerDto: {
             /** Format: uuid */
@@ -1254,6 +1349,12 @@ export interface components {
             jerseyNumber: number | null;
             /** @example LIC-2026-0042 */
             licenseCode: string | null;
+            /**
+             * @example AVAILABLE
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1490,6 +1591,78 @@ export interface components {
             reason: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        LineupPlayerDto: {
+            /** Format: uuid */
+            playerId: string;
+            /** Format: uuid */
+            teamId: string;
+            /** @example Karim Benali */
+            displayName: string;
+            /** @example 10 */
+            jerseyNumber: number | null;
+            /**
+             * @example AVAILABLE
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
+            /**
+             * @example CONFIRMED
+             * @enum {string}
+             */
+            rsvpStatus: "PENDING" | "CONFIRMED" | "DECLINED";
+            /** @enum {string|null} */
+            lineupRole: "STARTER" | "SUBSTITUTE" | null;
+            /** @example false */
+            isSuspended: boolean;
+            /** @example 0 */
+            suspensionMatchesRemaining: number;
+        };
+        TeamLineupDto: {
+            /** Format: uuid */
+            teamId: string;
+            /** @example FC Belleville */
+            teamName: string;
+            players: components["schemas"]["LineupPlayerDto"][];
+        };
+        MatchLineupsResponseDto: {
+            /** Format: uuid */
+            matchId: string;
+            /** @example 5 */
+            startersCount: number;
+            /** @example 3 */
+            maxSubstitutes: number;
+            homeTeam: components["schemas"]["TeamLineupDto"] | null;
+            awayTeam: components["schemas"]["TeamLineupDto"] | null;
+        };
+        MatchRsvpDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            /** Format: uuid */
+            playerId: string;
+            /**
+             * @example CONFIRMED
+             * @enum {string}
+             */
+            status: "PENDING" | "CONFIRMED" | "DECLINED";
+            note: string | null;
+            /** Format: date-time */
+            respondedAt: string;
+        };
+        PlayerAvailabilityResponseDto: {
+            /** Format: uuid */
+            playerId: string;
+            /**
+             * @example INJURED
+             * @enum {string}
+             */
+            availabilityStatus: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+            availabilityNote: string | null;
+            /** Format: date-time */
+            updatedAt: string;
         };
         StandingEntryDto: {
             /** @example 1 */
@@ -3129,6 +3302,163 @@ export interface operations {
             };
             /** @description Match not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMatchLineups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchLineupsResponseDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upsertMatchRsvp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    playerId?: string;
+                    /** @enum {string} */
+                    status: "PENDING" | "CONFIRMED" | "DECLINED";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRsvpDto"];
+                };
+            };
+            /** @description Not allowed to update this RSVP */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match is no longer SCHEDULED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePlayerAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "AVAILABLE" | "INJURED" | "UNAVAILABLE" | "SUSPENDED";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerAvailabilityResponseDto"];
+                };
+            };
+            /** @description Cannot update availability or lift active suspension */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upsertMatchLineup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    teamId: string;
+                    entries: {
+                        /** Format: uuid */
+                        playerId: string;
+                        /** @enum {string} */
+                        role: "STARTER" | "SUBSTITUTE";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchLineupsResponseDto"];
+                };
+            };
+            /** @description Invalid lineup or exceeds max count */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Suspended player selected or match already closed */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

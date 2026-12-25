@@ -1,10 +1,15 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 import {
+  COMMENTARY_KINDS,
   DOCUMENT_STATUSES,
   DOCUMENT_TYPES,
+  LINEUP_ROLES,
   LOCALES,
   MATCH_EVENT_TYPES,
   MATCH_STATUSES,
+  PLAYER_AVAILABILITY_STATUSES,
+  RSVP_STATUSES,
+  SIGNATURE_ROLES,
   SPORT_CATEGORIES,
   SPORT_VARIANTS,
   TOURNAMENT_FORMATS,
@@ -29,3 +34,11 @@ export const matchEventTypeEnum = pgEnum(
 );
 export const documentTypeEnum = pgEnum('document_type', DOCUMENT_TYPES);
 export const documentStatusEnum = pgEnum('document_status', DOCUMENT_STATUSES);
+export const playerAvailabilityStatusEnum = pgEnum(
+  'player_availability_status',
+  PLAYER_AVAILABILITY_STATUSES,
+);
+export const rsvpStatusEnum = pgEnum('rsvp_status', RSVP_STATUSES);
+export const lineupRoleEnum = pgEnum('lineup_role', LINEUP_ROLES);
+export const signatureRoleEnum = pgEnum('signature_role', SIGNATURE_ROLES);
+export const commentaryKindEnum = pgEnum('commentary_kind', COMMENTARY_KINDS);

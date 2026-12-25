@@ -12,6 +12,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MatchesModule } from './modules/matches/matches.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { RsvpModule } from './modules/rsvp/rsvp.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
 import { StandingsModule } from './modules/standings/standings.module.js';
 import { StorageModule } from './modules/storage/storage.module.js';
@@ -47,6 +48,7 @@ import { ObserveModule } from './observe.js';
     BrandingModule,
     TournamentsModule,
     MatchesModule,
+    RsvpModule,
     StandingsModule,
     RealtimeModule,
     DocumentsModule,

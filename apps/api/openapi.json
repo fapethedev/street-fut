@@ -2599,6 +2599,279 @@
         ]
       }
     },
+    "/api/matches/{id}/lineups": {
+      "get": {
+        "operationId": "getMatchLineups",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchLineupsResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found"
+          }
+        },
+        "summary": "Retrieve team lineups, RSVP statuses, availability and suspended players for a match",
+        "tags": [
+          "rsvp"
+        ]
+      }
+    },
+    "/api/matches/{id}/rsvp": {
+      "put": {
+        "operationId": "upsertMatchRsvp",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "playerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "CONFIRMED",
+                      "DECLINED"
+                    ]
+                  },
+                  "note": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRsvpDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to update this RSVP"
+          },
+          "409": {
+            "description": "Match is no longer SCHEDULED"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Confirm or decline pre-match attendance (player self, team captain, or organizer)",
+        "tags": [
+          "rsvp"
+        ]
+      }
+    },
+    "/api/players/{id}/availability": {
+      "patch": {
+        "operationId": "updatePlayerAvailability",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "AVAILABLE",
+                      "INJURED",
+                      "UNAVAILABLE",
+                      "SUSPENDED"
+                    ]
+                  },
+                  "note": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerAvailabilityResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cannot update availability or lift active suspension"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Update player availability status (INJURED/UNAVAILABLE/AVAILABLE; SUSPENDED reserved to organizers/discipline)",
+        "tags": [
+          "rsvp"
+        ]
+      }
+    },
+    "/api/matches/{id}/lineup": {
+      "put": {
+        "operationId": "upsertMatchLineup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "teamId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "entries": {
+                    "maxItems": 40,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "playerId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "STARTER",
+                            "SUBSTITUTE"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "playerId",
+                        "role"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "teamId",
+                  "entries"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchLineupsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid lineup or exceeds max count"
+          },
+          "409": {
+            "description": "Suspended player selected or match already closed"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Save match starters and substitutes for a team (strictly blocks SUSPENDED players with HTTP 409)",
+        "tags": [
+          "rsvp"
+        ]
+      }
+    },
     "/api/tournaments/{tournamentId}/standings": {
       "get": {
         "operationId": "getTournamentStandings",
@@ -4511,6 +4784,54 @@
           "updatedAt"
         ]
       },
+      "PlayerUpcomingMatchDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "type": "number",
+            "example": 1
+          },
+          "leg": {
+            "type": "number",
+            "example": 1
+          },
+          "opponentName": {
+            "type": "string",
+            "example": "AS Bastille"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "rsvpStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "DECLINED"
+            ],
+            "example": "PENDING"
+          },
+          "rsvpNote": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "matchId",
+          "round",
+          "leg",
+          "opponentName",
+          "scheduledAt",
+          "rsvpStatus",
+          "rsvpNote"
+        ]
+      },
       "MyPlayerProfileDto": {
         "type": "object",
         "properties": {
@@ -4539,6 +4860,20 @@
             "type": "string",
             "nullable": true,
             "example": "LIC-2026-0042"
+          },
+          "availabilityStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "INJURED",
+              "UNAVAILABLE",
+              "SUSPENDED"
+            ],
+            "example": "AVAILABLE"
+          },
+          "availabilityNote": {
+            "type": "string",
+            "nullable": true
           },
           "createdAt": {
             "type": "string",
@@ -4615,6 +4950,16 @@
           "redCards": {
             "type": "number",
             "example": 0
+          },
+          "activeSuspensionMatchesRemaining": {
+            "type": "number",
+            "example": 0
+          },
+          "upcomingMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerUpcomingMatchDto"
+            }
           }
         },
         "required": [
@@ -4624,6 +4969,8 @@
           "displayName",
           "jerseyNumber",
           "licenseCode",
+          "availabilityStatus",
+          "availabilityNote",
           "createdAt",
           "updatedAt",
           "teamName",
@@ -4636,7 +4983,9 @@
           "goalsOrPoints",
           "assists",
           "yellowCards",
-          "redCards"
+          "redCards",
+          "activeSuspensionMatchesRemaining",
+          "upcomingMatches"
         ]
       },
       "PlayerDto": {
@@ -4668,6 +5017,20 @@
             "nullable": true,
             "example": "LIC-2026-0042"
           },
+          "availabilityStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "INJURED",
+              "UNAVAILABLE",
+              "SUSPENDED"
+            ],
+            "example": "AVAILABLE"
+          },
+          "availabilityNote": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -4684,6 +5047,8 @@
           "displayName",
           "jerseyNumber",
           "licenseCode",
+          "availabilityStatus",
+          "availabilityNote",
           "createdAt",
           "updatedAt"
         ]
@@ -5448,6 +5813,220 @@
           "afterState",
           "reason",
           "createdAt"
+        ]
+      },
+      "LineupPlayerDto": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Karim Benali"
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true,
+            "example": 10
+          },
+          "availabilityStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "INJURED",
+              "UNAVAILABLE",
+              "SUSPENDED"
+            ],
+            "example": "AVAILABLE"
+          },
+          "availabilityNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "rsvpStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "DECLINED"
+            ],
+            "example": "CONFIRMED"
+          },
+          "lineupRole": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "STARTER",
+              "SUBSTITUTE"
+            ]
+          },
+          "isSuspended": {
+            "type": "boolean",
+            "example": false
+          },
+          "suspensionMatchesRemaining": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "playerId",
+          "teamId",
+          "displayName",
+          "jerseyNumber",
+          "availabilityStatus",
+          "availabilityNote",
+          "rsvpStatus",
+          "lineupRole",
+          "isSuspended",
+          "suspensionMatchesRemaining"
+        ]
+      },
+      "TeamLineupDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "FC Belleville"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayerDto"
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "teamName",
+          "players"
+        ]
+      },
+      "MatchLineupsResponseDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startersCount": {
+            "type": "number",
+            "example": 5
+          },
+          "maxSubstitutes": {
+            "type": "number",
+            "example": 3
+          },
+          "homeTeam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamLineupDto"
+              }
+            ]
+          },
+          "awayTeam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamLineupDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "matchId",
+          "startersCount",
+          "maxSubstitutes",
+          "homeTeam",
+          "awayTeam"
+        ]
+      },
+      "MatchRsvpDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "DECLINED"
+            ],
+            "example": "CONFIRMED"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "respondedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "playerId",
+          "status",
+          "note",
+          "respondedAt"
+        ]
+      },
+      "PlayerAvailabilityResponseDto": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "availabilityStatus": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "INJURED",
+              "UNAVAILABLE",
+              "SUSPENDED"
+            ],
+            "example": "INJURED"
+          },
+          "availabilityNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "playerId",
+          "availabilityStatus",
+          "availabilityNote",
+          "updatedAt"
         ]
       },
       "StandingEntryDto": {
