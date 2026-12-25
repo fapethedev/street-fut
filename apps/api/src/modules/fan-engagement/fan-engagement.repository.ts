@@ -14,7 +14,6 @@ import {
   matchMvpVotes,
   matchPredictions,
   players,
-  teams,
   tournaments,
 } from '../../database/schema/index.js';
 

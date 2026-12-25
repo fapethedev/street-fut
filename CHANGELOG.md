@@ -4,6 +4,30 @@ Toutes les évolutions notables de **Street-Fut** sont documentées dans ce fich
 
 ---
 
+## [1.4.0] — 2026-12-25
+
+Engagement spectateur en direct (**Pronostics Pick'em & vote Homme du Match MVP**), comptes-rendus IA bilingues générés par `pg-boss`, **analyste statistique en langage naturel** avec recherche sémantique vectorielle dans PostgreSQL 18 et **serveur MCP (`apps/mcp` avec `xmcp`)** sécurisé par des clés API Better Auth.
+
+### Nouvelles fonctionnalités
+
+- **Pronostics (Pick'em) & vote Homme du Match (`FanEngagementModule`)** :
+  - Nouvel onglet public **« Pronostics & MVP »** sur `/[locale]/tournaments/[slug]` : saisie des scores avant coup d'envoi (verrouillage automatique dès `LIVE` avec rejet `409 Conflict`), calcul automatique à la clôture et après correction (`3 pts` score exact, `1 pt` bonne issue, `0 pt` sinon), et **classement des pronostiqueurs** calculé par *Window Functions* SQL (`RANK()`, `DENSE_RANK()`).
+  - Vote **Homme du Match (MVP)** ouvert dès les 10 dernières minutes de la rencontre et jusqu'à 15 minutes après le coup de sifflet final, anti-doublon par compte ou empreinte anonyme (`409 Conflict`) et barres de résultats en direct via **SSE (`match.mvp_voted`)**.
+- **Comptes-rendus IA bilingues & analyste statistique (`AiModule`)** :
+  - Worker `pg-boss` **`ai.generate-match-recap`** générant automatiquement à la clôture un résumé journalistique **`fr` + `en`** (faits marquants : remontée au score, efficacité par période, buteur décisif, discipline, MVP) affiché dans l'onglet **« Direct Play-by-Play »**.
+  - **Analyste IA & Statistiques** dans la console organisateur (onglet **« Analyste IA »**) et `/[locale]/dashboard/media` : questions en langage naturel (`fr`/`en`) compilées vers 8 requêtes SQL paramétrées validées par Zod (**zéro SQL libre généré par LLM**) — dont *« Quelle équipe encaisse le plus de buts après la 75e minute ? »*, forme récente, discipline et menaces de suspension — complétées par une recherche cosinus sur vecteurs **384 dimensions** stockés dans `analytics_embeddings`.
+  - Fonctionnement **100 % hors-ligne sans clé IA payante** grâce à `DeterministicAiProvider` (défaut `AI_PROVIDER=deterministic`), avec adaptateurs REST natifs prêts pour **`gemini`**, **`openai`** et **`ollama`** (fallback automatique).
+- **Clés API Better Auth & serveur MCP (`@street-fut/mcp` avec `xmcp`)** :
+  - Intégration du plugin **`@better-auth/api-key`** (aligné sur `better-auth@1.7.32`), panneau **`ApiKeysPanel`** dans `/[locale]/dashboard/profile` et `/[locale]/dashboard/media` (affichage unique de la clé `sfk_*`, extrait JSON prêt à coller pour Claude Desktop / Cursor, révocation instantanée).
+  - Nouveau package monorepo **`apps/mcp`** bâti sur **`xmcp` 1.17.0** (transports Streamable HTTP **`:4200/mcp`** et **STDIO**) exposant **6 outils** typés via `@street-fut/shared` (`get-tournament-standings`, `get-team-form-summary`, `list-players-at-suspension-risk`, `prepare-match-broadcast-brief`, `ask-league-analytics`, `generate-tournament-schedule`).
+
+### Sécurité & Infrastructure
+
+- **Cloisonnement strict des clés API** : `enableSessionForAPIKeys: false`, clés `commentator` plafonnées à `scope: 'read'` (rejet `403` sur tout outil ou endpoint d'écriture), re-vérification en direct de l'appartenance active à l'organisation et révocation immédiate.
+- **Compatibilité PostgreSQL 18 de base** : conservation de l'image `docker.io/library/postgres:18.4` ; `analytics_embeddings.embedding` utilise temporairement `real[]` avec contrainte native `CHECK (cardinality(embedding) = 384)` et similarité cosinus SQL exacte (`unnest ... WITH ORDINALITY`), prêt à migrer vers `pgvector` `vector(384)` + HNSW dès disponibilité de l'image.
+
+---
+
 ## [1.3.0] — 2026-12-25
 
 Sponsors & partenaires (portail public, affiches sociales et pied de page PDF), générateur automatique d'affiches **`next/og` (Satori)**, billetterie événementielle avec **QR Code Ed25519 vérifiable hors-ligne** dans la PWA Serwist et **notifications multi-canaux** via `pg-boss` (Web Push VAPID & webhooks).
