@@ -13,6 +13,7 @@ import { DisciplineModule } from './modules/discipline/discipline.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { FanEngagementModule } from './modules/fan-engagement/fan-engagement.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { ImportExportModule } from './modules/import-export/import-export.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { MatchesModule } from './modules/matches/matches.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
@@ -64,6 +65,7 @@ import { ObserveModule } from './observe.js';
     NotificationsModule,
     FanEngagementModule,
     AiModule,
+    ImportExportModule,
     CommentaryModule,
     StandingsModule,
     RealtimeModule,

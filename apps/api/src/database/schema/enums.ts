@@ -1,6 +1,8 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 import {
   AI_PROVIDERS,
+  ARCHIVE_SCOPES,
+  ARCHIVE_STATUSES,
   CHECKIN_RESULTS,
   COMMENTARY_KINDS,
   DOCUMENT_STATUSES,
@@ -15,6 +17,7 @@ import {
   NOTIFICATION_EVENT_TYPES,
   PLAYER_AVAILABILITY_STATUSES,
   RSVP_STATUSES,
+  SEASON_STATUSES,
   SIGNATURE_ROLES,
   SPONSOR_TIERS,
   SPORT_CATEGORIES,
@@ -75,3 +78,6 @@ export const embeddingSourceTypeEnum = pgEnum(
   'embedding_source_type',
   EMBEDDING_SOURCE_TYPES,
 );
+export const seasonStatusEnum = pgEnum('season_status', SEASON_STATUSES);
+export const archiveScopeEnum = pgEnum('archive_scope', ARCHIVE_SCOPES);
+export const archiveStatusEnum = pgEnum('archive_status', ARCHIVE_STATUSES);

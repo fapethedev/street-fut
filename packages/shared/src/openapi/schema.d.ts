@@ -1259,6 +1259,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/{id}/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a localized CSV or Excel (.xlsx) bulk import template */
+        get: operations["downloadImportTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse CSV/XLSX payload, auto-map columns, validate rows via Zod, and flag duplicates without writing to DB */
+        post: operations["previewBulkImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atomically commit validated CSV/XLSX teams and players inside a single PostgreSQL transaction */
+        post: operations["commitBulkImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/export/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export tournament teams and players as CSV (formula-injection safe) or XLSX */
+        get: operations["exportTournamentRoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -2718,6 +2786,57 @@ export interface components {
             rows: Record<string, never>[];
             citations: components["schemas"]["AnalyticsCitationDto"][];
         };
+        BulkColumnMappingDto: {
+            teamName?: string;
+            shortName?: string;
+            seed?: string;
+            eloRating?: string;
+            displayName?: string;
+            jerseyNumber?: string;
+            licenseCode?: string;
+            availabilityStatus?: string;
+        };
+        BulkImportPreviewSummaryDto: {
+            totalRows: number;
+            validRows: number;
+            duplicateRows: number;
+            errorRows: number;
+            teamsDetected: number;
+            playersDetected: number;
+        };
+        BulkImportPreviewRowDto: {
+            /** @example 2 */
+            rowNumber: number;
+            /** @enum {string} */
+            status: "VALID" | "DUPLICATE" | "ERROR";
+            teamName?: string | null;
+            displayName?: string | null;
+            jerseyNumber?: number | null;
+            errors: string[];
+            raw: Record<string, never>;
+        };
+        BulkImportPreviewResponseDto: {
+            /** @enum {string} */
+            target: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+            /** @enum {string} */
+            format: "CSV" | "XLSX";
+            /** @enum {string} */
+            mode: "CREATE_ONLY" | "UPSERT";
+            headers: string[];
+            suggestedMapping: components["schemas"]["BulkColumnMappingDto"];
+            appliedMapping: components["schemas"]["BulkColumnMappingDto"];
+            summary: components["schemas"]["BulkImportPreviewSummaryDto"];
+            rows: components["schemas"]["BulkImportPreviewRowDto"][];
+        };
+        BulkImportCommitResponseDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            teamsCreated: number;
+            teamsUpdated: number;
+            playersCreated: number;
+            playersUpdated: number;
+            rowsSkipped: number;
+        };
         MatchCommentaryDto: {
             /** Format: uuid */
             id: string;
@@ -3363,6 +3482,7 @@ export interface operations {
                 format?: "LEAGUE" | "KNOCKOUT";
                 sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
                 sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+                seasonId?: string;
                 organizationId?: string;
                 search?: string;
                 sortBy?: "createdAt" | "name" | "status" | "startsAt";
@@ -3396,6 +3516,8 @@ export interface operations {
                 "application/json": {
                     name: string;
                     slug: string;
+                    /** Format: uuid */
+                    seasonId?: string | null;
                     description?: string | null;
                     /** @default football */
                     sportOrGame?: string;
@@ -3585,6 +3707,8 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     slug?: string;
+                    /** Format: uuid */
+                    seasonId?: string | null;
                     description?: string | null;
                     sportOrGame?: string;
                     /** @enum {string} */
@@ -5923,6 +6047,213 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyticsAskResponseDto"];
+                };
+            };
+        };
+    };
+    downloadImportTemplate: {
+        parameters: {
+            query?: {
+                target?: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+                format?: "CSV" | "XLSX";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Template file stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    previewBulkImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEAMS_AND_PLAYERS
+                     * @enum {string}
+                     */
+                    target?: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+                    /**
+                     * @default CSV
+                     * @enum {string}
+                     */
+                    format?: "CSV" | "XLSX";
+                    fileName: string;
+                    dataBase64: string;
+                    /**
+                     * @default UPSERT
+                     * @enum {string}
+                     */
+                    mode?: "CREATE_ONLY" | "UPSERT";
+                    /** @default false */
+                    skipInvalidRows?: boolean;
+                    columnMapping?: {
+                        teamName?: string;
+                        shortName?: string;
+                        seed?: string;
+                        eloRating?: string;
+                        displayName?: string;
+                        jerseyNumber?: string;
+                        licenseCode?: string;
+                        availabilityStatus?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportPreviewResponseDto"];
+                };
+            };
+            /** @description Invalid file or spreadsheet payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    commitBulkImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEAMS_AND_PLAYERS
+                     * @enum {string}
+                     */
+                    target?: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+                    /**
+                     * @default CSV
+                     * @enum {string}
+                     */
+                    format?: "CSV" | "XLSX";
+                    fileName: string;
+                    dataBase64: string;
+                    /**
+                     * @default UPSERT
+                     * @enum {string}
+                     */
+                    mode?: "CREATE_ONLY" | "UPSERT";
+                    /** @default false */
+                    skipInvalidRows?: boolean;
+                    columnMapping?: {
+                        teamName?: string;
+                        shortName?: string;
+                        seed?: string;
+                        eloRating?: string;
+                        displayName?: string;
+                        jerseyNumber?: string;
+                        licenseCode?: string;
+                        availabilityStatus?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportCommitResponseDto"];
+                };
+            };
+            /** @description Invalid rows present and skipInvalidRows is false */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportTournamentRoster: {
+        parameters: {
+            query?: {
+                format?: "CSV" | "XLSX";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Roster export file stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

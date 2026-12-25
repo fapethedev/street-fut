@@ -856,7 +856,67 @@
         "social": "Social Posters",
         "notifications": "Notifications",
         "analytics": "AI Analyst",
+        "import": "Import / Export",
         "audit": "Disputes & Audit"
+      },
+      "import": {
+        "title": "Bulk Import / Export (CSV & Excel)",
+        "subtitle": "Import hundreds of teams and players with Zod validation preview before an atomic database commit.",
+        "downloadTemplateCsv": "CSV template",
+        "downloadTemplateXlsx": "Excel template",
+        "exportCsv": "Export CSV",
+        "exportXlsx": "Export Excel",
+        "targetLabel": "Import target",
+        "targets": {
+          "TEAMS_AND_PLAYERS": "Teams + players",
+          "TEAMS": "Teams only",
+          "PLAYERS": "Players only"
+        },
+        "modeLabel": "Import mode",
+        "modes": {
+          "UPSERT": "Create and update",
+          "CREATE_ONLY": "Create only"
+        },
+        "dropzoneLabel": "Drop a CSV or Excel (.xlsx) file here",
+        "dropzoneHint": "Comma or semicolon delimiters auto-detected · max 5 MB / 2,000 rows",
+        "fileSelected": "Loaded file: {fileName}",
+        "chooseFile": "Choose a file",
+        "noFileSelected": "Select a file first.",
+        "summary": {
+          "total": "{count} rows",
+          "valid": "{count} valid",
+          "duplicates": "{count} duplicates",
+          "errors": "{count} errors"
+        },
+        "mappingFields": {
+          "teamName": "Team",
+          "shortName": "Short code",
+          "seed": "Seed",
+          "eloRating": "ELO",
+          "displayName": "Player",
+          "jerseyNumber": "Jersey #",
+          "licenseCode": "License",
+          "availabilityStatus": "Availability"
+        },
+        "unmapped": "Unmapped",
+        "colRow": "Row",
+        "colStatus": "Status",
+        "colTeam": "Team",
+        "colPlayer": "Player",
+        "colJersey": "Jersey",
+        "colErrors": "Errors / Details",
+        "statuses": {
+          "VALID": "Valid",
+          "DUPLICATE": "Duplicate",
+          "ERROR": "Error"
+        },
+        "previewCaption": "Import preview",
+        "previewEmpty": "No rows to display.",
+        "previewSearch": "Filter rows…",
+        "skipInvalidLabel": "Skip invalid or duplicate rows",
+        "commitButton": "Import {count} row(s)",
+        "committing": "Importing…",
+        "commitSuccess": "Import complete: {teamsCreated} team(s) created, {teamsUpdated} updated, {playersCreated} player(s) created, {playersUpdated} updated ({rowsSkipped} skipped)."
       },
       "teams": {
         "addTeamHeading": "Register a Team",

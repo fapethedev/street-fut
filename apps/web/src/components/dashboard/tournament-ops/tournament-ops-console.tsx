@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { AnalyticsAssistantPanel } from '@/components/dashboard/analytics-assistant-panel';
 import { SocialPosterStudio } from '@/components/social/social-poster-studio';
+import { BulkImportPanel } from './bulk-import-panel';
 import { DisciplinePanel } from './discipline-panel';
 import { DisputesAuditPanel } from './disputes-audit-panel';
 import { DocumentsCenterPanel } from './documents-center-panel';
@@ -29,6 +30,7 @@ type OpsTab =
   | 'social'
   | 'notifications'
   | 'analytics'
+  | 'import'
   | 'audit';
 
 interface TournamentOpsConsoleProps {
@@ -57,6 +59,7 @@ export function TournamentOpsConsole({
     'social',
     'notifications',
     'analytics',
+    'import',
     'audit',
   ];
 
@@ -172,6 +175,9 @@ export function TournamentOpsConsole({
             locale={locale}
             tournamentId={tournament.id}
           />
+        )}
+        {activeTab === 'import' && (
+          <BulkImportPanel locale={locale} tournamentId={tournament.id} />
         )}
         {activeTab === 'audit' && (
           <DisputesAuditPanel locale={locale} tournamentId={tournament.id} />
