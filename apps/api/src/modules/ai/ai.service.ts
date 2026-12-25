@@ -175,7 +175,19 @@ export class AiService {
     } else if (intent.intent === 'PLAYERS_AT_SUSPENSION_RISK') {
       if (input.tournamentId) {
         const risks = await this.getSuspensionRisks(input.tournamentId);
-        rows = risks.map((r) => ({ ...r }));
+        rows = risks.map((r) => ({
+          playerId: r.playerId,
+          displayName: r.displayName,
+          jerseyNumber: r.jerseyNumber,
+          teamId: r.teamId,
+          teamName: r.teamName,
+          yellowCards: r.yellowCards,
+          redCards: r.redCards,
+          yellowThreshold: r.yellowThreshold,
+          isCurrentlySuspended: r.isCurrentlySuspended,
+          matchesRemaining: r.matchesRemaining,
+          atRiskNextCard: r.atRiskNextCard,
+        }));
         answer = isFr
           ? `${risks.length} joueur(s) suspendu(s) ou sous menace directe de suspension.`
           : `${risks.length} player(s) suspended or one card away from suspension.`;
