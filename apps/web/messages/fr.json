@@ -633,6 +633,30 @@
       "feedEmpty": "Aucun commentaire éditorial publié sur ce match.",
       "backToMedia": "Retour à l'espace média"
     },
+    "socialStudio": {
+      "title": "Studio d'affiches sociales (next/og)",
+      "subtitle": "Générez à la volée des visuels aux couleurs de l'organisation avec logos partenaires prêts pour WhatsApp, X ou Instagram.",
+      "templateLabel": "Modèle d'affiche",
+      "formatLabel": "Format",
+      "languageLabel": "Langue du visuel",
+      "matchLabel": "Rencontre",
+      "templates": {
+        "standings": "Classement du jour",
+        "top-scorer": "Meilleurs buteurs",
+        "matchday": "Annonce Jour de match",
+        "final-score": "Score final"
+      },
+      "formats": {
+        "16:9": "Paysage 16:9 (X / WhatsApp)",
+        "1:1": "Carré 1:1 (Instagram)",
+        "9:16": "Story 9:16 (Vertical)"
+      },
+      "downloadPng": "Télécharger le PNG",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "share": "Partager",
+      "noMatches": "Générez d'abord un calendrier pour créer des affiches de match."
+    },
     "adminSpace": {
       "metaTitle": "Super-Administration — Street-Fut",
       "heading": "Console Super-Admin Plateforme",
@@ -725,6 +749,7 @@
         "documents": "Documents PDF",
         "discipline": "Discipline & suspensions",
         "sponsors": "Sponsors & partenaires",
+        "social": "Affiches sociales",
         "audit": "Litiges & audit"
       },
       "teams": {
