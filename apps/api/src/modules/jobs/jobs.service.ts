@@ -71,6 +71,7 @@ export class JobsService
       JOB_QUEUES.EVALUATE_DISCIPLINE,
       JOB_QUEUES.DISPATCH_NOTIFICATION,
       JOB_QUEUES.GENERATE_MATCH_RECAP,
+      JOB_QUEUES.BUILD_ARCHIVE,
     ];
 
     for (const queue of queues) {

@@ -64,6 +64,7 @@ export function TournamentsManager({
   const sportCategoryId = useId();
   const sportVariantId = useId();
   const sportId = useId();
+  const seasonId = useId();
   const formatId = useId();
   const doubleRrId = useId();
 
@@ -88,6 +89,7 @@ export function TournamentsManager({
   const [sportVariant, setSportVariant] =
     useState<SportVariant>('football_5v5');
   const [sportOrGame, setSportOrGame] = useState('Football 5v5');
+  const [selectedSeasonId, setSelectedSeasonId] = useState<string>('');
   const [tournamentFormat, setTournamentFormat] =
     useState<TournamentFormat>('LEAGUE');
   const [isDoubleRoundRobin, setIsDoubleRoundRobin] = useState(false);
@@ -150,6 +152,16 @@ export function TournamentsManager({
     },
   });
 
+  const seasonsQuery = useQuery({
+    queryKey: ['org-seasons', organizationId],
+    queryFn: async () => {
+      const api = createBrowserApiClient(locale);
+      const { data, response } = await api.GET('/api/seasons');
+      if (!response.ok || !data) return [];
+      return data;
+    },
+  });
+
   const createMutation = useMutation({
     mutationFn: async () => {
       const api = createBrowserApiClient(locale);
@@ -161,6 +173,7 @@ export function TournamentsManager({
           body: {
             name: name.trim(),
             slug: resolvedSlug,
+            seasonId: selectedSeasonId || null,
             sportOrGame: sportOrGame.trim() || activePreset.labelFr,
             sportCategory,
             sportVariant,
@@ -184,6 +197,7 @@ export function TournamentsManager({
       setName('');
       setSlug('');
       setSlugTouched(false);
+      setSelectedSeasonId('');
       setIsDoubleRoundRobin(false);
       setError(null);
       setNotice(t('createdNotice'));
@@ -436,6 +450,25 @@ export function TournamentsManager({
                   placeholder={t('sportPlaceholder')}
                 />
               </div>
+
+              {(seasonsQuery.data ?? []).length > 0 && (
+                <div className="space-y-1.5">
+                  <Label htmlFor={seasonId}>{t('seasonLabel')}</Label>
+                  <select
+                    id={seasonId}
+                    value={selectedSeasonId}
+                    onChange={(e) => setSelectedSeasonId(e.target.value)}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">{t('noSeason')}</option>
+                    {(seasonsQuery.data ?? []).map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/80 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
