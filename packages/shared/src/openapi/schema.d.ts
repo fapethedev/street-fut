@@ -38,6 +38,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/internal/jobs/drain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Drain pending pg-boss jobs (Vercel Cron GET handler) */
+        get: operations["drainJobsGet"];
+        put?: never;
+        /** Drain pending pg-boss jobs (POST trigger) */
+        post: operations["drainJobsPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth-context/me": {
         parameters: {
             query?: never;
@@ -1259,25 +1277,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/matches/{id}/commentary": {
+    "/api/tournaments/{id}/import/template": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List editorial Play-by-Play commentary and field photos for a match */
-        get: operations["listMatchCommentary"];
+        /** Download a localized CSV or Excel (.xlsx) bulk import template */
+        get: operations["downloadImportTemplate"];
         put?: never;
-        /** Publish an editorial Play-by-Play update (comment, tactical sub, highlight or photo) to SSE live stream */
-        post: operations["postMatchCommentary"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/matches/{id}/commentary/{commentaryId}": {
+    "/api/tournaments/{id}/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse CSV/XLSX payload, auto-map columns, validate rows via Zod, and flag duplicates without writing to DB */
+        post: operations["previewBulkImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/import/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atomically commit validated CSV/XLSX teams and players inside a single PostgreSQL transaction */
+        post: operations["commitBulkImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{id}/export/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export tournament teams and players as CSV (formula-injection safe) or XLSX */
+        get: operations["exportTournamentRoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List seasons for the active organization with tournament counts */
+        get: operations["listSeasons"];
+        put?: never;
+        /** Create an active season inside the active organization */
+        post: operations["createSeason"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/seasons/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1287,8 +1373,60 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Delete an editorial Play-by-Play entry */
-        delete: operations["deleteMatchCommentary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update or archive a season (optionally archiving linked tournaments) */
+        patch: operations["updateSeason"];
+        trace?: never;
+    };
+    "/api/tournaments/{id}/clone-rosters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clone teams and players from another tournament in the same organization (resets availability to AVAILABLE, optional ELO carry-over) */
+        post: operations["cloneTournamentRosters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/archives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List generated and pending ZIP archives (metadata only) */
+        get: operations["listSeasonArchives"];
+        put?: never;
+        /** Queue a pg-boss job building a complete ZIP archive (manifest, JSON snapshot, CSV, XLSX and official PDFs) */
+        post: operations["requestSeasonArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/archives/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a READY season or tournament ZIP archive bundle */
+        get: operations["downloadSeasonArchive"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1357,6 +1495,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/commentary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List editorial Play-by-Play commentary and field photos for a match */
+        get: operations["listMatchCommentary"];
+        put?: never;
+        /** Publish an editorial Play-by-Play update (comment, tactical sub, highlight or photo) to SSE live stream */
+        post: operations["postMatchCommentary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/commentary/{commentaryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an editorial Play-by-Play entry */
+        delete: operations["deleteMatchCommentary"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1795,6 +1968,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             organizationId: string;
+            /** Format: uuid */
+            seasonId: string | null;
             /** @example Street-Fut Summer Cup */
             name: string;
             /** @example street-fut-summer-cup */
@@ -1871,6 +2046,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             organizationId: string;
+            /** Format: uuid */
+            seasonId: string | null;
             /** @example Street-Fut Summer Cup */
             name: string;
             /** @example street-fut-summer-cup */
@@ -2718,29 +2895,114 @@ export interface components {
             rows: Record<string, never>[];
             citations: components["schemas"]["AnalyticsCitationDto"][];
         };
-        MatchCommentaryDto: {
+        BulkColumnMappingDto: {
+            teamName?: string;
+            shortName?: string;
+            seed?: string;
+            eloRating?: string;
+            displayName?: string;
+            jerseyNumber?: string;
+            licenseCode?: string;
+            availabilityStatus?: string;
+        };
+        BulkImportPreviewSummaryDto: {
+            totalRows: number;
+            validRows: number;
+            duplicateRows: number;
+            errorRows: number;
+            teamsDetected: number;
+            playersDetected: number;
+        };
+        BulkImportPreviewRowDto: {
+            /** @example 2 */
+            rowNumber: number;
+            /** @enum {string} */
+            status: "VALID" | "DUPLICATE" | "ERROR";
+            teamName?: string | null;
+            displayName?: string | null;
+            jerseyNumber?: number | null;
+            errors: string[];
+            raw: Record<string, never>;
+        };
+        BulkImportPreviewResponseDto: {
+            /** @enum {string} */
+            target: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+            /** @enum {string} */
+            format: "CSV" | "XLSX";
+            /** @enum {string} */
+            mode: "CREATE_ONLY" | "UPSERT";
+            headers: string[];
+            suggestedMapping: components["schemas"]["BulkColumnMappingDto"];
+            appliedMapping: components["schemas"]["BulkColumnMappingDto"];
+            summary: components["schemas"]["BulkImportPreviewSummaryDto"];
+            rows: components["schemas"]["BulkImportPreviewRowDto"][];
+        };
+        BulkImportCommitResponseDto: {
+            /** Format: uuid */
+            tournamentId: string;
+            teamsCreated: number;
+            teamsUpdated: number;
+            playersCreated: number;
+            playersUpdated: number;
+            rowsSkipped: number;
+        };
+        SeasonDto: {
             /** Format: uuid */
             id: string;
-            /** Format: uuid */
-            matchId: string;
-            authorUserId: string;
-            /** @example Média Terrain */
-            authorName: string;
-            /**
-             * @example TEXT
-             * @enum {string}
-             */
-            kind: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
-            /** @example Superbe action collective côté gauche ! */
-            content: string;
-            /** @example 14 */
-            minute: number | null;
-            /** Format: uuid */
-            mediaAssetId: string | null;
-            /** @example /api/media/... */
-            photoUrl: string | null;
+            organizationId: string;
+            name: string;
+            slug: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "ARCHIVED";
+            /** Format: date-time */
+            startsAt?: string | null;
+            /** Format: date-time */
+            endsAt?: string | null;
+            /** Format: date-time */
+            archivedAt?: string | null;
+            tournamentsCount: number;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CloneRostersResponseDto: {
+            /** Format: uuid */
+            sourceTournamentId: string;
+            /** Format: uuid */
+            targetTournamentId: string;
+            teamsCloned: number;
+            teamsSkipped: number;
+            playersCloned: number;
+            preserveElo: boolean;
+        };
+        SeasonArchiveDto: {
+            /** Format: uuid */
+            id: string;
+            organizationId: string;
+            /** Format: uuid */
+            seasonId?: string | null;
+            /** Format: uuid */
+            tournamentId?: string | null;
+            /** @enum {string} */
+            scope: "TOURNAMENT" | "SEASON";
+            /** @enum {string} */
+            locale: "fr" | "en";
+            /** @enum {string} */
+            status: "PENDING" | "READY" | "FAILED";
+            fileName: string;
+            mimeType: string;
+            sizeBytes: number;
+            storageDriver: string;
+            sha256?: string | null;
+            summarySnapshot?: Record<string, never> | null;
+            errorMessage?: string | null;
+            /** Format: date-time */
+            generatedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         StandingEntryDto: {
             /** @example 1 */
@@ -2891,6 +3153,30 @@ export interface components {
             format: "LEAGUE" | "KNOCKOUT";
             rounds: components["schemas"]["BracketRoundDto"][];
         };
+        MatchCommentaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            matchId: string;
+            authorUserId: string;
+            /** @example Média Terrain */
+            authorName: string;
+            /**
+             * @example TEXT
+             * @enum {string}
+             */
+            kind: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
+            /** @example Superbe action collective côté gauche ! */
+            content: string;
+            /** @example 14 */
+            minute: number | null;
+            /** Format: uuid */
+            mediaAssetId: string | null;
+            /** @example /api/media/... */
+            photoUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         DocumentDto: {
             /** Format: uuid */
             id: string;
@@ -3000,6 +3286,40 @@ export interface operations {
             };
             /** @description Media asset not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    drainJobsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    drainJobsPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3363,6 +3683,7 @@ export interface operations {
                 format?: "LEAGUE" | "KNOCKOUT";
                 sportCategory?: "FOOTBALL" | "BASKETBALL" | "VOLLEYBALL" | "HANDBALL";
                 sportVariant?: "football_11v11" | "futsal" | "beach_soccer" | "super_7" | "football_5v5" | "basketball_5v5" | "basketball_3v3" | "basketball_1v1" | "beach_volley" | "soft_volley" | "snow_volley" | "handball_7v7" | "beach_hand" | "handball_4v4" | "handball_11v11";
+                seasonId?: string;
                 organizationId?: string;
                 search?: string;
                 sortBy?: "createdAt" | "name" | "status" | "startsAt";
@@ -3396,6 +3717,8 @@ export interface operations {
                 "application/json": {
                     name: string;
                     slug: string;
+                    /** Format: uuid */
+                    seasonId?: string | null;
                     description?: string | null;
                     /** @default football */
                     sportOrGame?: string;
@@ -3585,6 +3908,8 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     slug?: string;
+                    /** Format: uuid */
+                    seasonId?: string | null;
                     description?: string | null;
                     sportOrGame?: string;
                     /** @enum {string} */
@@ -5927,10 +6252,15 @@ export interface operations {
             };
         };
     };
-    listMatchCommentary: {
+    downloadImportTemplate: {
         parameters: {
-            query?: never;
-            header?: never;
+            query?: {
+                target?: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+                format?: "CSV" | "XLSX";
+            };
+            header: {
+                "accept-language": string;
+            };
             path: {
                 id: string;
             };
@@ -5938,17 +6268,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Template file stream */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MatchCommentaryDto"][];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };
     };
-    postMatchCommentary: {
+    previewBulkImport: {
         parameters: {
             query?: never;
             header?: never;
@@ -5961,14 +6293,207 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @default TEXT
+                     * @default TEAMS_AND_PLAYERS
                      * @enum {string}
                      */
-                    kind?: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
-                    content: string;
-                    minute?: number | null;
-                    /** Format: uuid */
-                    mediaAssetId?: string | null;
+                    target?: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+                    /**
+                     * @default CSV
+                     * @enum {string}
+                     */
+                    format?: "CSV" | "XLSX";
+                    fileName: string;
+                    dataBase64: string;
+                    /**
+                     * @default UPSERT
+                     * @enum {string}
+                     */
+                    mode?: "CREATE_ONLY" | "UPSERT";
+                    /** @default false */
+                    skipInvalidRows?: boolean;
+                    columnMapping?: {
+                        teamName?: string;
+                        shortName?: string;
+                        seed?: string;
+                        eloRating?: string;
+                        displayName?: string;
+                        jerseyNumber?: string;
+                        licenseCode?: string;
+                        availabilityStatus?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportPreviewResponseDto"];
+                };
+            };
+            /** @description Invalid file or spreadsheet payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    commitBulkImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEAMS_AND_PLAYERS
+                     * @enum {string}
+                     */
+                    target?: "TEAMS" | "PLAYERS" | "TEAMS_AND_PLAYERS";
+                    /**
+                     * @default CSV
+                     * @enum {string}
+                     */
+                    format?: "CSV" | "XLSX";
+                    fileName: string;
+                    dataBase64: string;
+                    /**
+                     * @default UPSERT
+                     * @enum {string}
+                     */
+                    mode?: "CREATE_ONLY" | "UPSERT";
+                    /** @default false */
+                    skipInvalidRows?: boolean;
+                    columnMapping?: {
+                        teamName?: string;
+                        shortName?: string;
+                        seed?: string;
+                        eloRating?: string;
+                        displayName?: string;
+                        jerseyNumber?: string;
+                        licenseCode?: string;
+                        availabilityStatus?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportCommitResponseDto"];
+                };
+            };
+            /** @description Invalid rows present and skipInvalidRows is false */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportTournamentRoster: {
+        parameters: {
+            query?: {
+                format?: "CSV" | "XLSX";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Roster export file stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    listSeasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonDto"][];
+                };
+            };
+        };
+    };
+    createSeason: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    slug: string;
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** Format: date-time */
+                    endsAt?: string | null;
                 };
             };
         };
@@ -5978,10 +6503,45 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MatchCommentaryDto"];
+                    "application/json": components["schemas"]["SeasonDto"];
                 };
             };
-            /** @description Match not found */
+        };
+    };
+    updateSeason: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    slug?: string;
+                    /** @enum {string} */
+                    status?: "ACTIVE" | "ARCHIVED";
+                    /** Format: date-time */
+                    startsAt?: string | null;
+                    /** Format: date-time */
+                    endsAt?: string | null;
+                    archiveLinkedTournaments?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonDto"];
+                };
+            };
+            /** @description Season not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5990,31 +6550,123 @@ export interface operations {
             };
         };
     };
-    deleteMatchCommentary: {
+    cloneTournamentRosters: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
-                commentaryId: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    sourceTournamentId: string;
+                    /** @default false */
+                    preserveElo?: boolean;
+                };
+            };
+        };
         responses: {
-            /** @description Commentary deleted */
-            204: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloneRostersResponseDto"];
+                };
+            };
+            /** @description Invalid source/target tournaments */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Not allowed to delete this entry */
+            /** @description Organizer role required */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listSeasonArchives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonArchiveDto"][];
+                };
+            };
+        };
+    };
+    requestSeasonArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "TOURNAMENT" | "SEASON";
+                    /** Format: uuid */
+                    tournamentId?: string;
+                    /** Format: uuid */
+                    seasonId?: string;
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonArchiveDto"];
+                };
+            };
+        };
+    };
+    downloadSeasonArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ZIP archive stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
             };
         };
     };
@@ -6125,6 +6777,97 @@ export interface operations {
             };
             /** @description Tournament not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCommentaryDto"][];
+                };
+            };
+        };
+    };
+    postMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEXT
+                     * @enum {string}
+                     */
+                    kind?: "TEXT" | "TACTICAL_SUB" | "PHOTO" | "HIGHLIGHT";
+                    content: string;
+                    minute?: number | null;
+                    /** Format: uuid */
+                    mediaAssetId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchCommentaryDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteMatchCommentary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Commentary deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not allowed to delete this entry */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

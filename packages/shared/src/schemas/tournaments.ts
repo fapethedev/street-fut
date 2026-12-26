@@ -27,6 +27,7 @@ export const createTournamentSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
     slug: tournamentSlugSchema,
+    seasonId: z.uuid().nullable().optional(),
     description: z.string().trim().max(2000).nullable().optional(),
     sportOrGame: z.string().trim().min(2).max(80).default('football'),
     sportCategory: sportCategorySchema.optional(),
@@ -55,6 +56,7 @@ export const updateTournamentSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
     slug: tournamentSlugSchema,
+    seasonId: z.uuid().nullable(),
     description: z.string().trim().max(2000).nullable(),
     sportOrGame: z.string().trim().min(2).max(80),
     sportCategory: sportCategorySchema,
@@ -93,6 +95,7 @@ export const listTournamentsQuerySchema = paginationQuerySchema.extend({
   format: tournamentFormatSchema.optional(),
   sportCategory: sportCategorySchema.optional(),
   sportVariant: sportVariantSchema.optional(),
+  seasonId: z.uuid().optional(),
   organizationId: z.string().trim().min(1).optional(),
   search: z.string().trim().min(1).max(100).optional(),
   sortBy: z.enum(TOURNAMENT_SORT_FIELDS).default('createdAt'),

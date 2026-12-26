@@ -32,6 +32,7 @@ import { AuthContextController } from './auth.controller.js';
             BETTER_AUTH_URL: config.get('BETTER_AUTH_URL', { infer: true }),
             WEB_APP_URL: config.get('WEB_APP_URL', { infer: true }),
             PORT: config.get('PORT', { infer: true }),
+            TRUSTED_ORIGINS: config.get('TRUSTED_ORIGINS', { infer: true }),
           },
           jobsService,
         }),

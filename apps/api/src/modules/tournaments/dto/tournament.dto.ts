@@ -119,6 +119,9 @@ export class TournamentDto {
   @ApiProperty()
   organizationId: string;
 
+  @ApiProperty({ nullable: true, type: String, format: 'uuid' })
+  seasonId: string | null;
+
   @ApiProperty({ example: 'Street-Fut Summer Cup' })
   name: string;
 

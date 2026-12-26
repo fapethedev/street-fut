@@ -105,6 +105,34 @@
         ]
       }
     },
+    "/api/internal/jobs/drain": {
+      "get": {
+        "operationId": "drainJobsGet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Drain pending pg-boss jobs (Vercel Cron GET handler)",
+        "tags": [
+          "internal"
+        ]
+      },
+      "post": {
+        "operationId": "drainJobsPost",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Drain pending pg-boss jobs (POST trigger)",
+        "tags": [
+          "internal"
+        ]
+      }
+    },
     "/api/auth-context/me": {
       "get": {
         "operationId": "getAuthContext",
@@ -660,6 +688,16 @@
             }
           },
           {
+            "name": "seasonId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
             "name": "organizationId",
             "required": false,
             "in": "query",
@@ -744,6 +782,12 @@
                     "minLength": 2,
                     "maxLength": 120,
                     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "seasonId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "description": {
                     "nullable": true,
@@ -1135,6 +1179,12 @@
                     "minLength": 2,
                     "maxLength": 120,
                     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "seasonId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "description": {
                     "nullable": true,
@@ -5385,6 +5435,967 @@
         ]
       }
     },
+    "/api/tournaments/{id}/import/template": {
+      "get": {
+        "operationId": "downloadImportTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "target",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "TEAMS_AND_PLAYERS",
+              "type": "string",
+              "enum": [
+                "TEAMS",
+                "PLAYERS",
+                "TEAMS_AND_PLAYERS"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "CSV",
+              "type": "string",
+              "enum": [
+                "CSV",
+                "XLSX"
+              ]
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Template file stream",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Download a localized CSV or Excel (.xlsx) bulk import template",
+        "tags": [
+          "import-export"
+        ]
+      }
+    },
+    "/api/tournaments/{id}/import/preview": {
+      "post": {
+        "operationId": "previewBulkImport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "default": "TEAMS_AND_PLAYERS",
+                    "type": "string",
+                    "enum": [
+                      "TEAMS",
+                      "PLAYERS",
+                      "TEAMS_AND_PLAYERS"
+                    ]
+                  },
+                  "format": {
+                    "default": "CSV",
+                    "type": "string",
+                    "enum": [
+                      "CSV",
+                      "XLSX"
+                    ]
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180
+                  },
+                  "dataBase64": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000000
+                  },
+                  "mode": {
+                    "default": "UPSERT",
+                    "type": "string",
+                    "enum": [
+                      "CREATE_ONLY",
+                      "UPSERT"
+                    ]
+                  },
+                  "skipInvalidRows": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "columnMapping": {
+                    "type": "object",
+                    "properties": {
+                      "teamName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "shortName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "seed": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "eloRating": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "displayName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "jerseyNumber": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "licenseCode": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "availabilityStatus": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "dataBase64"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportPreviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid file or spreadsheet payload"
+          },
+          "403": {
+            "description": "Organizer role required"
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Parse CSV/XLSX payload, auto-map columns, validate rows via Zod, and flag duplicates without writing to DB",
+        "tags": [
+          "import-export"
+        ]
+      }
+    },
+    "/api/tournaments/{id}/import/commit": {
+      "post": {
+        "operationId": "commitBulkImport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "default": "TEAMS_AND_PLAYERS",
+                    "type": "string",
+                    "enum": [
+                      "TEAMS",
+                      "PLAYERS",
+                      "TEAMS_AND_PLAYERS"
+                    ]
+                  },
+                  "format": {
+                    "default": "CSV",
+                    "type": "string",
+                    "enum": [
+                      "CSV",
+                      "XLSX"
+                    ]
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180
+                  },
+                  "dataBase64": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000000
+                  },
+                  "mode": {
+                    "default": "UPSERT",
+                    "type": "string",
+                    "enum": [
+                      "CREATE_ONLY",
+                      "UPSERT"
+                    ]
+                  },
+                  "skipInvalidRows": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "columnMapping": {
+                    "type": "object",
+                    "properties": {
+                      "teamName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "shortName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "seed": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "eloRating": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "displayName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "jerseyNumber": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "licenseCode": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "availabilityStatus": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "dataBase64"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportCommitResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid rows present and skipInvalidRows is false"
+          },
+          "403": {
+            "description": "Organizer role required"
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Atomically commit validated CSV/XLSX teams and players inside a single PostgreSQL transaction",
+        "tags": [
+          "import-export"
+        ]
+      }
+    },
+    "/api/tournaments/{id}/export/roster": {
+      "get": {
+        "operationId": "exportTournamentRoster",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "CSV",
+              "type": "string",
+              "enum": [
+                "CSV",
+                "XLSX"
+              ]
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Roster export file stream",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Export tournament teams and players as CSV (formula-injection safe) or XLSX",
+        "tags": [
+          "import-export"
+        ]
+      }
+    },
+    "/api/seasons": {
+      "get": {
+        "operationId": "listSeasons",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeasonDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List seasons for the active organization with tournament counts",
+        "tags": [
+          "seasons-archives"
+        ]
+      },
+      "post": {
+        "operationId": "createSeason",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "startsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "endsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "slug"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Create an active season inside the active organization",
+        "tags": [
+          "seasons-archives"
+        ]
+      }
+    },
+    "/api/seasons/{id}": {
+      "patch": {
+        "operationId": "updateSeason",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "ARCHIVED"
+                    ]
+                  },
+                  "startsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "endsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "archiveLinkedTournaments": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Season not found"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Update or archive a season (optionally archiving linked tournaments)",
+        "tags": [
+          "seasons-archives"
+        ]
+      }
+    },
+    "/api/tournaments/{id}/clone-rosters": {
+      "post": {
+        "operationId": "cloneTournamentRosters",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceTournamentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "preserveElo": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sourceTournamentId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneRostersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid source/target tournaments"
+          },
+          "403": {
+            "description": "Organizer role required"
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Clone teams and players from another tournament in the same organization (resets availability to AVAILABLE, optional ELO carry-over)",
+        "tags": [
+          "seasons-archives"
+        ]
+      }
+    },
+    "/api/archives": {
+      "get": {
+        "operationId": "listSeasonArchives",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeasonArchiveDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "List generated and pending ZIP archives (metadata only)",
+        "tags": [
+          "seasons-archives"
+        ]
+      },
+      "post": {
+        "operationId": "requestSeasonArchive",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "TOURNAMENT",
+                      "SEASON"
+                    ]
+                  },
+                  "tournamentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "seasonId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "locale": {
+                    "default": "fr",
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "scope"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonArchiveDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Queue a pg-boss job building a complete ZIP archive (manifest, JSON snapshot, CSV, XLSX and official PDFs)",
+        "tags": [
+          "seasons-archives"
+        ]
+      }
+    },
+    "/api/archives/{id}/download": {
+      "get": {
+        "operationId": "downloadSeasonArchive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ZIP archive stream",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "better-auth.session_token": []
+          }
+        ],
+        "summary": "Download a READY season or tournament ZIP archive bundle",
+        "tags": [
+          "seasons-archives"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/standings": {
+      "get": {
+        "operationId": "getTournamentStandings",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentStandingsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Compute tournament standings via PostgreSQL Window Functions including head-to-head tie-breakers",
+        "tags": [
+          "standings"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/top-scorers": {
+      "get": {
+        "operationId": "getTournamentTopScorers",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentTopScorersDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Rank top goal scorers and assist leaders via PostgreSQL DENSE_RANK()",
+        "tags": [
+          "standings"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/elo": {
+      "get": {
+        "operationId": "getTournamentEloRankings",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentEloRankingsDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Compute tournament ELO rankings and cumulative deltas via PostgreSQL Window Functions",
+        "tags": [
+          "standings"
+        ]
+      }
+    },
+    "/api/tournaments/{tournamentId}/bracket": {
+      "get": {
+        "operationId": "getTournamentBracket",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TournamentBracketDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tournament not found"
+          }
+        },
+        "summary": "Retrieve knockout bracket rounds, team seeds and match wiring",
+        "tags": [
+          "standings"
+        ]
+      }
+    },
     "/api/matches/{id}/commentary": {
       "get": {
         "operationId": "listMatchCommentary",
@@ -5543,161 +6554,6 @@
         "summary": "Delete an editorial Play-by-Play entry",
         "tags": [
           "commentary"
-        ]
-      }
-    },
-    "/api/tournaments/{tournamentId}/standings": {
-      "get": {
-        "operationId": "getTournamentStandings",
-        "parameters": [
-          {
-            "name": "tournamentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TournamentStandingsDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Tournament not found"
-          }
-        },
-        "summary": "Compute tournament standings via PostgreSQL Window Functions including head-to-head tie-breakers",
-        "tags": [
-          "standings"
-        ]
-      }
-    },
-    "/api/tournaments/{tournamentId}/top-scorers": {
-      "get": {
-        "operationId": "getTournamentTopScorers",
-        "parameters": [
-          {
-            "name": "tournamentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": 20,
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TournamentTopScorersDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Tournament not found"
-          }
-        },
-        "summary": "Rank top goal scorers and assist leaders via PostgreSQL DENSE_RANK()",
-        "tags": [
-          "standings"
-        ]
-      }
-    },
-    "/api/tournaments/{tournamentId}/elo": {
-      "get": {
-        "operationId": "getTournamentEloRankings",
-        "parameters": [
-          {
-            "name": "tournamentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TournamentEloRankingsDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Tournament not found"
-          }
-        },
-        "summary": "Compute tournament ELO rankings and cumulative deltas via PostgreSQL Window Functions",
-        "tags": [
-          "standings"
-        ]
-      }
-    },
-    "/api/tournaments/{tournamentId}/bracket": {
-      "get": {
-        "operationId": "getTournamentBracket",
-        "parameters": [
-          {
-            "name": "tournamentId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TournamentBracketDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Tournament not found"
-          }
-        },
-        "summary": "Retrieve knockout bracket rounds, team seeds and match wiring",
-        "tags": [
-          "standings"
         ]
       }
     },
@@ -7017,6 +7873,11 @@
           "organizationId": {
             "type": "string"
           },
+          "seasonId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
           "name": {
             "type": "string",
             "example": "Street-Fut Summer Cup"
@@ -7136,6 +7997,7 @@
         "required": [
           "id",
           "organizationId",
+          "seasonId",
           "name",
           "slug",
           "description",
@@ -7253,6 +8115,11 @@
           },
           "organizationId": {
             "type": "string"
+          },
+          "seasonId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
           },
           "name": {
             "type": "string",
@@ -7381,6 +8248,7 @@
         "required": [
           "id",
           "organizationId",
+          "seasonId",
           "name",
           "slug",
           "description",
@@ -10074,69 +10942,386 @@
           "citations"
         ]
       },
-      "MatchCommentaryDto": {
+      "BulkColumnMappingDto": {
+        "type": "object",
+        "properties": {
+          "teamName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "string"
+          },
+          "eloRating": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "jerseyNumber": {
+            "type": "string"
+          },
+          "licenseCode": {
+            "type": "string"
+          },
+          "availabilityStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "BulkImportPreviewSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalRows": {
+            "type": "number"
+          },
+          "validRows": {
+            "type": "number"
+          },
+          "duplicateRows": {
+            "type": "number"
+          },
+          "errorRows": {
+            "type": "number"
+          },
+          "teamsDetected": {
+            "type": "number"
+          },
+          "playersDetected": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalRows",
+          "validRows",
+          "duplicateRows",
+          "errorRows",
+          "teamsDetected",
+          "playersDetected"
+        ]
+      },
+      "BulkImportPreviewRowDto": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "number",
+            "example": 2
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VALID",
+              "DUPLICATE",
+              "ERROR"
+            ]
+          },
+          "teamName": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "jerseyNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "raw": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rowNumber",
+          "status",
+          "errors",
+          "raw"
+        ]
+      },
+      "BulkImportPreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "TEAMS",
+              "PLAYERS",
+              "TEAMS_AND_PLAYERS"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "CSV",
+              "XLSX"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CREATE_ONLY",
+              "UPSERT"
+            ]
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suggestedMapping": {
+            "$ref": "#/components/schemas/BulkColumnMappingDto"
+          },
+          "appliedMapping": {
+            "$ref": "#/components/schemas/BulkColumnMappingDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BulkImportPreviewSummaryDto"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkImportPreviewRowDto"
+            }
+          }
+        },
+        "required": [
+          "target",
+          "format",
+          "mode",
+          "headers",
+          "suggestedMapping",
+          "appliedMapping",
+          "summary",
+          "rows"
+        ]
+      },
+      "BulkImportCommitResponseDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamsCreated": {
+            "type": "number"
+          },
+          "teamsUpdated": {
+            "type": "number"
+          },
+          "playersCreated": {
+            "type": "number"
+          },
+          "playersUpdated": {
+            "type": "number"
+          },
+          "rowsSkipped": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tournamentId",
+          "teamsCreated",
+          "teamsUpdated",
+          "playersCreated",
+          "playersUpdated",
+          "rowsSkipped"
+        ]
+      },
+      "SeasonDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
           },
-          "matchId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "authorUserId": {
+          "organizationId": {
             "type": "string"
           },
-          "authorName": {
-            "type": "string",
-            "example": "Média Terrain"
+          "name": {
+            "type": "string"
           },
-          "kind": {
+          "slug": {
+            "type": "string"
+          },
+          "status": {
             "type": "string",
             "enum": [
-              "TEXT",
-              "TACTICAL_SUB",
-              "PHOTO",
-              "HIGHLIGHT"
-            ],
-            "example": "TEXT"
+              "ACTIVE",
+              "ARCHIVED"
+            ]
           },
-          "content": {
-            "type": "string",
-            "example": "Superbe action collective côté gauche !"
-          },
-          "minute": {
-            "type": "number",
-            "nullable": true,
-            "example": 14
-          },
-          "mediaAssetId": {
+          "startsAt": {
             "type": "string",
             "nullable": true,
-            "format": "uuid"
+            "format": "date-time"
           },
-          "photoUrl": {
+          "endsAt": {
             "type": "string",
             "nullable": true,
-            "example": "/api/media/..."
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "tournamentsCount": {
+            "type": "number"
           },
           "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
             "type": "string",
             "format": "date-time"
           }
         },
         "required": [
           "id",
-          "matchId",
-          "authorUserId",
-          "authorName",
-          "kind",
-          "content",
-          "minute",
-          "mediaAssetId",
-          "photoUrl",
-          "createdAt"
+          "organizationId",
+          "name",
+          "slug",
+          "status",
+          "tournamentsCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CloneRostersResponseDto": {
+        "type": "object",
+        "properties": {
+          "sourceTournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetTournamentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamsCloned": {
+            "type": "number"
+          },
+          "teamsSkipped": {
+            "type": "number"
+          },
+          "playersCloned": {
+            "type": "number"
+          },
+          "preserveElo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sourceTournamentId",
+          "targetTournamentId",
+          "teamsCloned",
+          "teamsSkipped",
+          "playersCloned",
+          "preserveElo"
+        ]
+      },
+      "SeasonArchiveDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "seasonId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "tournamentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "TOURNAMENT",
+              "SEASON"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "READY",
+              "FAILED"
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "storageDriver": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "nullable": true
+          },
+          "summarySnapshot": {
+            "type": "object",
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "organizationId",
+          "scope",
+          "locale",
+          "status",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "storageDriver",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "StandingEntryDto": {
@@ -10571,6 +11756,71 @@
           "tournamentId",
           "format",
           "rounds"
+        ]
+      },
+      "MatchCommentaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorUserId": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string",
+            "example": "Média Terrain"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "TACTICAL_SUB",
+              "PHOTO",
+              "HIGHLIGHT"
+            ],
+            "example": "TEXT"
+          },
+          "content": {
+            "type": "string",
+            "example": "Superbe action collective côté gauche !"
+          },
+          "minute": {
+            "type": "number",
+            "nullable": true,
+            "example": 14
+          },
+          "mediaAssetId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "/api/media/..."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "authorUserId",
+          "authorName",
+          "kind",
+          "content",
+          "minute",
+          "mediaAssetId",
+          "photoUrl",
+          "createdAt"
         ]
       },
       "DocumentDto": {

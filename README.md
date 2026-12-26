@@ -172,6 +172,18 @@ Le fichier [`.env.example`](.env.example) recense toutes les variables validées
 | `REVALIDATE_SECRET` | *(dev default)* | Secret de revalidation ciblée (`revalidateTag`) entre NestJS et Next.js |
 | `AI_PROVIDER` | `deterministic` | Fournisseur IA pour résumés & embeddings 384-dim (`deterministic`, `gemini`, `openai`, `ollama`) |
 | `MCP_PORT` | `4200` | Port HTTP Streamable du serveur MCP (`apps/mcp`, `/mcp`) |
+| `EMAIL_DRIVER` / `RESEND_API_KEY` | `auto` / *(optionnel)* | `auto` choisit **Resend** dès que `RESEND_API_KEY` est défini (prod Docker & Vercel), sinon SMTP (**Mailpit** en local) |
+| `DATABASE_DIRECT_URL` / `PG_SSL` | *(optionnel)* / `auto` | URL directe non poolée (migrations, `pg-boss`, `LISTEN/NOTIFY`) et mode TLS générique (`auto`/`true`/`false`) |
+| `STORAGE_DRIVER` / `BLOB_READ_WRITE_TOKEN` | `postgres` / *(optionnel)* | Stockage médias : `postgres` (`bytea`), `s3` (S3/R2/DO Spaces) ou `vercel-blob` |
+| `PGBOSS_MODE` / `CRON_SECRET` | `auto` / *(optionnel)* | `worker` (Docker/dev) ou `serverless` (Vercel Fluid Compute + Cron `/api/internal/jobs/drain`) |
+
+## Déploiement en production (3 modes)
+
+Consultez le guide complet [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md) couvrant **`web`**, **`api`** et **`mcp`** :
+
+1. **Mode 1 — Dockerfiles individuels** (`deploy/docker/{web,api,mcp}.Dockerfile`) : presets inclus pour **Railway**, **Fly.io**, **DigitalOcean App Platform** et **Dokploy (mode App)**.
+2. **Mode 2 — Docker Compose** ([`docker-compose.prod.yml`](docker-compose.prod.yml)) : prêt pour **Dokploy**, **Coolify**, **Portainer** et VPS Docker/Podman (profils optionnels `edge` Caddy TLS et `backup` `pg_dump`).
+3. **Mode 3 — 100 % Vercel** (`apps/{web,api,mcp}/vercel.json` + variante optionnelle **Vercel Services** [`deploy/vercel/services.vercel.json`](deploy/vercel/services.vercel.json)) : Next.js 16 + NestJS Fluid Compute + `xmcp build --vercel`, compatibles avec **Neon DB** / PostgreSQL managé, **Vercel Blob Storage** et **Resend**.
 
 ---
 
@@ -199,4 +211,4 @@ Le dépôt suit le standard **Agent Skills** pour garantir la cohérence archite
 - [x] **Phase 6 — Logistique Club (RSVP), Discipline Automatique, Signatures Tactiles & Live Ticker (`v1.2.0`)** : RSVP avant-match & feuilles de présence (`RsvpModule`, `/dashboard/player`, `/dashboard/captain`), moteur disciplinaire `pg-boss` & blocage HTTP `409` des joueurs suspendus (`DisciplineModule`), pad de signature tactile haute-DPI hors-ligne avec SHA-256 & injection PNG dans les PDF `@react-pdf/renderer` (`SignaturesModule`), console Play-by-Play média avec photos terrain (`/dashboard/media/match/[id]`) et flux public fusionné SSE (`CommentaryModule`).
 - [x] **Phase 7 — Sponsors, Affiches `next/og`, Billetterie QR Hors-Ligne & Notifications (`v1.3.0`)** : `SponsorsModule` avec bandeau partenaires sur le portail public, les cartes OG et les PDF officiels, 4 routes `next/og` Satori (`16:9` / `1:1` / `9:16`, `fr`/`en`) + Studio média, billetterie QR Ed25519 (`pass.pdf`, interface `PaymentProvider`, réclamation publique gratuite) avec scanner PWA hors-ligne `/dashboard/checkin/[tournamentId]` (`jsqr` + IndexedDB + synchro anti-doublon), et notifications multi-canaux `pg-boss` (Web Push VAPID dans Serwist, Discord, Telegram, WhatsApp, HMAC).
 - [x] **Phase 8 — Fan Engagement, IA Bilingue, Analytics & Serveur MCP (`v1.4.0`)** : pronostics Pick'em (verrouillage `LIVE`, scoring auto `3/1/0`, *Window Functions*) & vote Homme du Match MVP (SSE `match.mvp_voted`), worker `pg-boss` `ai.generate-match-recap` (`fr`/`en` + `DeterministicAiProvider` / Gemini / OpenAI / Ollama), analyste SQL encadré en langage naturel + similarité cosinus 384-dim dans PostgreSQL 18 (`real[]` prêt à migrer `pgvector`), clés API `@better-auth/api-key` scopées et serveur MCP `apps/mcp` (`xmcp` 1.17.0, 6 outils, HTTP `:4200/mcp` & STDIO).
-- [ ] **Phase 9 — Import/Export CSV/Excel, Archivage & Finitions Production** : importateur CSV/XLSX validé par Zod avec prévisualisation d'erreurs, archivage complet inter-saisons et audit final.
+- [x] **Phase 9 — Import/Export CSV/Excel, Archivage & Déploiement 3 Modes (`v1.5.0`)** : importateur CSV/XLSX (`read-excel-file` / `write-excel-file`, sans SheetJS) validé par Zod avec prévisualisation d'erreurs et commit atomique, export protégé anti-injection CSV, gestion des saisons & clonage inter-saisons (`/[locale]/dashboard/archives`), worker `pg-boss` d'archives ZIP (`fflate` : JSON + CSV + XLSX + PDF), **Resend** (prod Docker & Vercel) / Mailpit (dev), adaptateurs PostgreSQL SSL générique & Vercel Blob Storage, et **3 modes de déploiement** complets (`Dockerfiles`, `Docker Compose`, `100 % Vercel`).

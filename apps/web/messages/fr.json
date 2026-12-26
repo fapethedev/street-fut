@@ -546,6 +546,7 @@
     "sidebar": {
       "label": "Navigation de votre espace",
       "overview": "Vue d'ensemble",
+      "archives": "Saisons & archives",
       "referee": "Arbitrage",
       "captain": "Mon équipe",
       "player": "Espace joueur",
@@ -803,6 +804,8 @@
       "slugPlaceholder": "street-cup-ete-2026",
       "sportLabel": "Discipline / Jeu",
       "sportPlaceholder": "Football 5v5",
+      "seasonLabel": "Saison (optionnel)",
+      "noSeason": "Aucune saison",
       "sportCategoryLabel": "Sport",
       "sportVariantLabel": "Variante & règlement",
       "rulesPreview": "{starters} titulaires · barème {win}/{draw}/{loss} pts",
@@ -856,7 +859,67 @@
         "social": "Affiches sociales",
         "notifications": "Notifications",
         "analytics": "Analyste IA",
+        "import": "Import / Export",
         "audit": "Litiges & audit"
+      },
+      "import": {
+        "title": "Import / Export de masse (CSV & Excel)",
+        "subtitle": "Importez des centaines d'équipes et de joueurs avec prévisualisation d'erreurs Zod avant validation atomique.",
+        "downloadTemplateCsv": "Modèle CSV",
+        "downloadTemplateXlsx": "Modèle Excel",
+        "exportCsv": "Exporter CSV",
+        "exportXlsx": "Exporter Excel",
+        "targetLabel": "Contenu importé",
+        "targets": {
+          "TEAMS_AND_PLAYERS": "Équipes + joueurs",
+          "TEAMS": "Équipes uniquement",
+          "PLAYERS": "Joueurs uniquement"
+        },
+        "modeLabel": "Mode d'import",
+        "modes": {
+          "UPSERT": "Créer et mettre à jour",
+          "CREATE_ONLY": "Créer uniquement"
+        },
+        "dropzoneLabel": "Déposez un fichier CSV ou Excel (.xlsx) ici",
+        "dropzoneHint": "Délimiteurs , ou ; détectés automatiquement · max 5 Mo / 2 000 lignes",
+        "fileSelected": "Fichier chargé : {fileName}",
+        "chooseFile": "Choisir un fichier",
+        "noFileSelected": "Sélectionnez d'abord un fichier.",
+        "summary": {
+          "total": "{count} lignes",
+          "valid": "{count} valides",
+          "duplicates": "{count} doublons",
+          "errors": "{count} erreurs"
+        },
+        "mappingFields": {
+          "teamName": "Équipe",
+          "shortName": "Sigle",
+          "seed": "Tête de série",
+          "eloRating": "ELO",
+          "displayName": "Joueur",
+          "jerseyNumber": "N° maillot",
+          "licenseCode": "Licence",
+          "availabilityStatus": "Disponibilité"
+        },
+        "unmapped": "Non mappé",
+        "colRow": "Ligne",
+        "colStatus": "Statut",
+        "colTeam": "Équipe",
+        "colPlayer": "Joueur",
+        "colJersey": "Maillot",
+        "colErrors": "Erreurs / Détail",
+        "statuses": {
+          "VALID": "Valide",
+          "DUPLICATE": "Doublon",
+          "ERROR": "Erreur"
+        },
+        "previewCaption": "Prévisualisation de l'import",
+        "previewEmpty": "Aucune ligne à afficher.",
+        "previewSearch": "Filtrer les lignes…",
+        "skipInvalidLabel": "Ignorer les lignes invalides ou en doublon",
+        "commitButton": "Importer {count} ligne(s)",
+        "committing": "Import en cours…",
+        "commitSuccess": "Import terminé : {teamsCreated} équipe(s) créée(s), {teamsUpdated} mise(s) à jour, {playersCreated} joueur(s) créé(s), {playersUpdated} mis à jour ({rowsSkipped} ignorée(s))."
       },
       "teams": {
         "addTeamHeading": "Inscrire une équipe",
@@ -1058,6 +1121,54 @@
       "createdAt": "Créée le {date}",
       "expiresAt": "Expire le {date}",
       "revokeButton": "Révoquer"
+    },
+    "archivesSpace": {
+      "metaTitle": "Saisons & Archives — Street-Fut",
+      "heading": "Saisons & Archives inter-saisons",
+      "subtitle": "Organisez vos saisons, clonez vos effectifs d'une saison à l'autre et générez des archives ZIP complètes (JSON, CSV, Excel et PDF).",
+      "seasonsTitle": "Saisons de l'organisation",
+      "seasonsSubtitle": "Rattachez vos tournois à une saison et figez les éditions passées.",
+      "seasonNameLabel": "Nom de la saison",
+      "seasonNamePlaceholder": "Saison 2026-2027",
+      "seasonSlugLabel": "Slug",
+      "createSeasonButton": "Créer la saison",
+      "seasonsEmpty": "Aucune saison créée pour le moment.",
+      "seasonCreatedNotice": "Saison créée avec succès.",
+      "seasonArchivedNotice": "Saison et tournois liés archivés.",
+      "archiveSeasonButton": "Archiver la saison",
+      "tournamentsCount": "{count, plural, one {# tournoi} other {# tournois}}",
+      "seasonStatuses": {
+        "ACTIVE": "Active",
+        "ARCHIVED": "Archivée"
+      },
+      "cloneTitle": "Clonage d'effectifs inter-saisons",
+      "cloneSubtitle": "Copiez les équipes et joueurs vers un nouveau tournoi. Les disponibilités sont remises à Disponible automatiquement.",
+      "sourceTournamentLabel": "Tournoi source",
+      "targetTournamentLabel": "Tournoi cible",
+      "selectTournament": "Sélectionner un tournoi…",
+      "preserveEloLabel": "Conserver l'indice ELO final (sinon réinitialisé à 1000)",
+      "cloneButton": "Cloner les effectifs",
+      "cloning": "Clonage…",
+      "cloneSuccess": "Clonage terminé : {teamsCloned} équipe(s) et {playersCloned} joueur(s) copiés ({teamsSkipped} ignorée(s)).",
+      "archivesTitle": "Centre d'archives ZIP (pg-boss)",
+      "archivesSubtitle": "Chaque archive inclut manifest.json, snapshot.json, exports CSV/Excel et tous les PDF officiels prêts.",
+      "archiveScopeLabel": "Portée",
+      "archiveTargetLabel": "Cible à archiver",
+      "selectTarget": "Sélectionner…",
+      "generateArchiveButton": "Générer le ZIP",
+      "archiveQueuedNotice": "Génération d'archive placée dans la file pg-boss.",
+      "archivesEmpty": "Aucune archive générée pour le moment.",
+      "downloadZip": "Télécharger ZIP",
+      "refresh": "Actualiser",
+      "scopes": {
+        "TOURNAMENT": "Tournoi",
+        "SEASON": "Saison complète"
+      },
+      "archiveStatuses": {
+        "PENDING": "En préparation",
+        "READY": "Prête",
+        "FAILED": "Échec"
+      }
     }
   },
   "errors": {

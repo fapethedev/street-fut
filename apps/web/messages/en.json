@@ -546,6 +546,7 @@
     "sidebar": {
       "label": "Workspace navigation",
       "overview": "Overview",
+      "archives": "Seasons & Archives",
       "referee": "Refereeing",
       "captain": "My Team",
       "player": "Player Space",
@@ -803,6 +804,8 @@
       "slugPlaceholder": "summer-street-cup-2026",
       "sportLabel": "Sport / Game",
       "sportPlaceholder": "5v5 Football",
+      "seasonLabel": "Season (optional)",
+      "noSeason": "No season",
       "sportCategoryLabel": "Sport",
       "sportVariantLabel": "Variant & rules",
       "rulesPreview": "{starters} starters · {win}/{draw}/{loss} pts",
@@ -856,7 +859,67 @@
         "social": "Social Posters",
         "notifications": "Notifications",
         "analytics": "AI Analyst",
+        "import": "Import / Export",
         "audit": "Disputes & Audit"
+      },
+      "import": {
+        "title": "Bulk Import / Export (CSV & Excel)",
+        "subtitle": "Import hundreds of teams and players with Zod validation preview before an atomic database commit.",
+        "downloadTemplateCsv": "CSV template",
+        "downloadTemplateXlsx": "Excel template",
+        "exportCsv": "Export CSV",
+        "exportXlsx": "Export Excel",
+        "targetLabel": "Import target",
+        "targets": {
+          "TEAMS_AND_PLAYERS": "Teams + players",
+          "TEAMS": "Teams only",
+          "PLAYERS": "Players only"
+        },
+        "modeLabel": "Import mode",
+        "modes": {
+          "UPSERT": "Create and update",
+          "CREATE_ONLY": "Create only"
+        },
+        "dropzoneLabel": "Drop a CSV or Excel (.xlsx) file here",
+        "dropzoneHint": "Comma or semicolon delimiters auto-detected · max 5 MB / 2,000 rows",
+        "fileSelected": "Loaded file: {fileName}",
+        "chooseFile": "Choose a file",
+        "noFileSelected": "Select a file first.",
+        "summary": {
+          "total": "{count} rows",
+          "valid": "{count} valid",
+          "duplicates": "{count} duplicates",
+          "errors": "{count} errors"
+        },
+        "mappingFields": {
+          "teamName": "Team",
+          "shortName": "Short code",
+          "seed": "Seed",
+          "eloRating": "ELO",
+          "displayName": "Player",
+          "jerseyNumber": "Jersey #",
+          "licenseCode": "License",
+          "availabilityStatus": "Availability"
+        },
+        "unmapped": "Unmapped",
+        "colRow": "Row",
+        "colStatus": "Status",
+        "colTeam": "Team",
+        "colPlayer": "Player",
+        "colJersey": "Jersey",
+        "colErrors": "Errors / Details",
+        "statuses": {
+          "VALID": "Valid",
+          "DUPLICATE": "Duplicate",
+          "ERROR": "Error"
+        },
+        "previewCaption": "Import preview",
+        "previewEmpty": "No rows to display.",
+        "previewSearch": "Filter rows…",
+        "skipInvalidLabel": "Skip invalid or duplicate rows",
+        "commitButton": "Import {count} row(s)",
+        "committing": "Importing…",
+        "commitSuccess": "Import complete: {teamsCreated} team(s) created, {teamsUpdated} updated, {playersCreated} player(s) created, {playersUpdated} updated ({rowsSkipped} skipped)."
       },
       "teams": {
         "addTeamHeading": "Register a Team",
@@ -1058,6 +1121,54 @@
       "createdAt": "Created {date}",
       "expiresAt": "Expires {date}",
       "revokeButton": "Revoke"
+    },
+    "archivesSpace": {
+      "metaTitle": "Seasons & Archives — Street-Fut",
+      "heading": "Seasons & Inter-Season Archives",
+      "subtitle": "Organize seasons, clone rosters across seasons, and generate full ZIP archive bundles (JSON, CSV, Excel, and PDF).",
+      "seasonsTitle": "Organization Seasons",
+      "seasonsSubtitle": "Group tournaments by season and lock completed editions.",
+      "seasonNameLabel": "Season name",
+      "seasonNamePlaceholder": "Season 2026-2027",
+      "seasonSlugLabel": "Slug",
+      "createSeasonButton": "Create season",
+      "seasonsEmpty": "No seasons created yet.",
+      "seasonCreatedNotice": "Season created successfully.",
+      "seasonArchivedNotice": "Season and linked tournaments archived.",
+      "archiveSeasonButton": "Archive season",
+      "tournamentsCount": "{count, plural, one {# tournament} other {# tournaments}}",
+      "seasonStatuses": {
+        "ACTIVE": "Active",
+        "ARCHIVED": "Archived"
+      },
+      "cloneTitle": "Inter-Season Roster Cloning",
+      "cloneSubtitle": "Copy teams and players into a new tournament. Player availability is automatically reset to Available.",
+      "sourceTournamentLabel": "Source tournament",
+      "targetTournamentLabel": "Target tournament",
+      "selectTournament": "Select a tournament…",
+      "preserveEloLabel": "Keep final ELO rating (otherwise reset to 1000)",
+      "cloneButton": "Clone rosters",
+      "cloning": "Cloning…",
+      "cloneSuccess": "Cloning complete: {teamsCloned} team(s) and {playersCloned} player(s) copied ({teamsSkipped} skipped).",
+      "archivesTitle": "ZIP Archives Center (pg-boss)",
+      "archivesSubtitle": "Every bundle includes manifest.json, snapshot.json, CSV/Excel exports, and all ready official PDFs.",
+      "archiveScopeLabel": "Scope",
+      "archiveTargetLabel": "Target to archive",
+      "selectTarget": "Select…",
+      "generateArchiveButton": "Generate ZIP",
+      "archiveQueuedNotice": "Archive job queued in pg-boss.",
+      "archivesEmpty": "No archives generated yet.",
+      "downloadZip": "Download ZIP",
+      "refresh": "Refresh",
+      "scopes": {
+        "TOURNAMENT": "Tournament",
+        "SEASON": "Full season"
+      },
+      "archiveStatuses": {
+        "PENDING": "Building",
+        "READY": "Ready",
+        "FAILED": "Failed"
+      }
     }
   },
   "errors": {

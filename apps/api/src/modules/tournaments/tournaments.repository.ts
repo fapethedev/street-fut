@@ -49,6 +49,9 @@ export class TournamentsRepository {
     if (query.sportVariant) {
       conditions.push(eq(tournaments.sportVariant, query.sportVariant));
     }
+    if (query.seasonId) {
+      conditions.push(eq(tournaments.seasonId, query.seasonId));
+    }
     if (query.organizationId) {
       conditions.push(eq(tournaments.organizationId, query.organizationId));
     }
@@ -176,6 +179,7 @@ export class TournamentsRepository {
         .insert(tournaments)
         .values({
           organizationId,
+          seasonId: input.seasonId ?? null,
           name: input.name,
           slug: input.slug,
           description: input.description ?? null,
@@ -219,6 +223,7 @@ export class TournamentsRepository {
 
     if (input.name !== undefined) values.name = input.name;
     if (input.slug !== undefined) values.slug = input.slug;
+    if (input.seasonId !== undefined) values.seasonId = input.seasonId;
     if (input.description !== undefined) values.description = input.description;
     if (input.sportOrGame !== undefined) values.sportOrGame = input.sportOrGame;
 

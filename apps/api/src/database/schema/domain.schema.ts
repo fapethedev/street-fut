@@ -23,6 +23,8 @@ import { organization, user } from './auth.schema.js';
 import {
   aiProviderEnum,
   appLocaleEnum,
+  archiveScopeEnum,
+  archiveStatusEnum,
   checkinResultEnum,
   commentaryKindEnum,
   documentStatusEnum,
@@ -36,6 +38,7 @@ import {
   notificationEventTypeEnum,
   playerAvailabilityStatusEnum,
   rsvpStatusEnum,
+  seasonStatusEnum,
   signatureRoleEnum,
   sponsorTierEnum,
   sportCategoryEnum,
@@ -58,6 +61,38 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   },
 });
 
+export const seasons = pgTable(
+  'seasons',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    status: seasonStatusEnum('status').notNull().default('ACTIVE'),
+    startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }),
+    endsAt: timestamp('ends_at', { withTimezone: true, mode: 'date' }),
+    archivedAt: timestamp('archived_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('seasons_org_slug_uidx').on(t.organizationId, t.slug),
+    index('seasons_org_status_idx').on(t.organizationId, t.status),
+    check(
+      'seasons_dates_order_check',
+      sql`${t.endsAt} IS NULL OR ${t.startsAt} IS NULL OR ${t.endsAt} >= ${t.startsAt}`,
+    ),
+  ],
+);
+
 export const tournaments = pgTable(
   'tournaments',
   {
@@ -67,6 +102,9 @@ export const tournaments = pgTable(
     organizationId: text('organization_id')
       .notNull()
       .references(() => organization.id, { onDelete: 'cascade' }),
+    seasonId: uuid('season_id').references(() => seasons.id, {
+      onDelete: 'set null',
+    }),
     name: text('name').notNull(),
     slug: text('slug').notNull().unique(),
     description: text('description'),
@@ -102,6 +140,7 @@ export const tournaments = pgTable(
   },
   (t) => [
     index('tournaments_org_id_idx').on(t.organizationId),
+    index('tournaments_season_id_idx').on(t.seasonId),
     index('tournaments_status_idx').on(t.status),
     index('tournaments_sport_category_idx').on(t.sportCategory),
     index('tournaments_sport_variant_idx').on(t.sportVariant),
@@ -1157,6 +1196,67 @@ export const analyticsEmbeddings = pgTable(
     check(
       'analytics_embeddings_dimensions_check',
       sql`cardinality(${t.embedding}) = 384`,
+    ),
+  ],
+);
+
+export const seasonArchives = pgTable(
+  'season_archives',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    seasonId: uuid('season_id').references(() => seasons.id, {
+      onDelete: 'cascade',
+    }),
+    tournamentId: uuid('tournament_id').references(() => tournaments.id, {
+      onDelete: 'cascade',
+    }),
+    scope: archiveScopeEnum('scope').notNull(),
+    locale: appLocaleEnum('locale').notNull().default('fr'),
+    status: archiveStatusEnum('status').notNull().default('PENDING'),
+    fileName: text('file_name').notNull(),
+    mimeType: text('mime_type').notNull().default('application/zip'),
+    sizeBytes: integer('size_bytes').notNull().default(0),
+    storageDriver: text('storage_driver').notNull().default('postgres'),
+    storageKey: text('storage_key'),
+    sha256: text('sha256'),
+    summarySnapshot: jsonb('summary_snapshot').$type<Record<
+      string,
+      unknown
+    > | null>(),
+    content: bytea('content'),
+    errorMessage: text('error_message'),
+    requestedByUserId: text('requested_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    generatedAt: timestamp('generated_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('season_archives_org_created_idx').on(t.organizationId, t.createdAt),
+    index('season_archives_season_id_idx').on(t.seasonId),
+    index('season_archives_tournament_id_idx').on(t.tournamentId),
+    index('season_archives_status_idx').on(t.status),
+    check('season_archives_size_non_negative_check', sql`${t.sizeBytes} >= 0`),
+    check(
+      'season_archives_scope_target_check',
+      sql`(${t.scope} = 'TOURNAMENT' AND ${t.tournamentId} IS NOT NULL) OR (${t.scope} = 'SEASON' AND ${t.seasonId} IS NOT NULL)`,
+    ),
+    check(
+      'season_archives_pg_ready_content_check',
+      sql`${t.storageDriver} <> 'postgres' OR ${t.status} <> 'READY' OR ${t.content} IS NOT NULL`,
     ),
   ],
 );
