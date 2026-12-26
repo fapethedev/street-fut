@@ -546,6 +546,7 @@
     "sidebar": {
       "label": "Workspace navigation",
       "overview": "Overview",
+      "archives": "Seasons & Archives",
       "referee": "Refereeing",
       "captain": "My Team",
       "player": "Player Space",
@@ -803,6 +804,8 @@
       "slugPlaceholder": "summer-street-cup-2026",
       "sportLabel": "Sport / Game",
       "sportPlaceholder": "5v5 Football",
+      "seasonLabel": "Season (optional)",
+      "noSeason": "No season",
       "sportCategoryLabel": "Sport",
       "sportVariantLabel": "Variant & rules",
       "rulesPreview": "{starters} starters · {win}/{draw}/{loss} pts",
@@ -1118,6 +1121,54 @@
       "createdAt": "Created {date}",
       "expiresAt": "Expires {date}",
       "revokeButton": "Revoke"
+    },
+    "archivesSpace": {
+      "metaTitle": "Seasons & Archives — Street-Fut",
+      "heading": "Seasons & Inter-Season Archives",
+      "subtitle": "Organize seasons, clone rosters across seasons, and generate full ZIP archive bundles (JSON, CSV, Excel, and PDF).",
+      "seasonsTitle": "Organization Seasons",
+      "seasonsSubtitle": "Group tournaments by season and lock completed editions.",
+      "seasonNameLabel": "Season name",
+      "seasonNamePlaceholder": "Season 2026-2027",
+      "seasonSlugLabel": "Slug",
+      "createSeasonButton": "Create season",
+      "seasonsEmpty": "No seasons created yet.",
+      "seasonCreatedNotice": "Season created successfully.",
+      "seasonArchivedNotice": "Season and linked tournaments archived.",
+      "archiveSeasonButton": "Archive season",
+      "tournamentsCount": "{count, plural, one {# tournament} other {# tournaments}}",
+      "seasonStatuses": {
+        "ACTIVE": "Active",
+        "ARCHIVED": "Archived"
+      },
+      "cloneTitle": "Inter-Season Roster Cloning",
+      "cloneSubtitle": "Copy teams and players into a new tournament. Player availability is automatically reset to Available.",
+      "sourceTournamentLabel": "Source tournament",
+      "targetTournamentLabel": "Target tournament",
+      "selectTournament": "Select a tournament…",
+      "preserveEloLabel": "Keep final ELO rating (otherwise reset to 1000)",
+      "cloneButton": "Clone rosters",
+      "cloning": "Cloning…",
+      "cloneSuccess": "Cloning complete: {teamsCloned} team(s) and {playersCloned} player(s) copied ({teamsSkipped} skipped).",
+      "archivesTitle": "ZIP Archives Center (pg-boss)",
+      "archivesSubtitle": "Every bundle includes manifest.json, snapshot.json, CSV/Excel exports, and all ready official PDFs.",
+      "archiveScopeLabel": "Scope",
+      "archiveTargetLabel": "Target to archive",
+      "selectTarget": "Select…",
+      "generateArchiveButton": "Generate ZIP",
+      "archiveQueuedNotice": "Archive job queued in pg-boss.",
+      "archivesEmpty": "No archives generated yet.",
+      "downloadZip": "Download ZIP",
+      "refresh": "Refresh",
+      "scopes": {
+        "TOURNAMENT": "Tournament",
+        "SEASON": "Full season"
+      },
+      "archiveStatuses": {
+        "PENDING": "Building",
+        "READY": "Ready",
+        "FAILED": "Failed"
+      }
     }
   },
   "errors": {

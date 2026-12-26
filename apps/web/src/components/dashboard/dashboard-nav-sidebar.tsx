@@ -2,6 +2,8 @@
 
 import type { components } from '@street-fut/shared';
 import {
+  Archive,
+  Award,
   Flag,
   LayoutDashboard,
   Mic,
@@ -9,7 +11,6 @@ import {
   ShieldCheck,
   UserCircle2,
   Users,
-  Award,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +27,7 @@ interface NavItem {
   href: string;
   labelKey:
     | 'overview'
+    | 'archives'
     | 'referee'
     | 'captain'
     | 'player'
@@ -45,6 +47,14 @@ export function DashboardNavSidebar({ authContext }: DashboardNavSidebarProps) {
   const items: NavItem[] = [
     { href: '/dashboard', labelKey: 'overview', icon: LayoutDashboard, exact: true },
   ];
+
+  if (capabilities.canManageTournaments) {
+    items.push({
+      href: '/dashboard/archives',
+      labelKey: 'archives',
+      icon: Archive,
+    });
+  }
 
   if (capabilities.canOfficiate) {
     items.push({ href: '/dashboard/referee', labelKey: 'referee', icon: Flag });

@@ -32,6 +32,7 @@ function toTournamentDto(row: TournamentRow): TournamentDto {
   return {
     id: row.id,
     organizationId: row.organizationId,
+    seasonId: row.seasonId,
     name: row.name,
     slug: row.slug,
     description: row.description,
