@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { localeSchema, type AppLocale } from '@street-fut/shared';
@@ -49,6 +50,22 @@ function escapeHtml(raw: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+export function resolveEmailDriver(
+  driver: 'auto' | 'smtp' | 'resend',
+  resendApiKey: string | undefined,
+): 'resend' | 'smtp' {
+  if (driver === 'resend') return 'resend';
+  if (driver === 'smtp') return 'smtp';
+  return resendApiKey && resendApiKey.trim().length > 0 ? 'resend' : 'smtp';
+}
+
+export function computeEmailIdempotencyKey(payload: EmailJobPayload): string {
+  return createHash('sha256')
+    .update(JSON.stringify(payload))
+    .digest('hex')
+    .slice(0, 48);
 }
 
 export function renderLocalizedEmail(payload: EmailJobPayload): {
@@ -136,31 +153,105 @@ export function renderLocalizedEmail(payload: EmailJobPayload): {
 @Injectable()
 export class EmailWorker {
   private readonly logger = new Logger(EmailWorker.name);
-  private readonly transporter: Transporter;
+  private readonly activeDriver: 'resend' | 'smtp';
+  private readonly transporter: Transporter | null;
   private readonly fromAddress: string;
+  private readonly replyTo: string | undefined;
+  private readonly resendApiKey: string | undefined;
+  private readonly resendApiUrl: string;
 
   constructor(private readonly config: ConfigService<AppEnv, true>) {
-    this.fromAddress = this.config.get('SMTP_FROM', { infer: true });
-    this.transporter = nodemailer.createTransport({
-      host: this.config.get('SMTP_HOST', { infer: true }),
-      port: this.config.get('SMTP_PORT', { infer: true }),
-      secure: false,
-    });
+    const emailFrom = this.config.get('EMAIL_FROM', { infer: true });
+    this.fromAddress =
+      emailFrom && emailFrom.trim().length > 0
+        ? emailFrom.trim()
+        : this.config.get('SMTP_FROM', { infer: true });
+    const replyTo = this.config.get('EMAIL_REPLY_TO', { infer: true });
+    this.replyTo = replyTo && replyTo.trim().length > 0 ? replyTo.trim() : undefined;
+
+    this.resendApiKey = this.config.get('RESEND_API_KEY', { infer: true })?.trim();
+    this.resendApiUrl = this.config.get('RESEND_API_URL', { infer: true });
+    this.activeDriver = resolveEmailDriver(
+      this.config.get('EMAIL_DRIVER', { infer: true }),
+      this.resendApiKey,
+    );
+
+    if (this.activeDriver === 'smtp') {
+      const port = this.config.get('SMTP_PORT', { infer: true });
+      const explicitSecure = this.config.get('SMTP_SECURE', { infer: true });
+      const smtpUser = this.config.get('SMTP_USER', { infer: true })?.trim();
+      const smtpPass = this.config.get('SMTP_PASS', { infer: true });
+
+      this.transporter = nodemailer.createTransport({
+        host: this.config.get('SMTP_HOST', { infer: true }),
+        port,
+        secure: explicitSecure ?? port === 465,
+        ...(smtpUser && smtpPass ? { auth: { user: smtpUser, pass: smtpPass } } : {}),
+      });
+    } else {
+      this.transporter = null;
+    }
+  }
+
+  getActiveDriver(): 'resend' | 'smtp' {
+    return this.activeDriver;
   }
 
   async process(rawPayload: unknown): Promise<void> {
     const payload = emailJobPayloadSchema.parse(rawPayload);
     const { subject, text, html } = renderLocalizedEmail(payload);
 
-    await this.transporter.sendMail({
+    if (this.activeDriver === 'resend') {
+      if (!this.resendApiKey) {
+        throw new Error(
+          'EMAIL_DRIVER=resend selected but RESEND_API_KEY is missing',
+        );
+      }
+
+      const idempotencyKey = computeEmailIdempotencyKey(payload);
+      const res = await fetch(this.resendApiUrl, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${this.resendApiKey}`,
+          'content-type': 'application/json',
+          'idempotency-key': idempotencyKey,
+        },
+        body: JSON.stringify({
+          from: this.fromAddress,
+          to: [payload.to],
+          subject,
+          html,
+          text,
+          ...(this.replyTo ? { reply_to: this.replyTo } : {}),
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '');
+        throw new Error(
+          `Resend API failed (${res.status}): ${detail.slice(0, 300)}`,
+        );
+      }
+
+      this.logger.log('Localized email dispatched via Resend', {
+        template: payload.template,
+        locale: payload.locale,
+        to: payload.to,
+      });
+      return;
+    }
+
+    await this.transporter!.sendMail({
       from: this.fromAddress,
+      ...(this.replyTo ? { replyTo: this.replyTo } : {}),
       to: payload.to,
       subject,
       text,
       html,
     });
 
-    this.logger.log('Localized email dispatched', {
+    this.logger.log('Localized email dispatched via SMTP', {
       template: payload.template,
       locale: payload.locale,
       to: payload.to,

@@ -7,6 +7,7 @@ const config: XmcpConfig = {
     port: Number.isFinite(port) && port > 0 ? port : 4200,
     host: '0.0.0.0',
     endpoint: '/mcp',
+    ...(process.env.VERCEL === '1' ? { maxSubscriptions: 0 } : {}),
   },
   stdio: true,
   paths: {

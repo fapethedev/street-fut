@@ -7,6 +7,7 @@ import type { Request, Response } from 'express';
 import { configureApp } from './app.configure.js';
 import { AppModule } from './app.module.js';
 import type { AppEnv } from './config/env.schema.js';
+import { parseTrustedOrigins } from './database/pg-connection.util.js';
 import { ObserveInstrument } from './observe.js';
 import { buildOpenApiDocument } from './openapi/build-openapi.js';
 
@@ -34,8 +35,11 @@ async function bootstrap(): Promise<void> {
   const explicitDocsFlag = config.get('ENABLE_API_DOCS', { infer: true });
   const enableApiDocs = explicitDocsFlag ?? !isProd;
 
+  const trustedOrigins = parseTrustedOrigins(
+    config.get('TRUSTED_ORIGINS', { infer: true }),
+  );
   app.enableCors({
-    origin: [webAppUrl],
+    origin: Array.from(new Set([webAppUrl, ...trustedOrigins])),
     credentials: true,
   });
 

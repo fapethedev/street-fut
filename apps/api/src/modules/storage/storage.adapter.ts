@@ -29,7 +29,7 @@ export interface RetrievedMediaAsset extends StoredMediaMetadata {
 }
 
 export interface StorageAdapter {
-  readonly driver: 'postgres' | 's3';
+  readonly driver: 'postgres' | 's3' | 'vercel-blob';
   put(params: PutMediaParams): Promise<StoredMediaMetadata>;
   get(id: string): Promise<RetrievedMediaAsset | null>;
   existsForOrganization(id: string, organizationId: string): Promise<boolean>;

@@ -25,6 +25,10 @@ import {
 import type { AppEnv } from '../../config/env.schema.js';
 import { PG_POOL } from '../../database/database.constants.js';
 import {
+  buildPgClientConfig,
+  getDirectDatabaseUrl,
+} from '../../database/pg-connection.util.js';
+import {
   PG_LIVE_CHANNEL,
   type LiveNotificationPayload,
 } from './realtime.types.js';
@@ -299,9 +303,20 @@ export class RealtimeService
       return;
     }
 
-    const client = new Client({
-      connectionString: this.config.get('DATABASE_URL', { infer: true }),
+    const directUrl = getDirectDatabaseUrl({
+      DATABASE_URL: this.config.get('DATABASE_URL', { infer: true }),
+      DATABASE_DIRECT_URL: this.config.get('DATABASE_DIRECT_URL', {
+        infer: true,
+      }),
     });
+    const client = new Client(
+      buildPgClientConfig(directUrl, {
+        sslMode: this.config.get('PG_SSL', { infer: true }),
+        sslRejectUnauthorized: this.config.get('PG_SSL_REJECT_UNAUTHORIZED', {
+          infer: true,
+        }),
+      }),
+    );
 
     client.on('notification', (message) => {
       if (message.channel === PG_LIVE_CHANNEL) {
