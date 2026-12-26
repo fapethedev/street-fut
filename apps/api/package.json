@@ -40,6 +40,8 @@
     "@scalar/nestjs-api-reference": "^1.2.50",
     "@street-fut/shared": "workspace:*",
     "@thallesp/nestjs-better-auth": "^2.8.1",
+    "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.8",
     "better-auth": "1.7.32",
     "drizzle-orm": "^0.45.4",
     "fflate": "^0.8.4",

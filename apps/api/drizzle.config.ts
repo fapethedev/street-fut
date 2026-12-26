@@ -11,7 +11,8 @@ export default defineConfig({
   schemaFilter: ['public'],
   dbCredentials: {
     url:
-      process.env.DATABASE_URL ??
+      process.env.DATABASE_DIRECT_URL ||
+      process.env.DATABASE_URL ||
       'postgresql://postgres:postgres@localhost:5432/street_fut',
   },
   strict: true,

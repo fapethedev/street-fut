@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm --filter @street-fut/shared build && pnpm --filter @street-fut/mcp exec xmcp build --vercel",
+  "ignoreCommand": "npx turbo-ignore"
+}

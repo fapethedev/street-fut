@@ -105,6 +105,34 @@
         ]
       }
     },
+    "/api/internal/jobs/drain": {
+      "get": {
+        "operationId": "drainJobsGet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Drain pending pg-boss jobs (Vercel Cron GET handler)",
+        "tags": [
+          "internal"
+        ]
+      },
+      "post": {
+        "operationId": "drainJobsPost",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Drain pending pg-boss jobs (POST trigger)",
+        "tags": [
+          "internal"
+        ]
+      }
+    },
     "/api/auth-context/me": {
       "get": {
         "operationId": "getAuthContext",

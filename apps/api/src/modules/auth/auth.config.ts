@@ -8,6 +8,7 @@ import { organization } from 'better-auth/plugins/organization';
 import { resolveRequestLocale } from '../../common/locale.util.js';
 import type { AppEnv } from '../../config/env.schema.js';
 import type { Database } from '../../database/database.module.js';
+import { parseTrustedOrigins } from '../../database/pg-connection.util.js';
 import * as schema from '../../database/schema/index.js';
 import type { JobsService } from '../jobs/jobs.service.js';
 
@@ -15,7 +16,12 @@ export interface CreateAuthOptions {
   db: Database;
   env: Pick<
     AppEnv,
-    'NODE_ENV' | 'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL' | 'WEB_APP_URL' | 'PORT'
+    | 'NODE_ENV'
+    | 'BETTER_AUTH_SECRET'
+    | 'BETTER_AUTH_URL'
+    | 'WEB_APP_URL'
+    | 'PORT'
+    | 'TRUSTED_ORIGINS'
   >;
   jobsService?: Pick<JobsService, 'enqueueEmail'>;
 }
@@ -76,7 +82,12 @@ export function createBetterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: Array.from(
-      new Set([env.BETTER_AUTH_URL, env.WEB_APP_URL, apiLocalOrigin]),
+      new Set([
+        env.BETTER_AUTH_URL,
+        env.WEB_APP_URL,
+        apiLocalOrigin,
+        ...parseTrustedOrigins(env.TRUSTED_ORIGINS),
+      ]),
     ),
     database: drizzleAdapter(db, {
       provider: 'pg',

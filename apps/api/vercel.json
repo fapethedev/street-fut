@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@street-fut/api...",
+  "ignoreCommand": "npx turbo-ignore",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/dist/vercel.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/internal/jobs/drain",
+      "schedule": "* * * * *"
+    }
+  ]
+}

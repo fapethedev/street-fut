@@ -10,6 +10,7 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import type { AppEnv } from '../config/env.schema.js';
 import { DRIZZLE_DB, PG_POOL } from './database.constants.js';
+import { buildPgPoolConfig } from './pg-connection.util.js';
 import * as schema from './schema/index.js';
 
 export type Database = NodePgDatabase<typeof schema>;
@@ -21,12 +22,17 @@ export type Database = NodePgDatabase<typeof schema>;
       provide: PG_POOL,
       inject: [ConfigService],
       useFactory: (config: ConfigService<AppEnv, true>) => {
-        const pool = new Pool({
-          connectionString: config.get('DATABASE_URL', { infer: true }),
-          max: 20,
-          idleTimeoutMillis: 30_000,
-          connectionTimeoutMillis: 5_000,
-        });
+        const pool = new Pool(
+          buildPgPoolConfig(config.get('DATABASE_URL', { infer: true }), {
+            max: 20,
+            idleTimeoutMillis: 30_000,
+            connectionTimeoutMillis: 10_000,
+            sslMode: config.get('PG_SSL', { infer: true }),
+            sslRejectUnauthorized: config.get('PG_SSL_REJECT_UNAUTHORIZED', {
+              infer: true,
+            }),
+          }),
+        );
         return pool;
       },
     },
