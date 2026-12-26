@@ -207,7 +207,8 @@
       "bracket": "Bracket",
       "scorers": "Top Scorers",
       "elo": "ELO",
-      "live": "Live Play-by-Play"
+      "live": "Live Play-by-Play",
+      "pickem": "Pick'em & MVP"
     },
     "liveFeed": {
       "title": "Live Play-by-Play (Referee & Media)",
@@ -316,6 +317,67 @@
       "rankLabel": "Scorer rank",
       "unranked": "Unranked",
       "viewTeam": "View team profile"
+    },
+    "sponsors": {
+      "heading": "Official Partners",
+      "tiers": {
+        "TITLE": "Title sponsor",
+        "GOLD": "Gold",
+        "SILVER": "Silver",
+        "PARTNER": "Partner"
+      }
+    },
+    "ticketing": {
+      "title": "Ticketing & QR Entry Passes",
+      "subtitle": "Claim your free ticket with a cryptographically signed QR code (Ed25519), verifiable offline at the stadium gate.",
+      "tierLabel": "Tier",
+      "freeBadge": "Free",
+      "holderNameLabel": "Full name",
+      "holderNamePlaceholder": "Alex Taylor",
+      "holderEmailLabel": "Email address",
+      "holderEmailPlaceholder": "fan@example.com",
+      "claimButton": "Get my QR ticket",
+      "claiming": "Issuing…",
+      "claimedSuccess": "Ticket issued successfully!",
+      "downloadPassPdf": "Download PDF pass",
+      "claimAnother": "Claim another ticket"
+    },
+    "push": {
+      "enable": "Live alerts",
+      "disable": "Alerts on",
+      "subscribed": "Subscribed to push alerts.",
+      "unsubscribed": "Alerts disabled.",
+      "denied": "Notification permission denied.",
+      "unsupported": "Web Push not supported in this browser."
+    },
+    "pickem": {
+      "title": "Match Predictions (Pick'em)",
+      "subtitle": "3 pts for exact score, 1 pt for correct outcome. Automatically locked at kick-off.",
+      "noMatches": "No scheduled matches available for predictions.",
+      "locked": "Locked",
+      "savePrediction": "Save",
+      "predictionSaved": "Prediction saved.",
+      "mvpTitle": "Man of the Match (MVP) Vote",
+      "mvpSubtitle": "Open during the final 10 minutes of play and up to 15 minutes after full time.",
+      "mvpOpen": "Voting open",
+      "mvpClosed": "Voting closed",
+      "selectMvpMatch": "Select match",
+      "voteButton": "Vote",
+      "mvpVoteSaved": "MVP vote recorded!",
+      "mvpEmpty": "No players available for this match.",
+      "leaderboardTitle": "Pick'em Leaderboard",
+      "leaderboardCaption": "Pick'em leaderboard computed via PostgreSQL Window Functions",
+      "leaderboardEmpty": "No predictions recorded for this tournament yet.",
+      "leaderboardSearch": "Search predictor…",
+      "colRank": "#",
+      "colPlayer": "Participant",
+      "colPoints": "Pts",
+      "colExact": "Exact",
+      "colOutcome": "Result",
+      "colTotal": "Matches"
+    },
+    "recap": {
+      "badge": "Official AI Match Recap"
     }
   },
   "referee": {
@@ -547,7 +609,8 @@
       "scheduledGroup": "Scheduled matches",
       "finishedGroup": "Finished matches",
       "assignedBadge": "Assigned",
-      "launchSheet": "Open field sheet"
+      "launchSheet": "Open field sheet",
+      "openScanner": "QR Gate Scanner"
     },
     "captainSpace": {
       "metaTitle": "My Team — Street-Fut",
@@ -623,6 +686,79 @@
       "deleteAction": "Delete",
       "feedEmpty": "No editorial commentary published for this match yet.",
       "backToMedia": "Back to media space"
+    },
+    "socialStudio": {
+      "title": "Social Poster Studio (next/og)",
+      "subtitle": "Generate branded posters on the fly with partner logos ready for WhatsApp, X, or Instagram.",
+      "templateLabel": "Poster template",
+      "formatLabel": "Aspect ratio",
+      "languageLabel": "Poster language",
+      "matchLabel": "Match",
+      "templates": {
+        "standings": "Current standings",
+        "top-scorer": "Top scorers",
+        "matchday": "Matchday announcement",
+        "final-score": "Final score"
+      },
+      "formats": {
+        "16:9": "Landscape 16:9 (X / WhatsApp)",
+        "1:1": "Square 1:1 (Instagram)",
+        "9:16": "Story 9:16 (Vertical)"
+      },
+      "downloadPng": "Download PNG",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "share": "Share",
+      "noMatches": "Generate a schedule first to create match posters."
+    },
+    "analytics": {
+      "title": "AI Analyst & Statistics",
+      "subtitle": "Query league data in natural language (safe Zod-validated SQL templates + PostgreSQL vector search).",
+      "questionLabel": "Your question",
+      "questionPlaceholder": "Which team concedes the most goals after minute 75?",
+      "askButton": "Analyze",
+      "asking": "Analyzing…",
+      "citationsTitle": "Relevant excerpts",
+      "examples": {
+        "lateGoals": "Which team concedes the most goals after minute 75?",
+        "suspensionRisks": "List players at suspension risk",
+        "recentForm": "Show recent form over the last 5 matches",
+        "discipline": "Card breakdown by team"
+      }
+    },
+    "checkin": {
+      "metaTitle": "QR Ticketing Scanner — Street-Fut",
+      "title": "Offline QR Access Control",
+      "subtitle": "Preload the signed manifest (Ed25519 + SHA-256) to validate tickets at the stadium gate without mobile data.",
+      "online": "Online",
+      "offline": "Offline",
+      "pendingCount": "{count, plural, one {# pending scan} other {# pending scans}}",
+      "manifestSummary": "{total} tickets · {checkedIn} checked in",
+      "ed25519Ready": "Ed25519 public key & SHA-256 hashes loaded locally.",
+      "noManifest": "No local manifest loaded. Preload tickets before going offline.",
+      "preloadButton": "Preload offline tickets",
+      "loadingManifest": "Loading…",
+      "manifestLoaded": "Local manifest updated ({count} tickets).",
+      "preloadRequired": "Preload the ticket manifest before scanning.",
+      "syncNow": "Sync now",
+      "syncedNotice": "{count, plural, one {# scan synced to the server.} other {# scans synced to the server.}}",
+      "cameraTitle": "Camera / image scan",
+      "startCamera": "Start camera",
+      "stopCamera": "Stop camera",
+      "uploadImage": "Read QR image",
+      "cameraUnsupported": "Camera unavailable in this browser. Use image upload or manual token input.",
+      "qrNotFoundInImage": "No QR code detected in this image.",
+      "manualTitle": "USB scanner / manual input",
+      "gateLabel": "Gate / Access",
+      "tokenLabel": "Signed QR token (SF1....)",
+      "verifyButton": "Verify ticket",
+      "results": {
+        "ACCEPTED": "Entry accepted",
+        "ALREADY_CHECKED_IN": "Already scanned (duplicate rejected)",
+        "INVALID_SIGNATURE": "Invalid QR signature",
+        "REVOKED": "Ticket revoked",
+        "UNKNOWN_TICKET": "Unknown ticket for this tournament"
+      }
     },
     "adminSpace": {
       "metaTitle": "Super-Admin — Street-Fut",
@@ -715,6 +851,11 @@
         "schedule": "Schedule & Referees",
         "documents": "PDF Documents",
         "discipline": "Discipline & Suspensions",
+        "sponsors": "Sponsors & Partners",
+        "ticketing": "QR Ticketing",
+        "social": "Social Posters",
+        "notifications": "Notifications",
+        "analytics": "AI Analyst",
         "audit": "Disputes & Audit"
       },
       "teams": {
@@ -791,6 +932,85 @@
         "colStatus": "Status",
         "colAction": "Action"
       },
+      "sponsors": {
+        "title": "Sponsors & Partners",
+        "subtitle": "Active partners appear automatically on the public portal, social share cards, and the footer of all official PDF documents.",
+        "empty": "No sponsors registered for this tournament yet.",
+        "nameLabel": "Partner name",
+        "namePlaceholder": "SportEquip Pro",
+        "tierLabel": "Tier",
+        "websiteLabel": "Website (optional)",
+        "websitePlaceholder": "https://example.com",
+        "scopeLabel": "Scope",
+        "scopeTournament": "This tournament only",
+        "scopeOrg": "Entire organization",
+        "orderLabel": "Display order",
+        "logoLabel": "Logo (PNG, JPEG or WebP)",
+        "uploadLogo": "Upload logo",
+        "uploadingLogo": "Uploading…",
+        "logoReady": "Logo ready",
+        "createButton": "Add sponsor",
+        "creating": "Adding…",
+        "createdNotice": "Sponsor added and portal updated.",
+        "deleteButton": "Delete",
+        "toggleActive": "Toggle active",
+        "activeBadge": "Active",
+        "inactiveBadge": "Inactive",
+        "globalBadge": "Org-wide"
+      },
+      "ticketing": {
+        "title": "Ticketing & QR Access Control",
+        "subtitle": "Create free or pay-at-gate tiers, issue Ed25519 signed tickets, and verify entries even offline.",
+        "openScanner": "Open QR scanner",
+        "tierCreated": "Ticket tier created.",
+        "ticketIssued": "Signed ticket issued successfully.",
+        "createTierHeading": "New tier",
+        "tierNameLabel": "Tier name",
+        "tierNamePlaceholder": "North Stand",
+        "priceLabel": "Price (€)",
+        "capacityLabel": "Capacity (optional)",
+        "unlimitedPlaceholder": "Unlimited",
+        "createTierButton": "Create tier",
+        "issueHeading": "Issue ticket",
+        "tierLabel": "Tier",
+        "holderNameLabel": "Holder name",
+        "holderEmailLabel": "Email (optional)",
+        "issueButton": "Issue ticket",
+        "emptyTickets": "No tickets issued for this tournament yet.",
+        "colCode": "Code",
+        "colHolder": "Holder",
+        "colTier": "Tier",
+        "colStatus": "Status",
+        "colActions": "Actions",
+        "revokeButton": "Revoke",
+        "statuses": {
+          "VALID": "Valid",
+          "CHECKED_IN": "Checked in",
+          "REVOKED": "Revoked"
+        }
+      },
+      "notifications": {
+        "title": "Multi-channel Notifications (pg-boss)",
+        "subtitle": "Configure Discord, Telegram, WhatsApp, or HMAC custom webhooks to broadcast kick-offs, goals, and final scores automatically.",
+        "nameLabel": "Channel name",
+        "namePlaceholder": "Official Discord",
+        "typeLabel": "Type",
+        "localeLabel": "Language",
+        "webhookUrlLabel": "Webhook URL",
+        "secretLabel": "HMAC secret (optional)",
+        "secretPlaceholder": "Min. 8 characters",
+        "createButton": "Add channel",
+        "createdNotice": "Notification channel saved.",
+        "testQueued": "Test notification queued in pg-boss.",
+        "emptyChannels": "No webhook channels configured for this tournament yet.",
+        "testButton": "Send test",
+        "deleteButton": "Delete",
+        "deliveriesTitle": "Recent deliveries",
+        "colEvent": "Event",
+        "colStatus": "Status",
+        "colHttp": "HTTP",
+        "colError": "Details"
+      },
       "audit": {
         "title": "Disputes & Post-Closure Corrections",
         "subtitle": "Every post-closure correction is recorded in immutable audit_logs.",
@@ -808,6 +1028,36 @@
         "logsEmpty": "No audit entries for this match yet."
       },
       "error": "Operation rejected ({detail})."
+    },
+    "apiKeys": {
+      "title": "API Keys & MCP Server",
+      "subtitle": "Connect Claude Desktop, Cursor, or any MCP assistant using scoped, revocable Better Auth API keys.",
+      "nameLabel": "Key name",
+      "namePlaceholder": "Claude Desktop Commentator",
+      "scopeLabel": "Scope",
+      "scopes": {
+        "read": "Read & analytics",
+        "organizer": "Organizer (write)"
+      },
+      "expiryLabel": "Expiration",
+      "expiries": {
+        "d30": "30 days",
+        "d90": "90 days",
+        "d365": "1 year",
+        "never": "Never"
+      },
+      "createButton": "Create",
+      "creating": "Creating…",
+      "createdNotice": "Key created! Copy it now — it will never be displayed again.",
+      "copyKey": "Copy key",
+      "snippetTitle": "MCP configuration (Streamable HTTP :4200/mcp)",
+      "copySnippet": "Copy JSON",
+      "copied": "Copied",
+      "loading": "Loading keys…",
+      "empty": "No active API keys in this organization yet.",
+      "createdAt": "Created {date}",
+      "expiresAt": "Expires {date}",
+      "revokeButton": "Revoke"
     }
   },
   "errors": {

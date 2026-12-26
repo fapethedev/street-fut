@@ -4,7 +4,7 @@ import type {
   DocumentType,
   ListDocumentsQuery,
 } from '@street-fut/shared';
-import { and, asc, desc, eq, inArray, isNull, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
 import { DRIZZLE_DB } from '../../database/database.constants.js';
 import type { Database } from '../../database/database.module.js';
 import {
@@ -18,13 +18,16 @@ import {
   organization,
   players,
   playerSuspensions,
+  sponsors,
   teams,
   tournaments,
   user,
 } from '../../database/schema/index.js';
+import { MediaService } from '../storage/media.service.js';
 import type {
   BracketRoundMatchPdfItem,
   MatchSheetPdfData,
+  PdfSponsorItem,
   PlayerLicensePdfData,
   TournamentBracketPdfData,
 } from './templates/pdf-types.js';
@@ -73,7 +76,70 @@ const METADATA_COLUMNS = {
 
 @Injectable()
 export class DocumentsRepository {
-  constructor(@Inject(DRIZZLE_DB) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE_DB) private readonly db: Database,
+    private readonly mediaService: MediaService,
+  ) {}
+
+  private async loadSponsorsForPdf(
+    organizationId: string,
+    tournamentId: string,
+  ): Promise<PdfSponsorItem[]> {
+    const rows = await this.db
+      .select()
+      .from(sponsors)
+      .where(
+        and(
+          eq(sponsors.organizationId, organizationId),
+          eq(sponsors.isActive, true),
+          or(
+            isNull(sponsors.tournamentId),
+            eq(sponsors.tournamentId, tournamentId),
+          ),
+        ),
+      )
+      .orderBy(asc(sponsors.displayOrder), asc(sponsors.name));
+
+    const tierWeight: Record<PdfSponsorItem['tier'], number> = {
+      TITLE: 0,
+      GOLD: 1,
+      SILVER: 2,
+      PARTNER: 3,
+    };
+    const sorted = [...rows].sort(
+      (a, b) =>
+        tierWeight[a.tier] - tierWeight[b.tier] ||
+        a.displayOrder - b.displayOrder,
+    );
+
+    const items: PdfSponsorItem[] = [];
+    for (const row of sorted.slice(0, 8)) {
+      let logoBuffer: Buffer | null = null;
+      let logoFormat: 'png' | 'jpg' | null = null;
+      if (row.logoMediaId) {
+        try {
+          const asset = await this.mediaService.getBinary(row.logoMediaId);
+          if (asset.mimeType === 'image/png') {
+            logoBuffer = asset.buffer;
+            logoFormat = 'png';
+          } else if (asset.mimeType === 'image/jpeg') {
+            logoBuffer = asset.buffer;
+            logoFormat = 'jpg';
+          }
+        } catch {
+          logoBuffer = null;
+          logoFormat = null;
+        }
+      }
+      items.push({
+        name: row.name,
+        tier: row.tier,
+        logoBuffer,
+        logoFormat,
+      });
+    }
+    return items;
+  }
 
   async createPending(input: {
     organizationId: string;
@@ -277,6 +343,8 @@ export class DocumentsRepository {
     const [base] = await this.db
       .select({
         match: matches,
+        tournamentId: tournaments.id,
+        organizationId: tournaments.organizationId,
         tournamentName: tournaments.name,
         sportOrGame: tournaments.sportOrGame,
         organizationName: organization.name,
@@ -303,6 +371,7 @@ export class DocumentsRepository {
       refereeRows,
       lineupRows,
       signatureRows,
+      pdfSponsors,
     ] = await Promise.all([
       teamIds.length > 0
         ? this.db
@@ -360,6 +429,7 @@ export class DocumentsRepository {
         .select()
         .from(matchSignatures)
         .where(eq(matchSignatures.matchId, matchId)),
+      this.loadSponsorsForPdf(base.organizationId, base.tournamentId),
     ]);
 
     const playerIds = playerRows.map((p) => p.id);
@@ -467,6 +537,7 @@ export class DocumentsRepository {
         scoreSha256: sig.scoreSha256,
         signedAt: sig.signedAt,
       })),
+      sponsors: pdfSponsors,
     };
   }
 
@@ -483,6 +554,8 @@ export class DocumentsRepository {
         jerseyNumber: players.jerseyNumber,
         licenseCode: players.licenseCode,
         teamName: teams.name,
+        tournamentId: tournaments.id,
+        organizationId: tournaments.organizationId,
         tournamentName: tournaments.name,
         sportOrGame: tournaments.sportOrGame,
         organizationName: organization.name,
@@ -498,6 +571,11 @@ export class DocumentsRepository {
       return null;
     }
 
+    const pdfSponsors = await this.loadSponsorsForPdf(
+      row.organizationId,
+      row.tournamentId,
+    );
+
     return {
       documentId,
       locale,
@@ -510,6 +588,7 @@ export class DocumentsRepository {
       displayName: row.displayName,
       jerseyNumber: row.jerseyNumber,
       licenseCode: row.licenseCode,
+      sponsors: pdfSponsors,
     };
   }
 
@@ -522,6 +601,7 @@ export class DocumentsRepository {
     const [tour] = await this.db
       .select({
         id: tournaments.id,
+        organizationId: tournaments.organizationId,
         name: tournaments.name,
         sportOrGame: tournaments.sportOrGame,
         organizationName: organization.name,
@@ -535,7 +615,7 @@ export class DocumentsRepository {
       return null;
     }
 
-    const [teamRows, matchRows] = await Promise.all([
+    const [teamRows, matchRows, pdfSponsors] = await Promise.all([
       this.db
         .select({ id: teams.id, name: teams.name })
         .from(teams)
@@ -545,6 +625,7 @@ export class DocumentsRepository {
         .from(matches)
         .where(eq(matches.tournamentId, tournamentId))
         .orderBy(asc(matches.round), asc(matches.bracketSlot), asc(matches.createdAt)),
+      this.loadSponsorsForPdf(tour.organizationId, tour.id),
     ]);
 
     const teamNameMap = new Map(teamRows.map((t) => [t.id, t.name]));
@@ -579,6 +660,7 @@ export class DocumentsRepository {
       tournamentName: tour.name,
       sportOrGame: tour.sportOrGame,
       rounds,
+      sponsors: pdfSponsors,
     };
   }
 }

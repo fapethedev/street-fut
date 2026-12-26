@@ -207,7 +207,8 @@
       "bracket": "Arbre",
       "scorers": "Buteurs",
       "elo": "ELO",
-      "live": "Direct Play-by-Play"
+      "live": "Direct Play-by-Play",
+      "pickem": "Pronostics & MVP"
     },
     "liveFeed": {
       "title": "Direct Play-by-Play (Arbitre & Média)",
@@ -316,6 +317,67 @@
       "rankLabel": "Rang buteurs",
       "unranked": "Non classé",
       "viewTeam": "Voir la fiche équipe"
+    },
+    "sponsors": {
+      "heading": "Partenaires officiels",
+      "tiers": {
+        "TITLE": "Sponsor titre",
+        "GOLD": "Or",
+        "SILVER": "Argent",
+        "PARTNER": "Partenaire"
+      }
+    },
+    "ticketing": {
+      "title": "Billetterie & pass d'entrée QR",
+      "subtitle": "Récupérez votre billet gratuit avec QR code signé cryptographiquement (Ed25519), vérifiable hors-ligne à l'entrée du stade.",
+      "tierLabel": "Catégorie",
+      "freeBadge": "Gratuit",
+      "holderNameLabel": "Nom complet",
+      "holderNamePlaceholder": "Camille Laurent",
+      "holderEmailLabel": "Adresse e-mail",
+      "holderEmailPlaceholder": "spectateur@exemple.fr",
+      "claimButton": "Obtenir mon billet QR",
+      "claiming": "Émission…",
+      "claimedSuccess": "Billet émis avec succès !",
+      "downloadPassPdf": "Télécharger le billet PDF",
+      "claimAnother": "Réclamer un autre billet"
+    },
+    "push": {
+      "enable": "Alertes live",
+      "disable": "Alertes actives",
+      "subscribed": "Abonné aux alertes push.",
+      "unsubscribed": "Alertes désactivées.",
+      "denied": "Permission de notification refusée.",
+      "unsupported": "Web Push non supporté par ce navigateur."
+    },
+    "pickem": {
+      "title": "Pronostics (Pick'em)",
+      "subtitle": "3 pts pour un score exact, 1 pt pour la bonne issue. Verrouillé automatiquement au coup d'envoi.",
+      "noMatches": "Aucun match programmé à pronostiquer.",
+      "locked": "Verrouillé",
+      "savePrediction": "Valider",
+      "predictionSaved": "Pronostic enregistré.",
+      "mvpTitle": "Vote Homme du Match (MVP)",
+      "mvpSubtitle": "Ouvert dans les 10 dernières minutes du match et jusqu'à 15 minutes après le coup de sifflet final.",
+      "mvpOpen": "Vote ouvert",
+      "mvpClosed": "Vote fermé",
+      "selectMvpMatch": "Sélectionner un match",
+      "voteButton": "Voter",
+      "mvpVoteSaved": "Vote MVP pris en compte !",
+      "mvpEmpty": "Aucun joueur disponible pour ce match.",
+      "leaderboardTitle": "Classement des pronostiqueurs",
+      "leaderboardCaption": "Classement Pick'em calculé via Window Functions PostgreSQL",
+      "leaderboardEmpty": "Aucun pronostic enregistré pour ce tournoi.",
+      "leaderboardSearch": "Rechercher un pronostiqueur…",
+      "colRank": "#",
+      "colPlayer": "Participant",
+      "colPoints": "Pts",
+      "colExact": "Exact",
+      "colOutcome": "Issue",
+      "colTotal": "Matchs"
+    },
+    "recap": {
+      "badge": "Compte-rendu IA officiel"
     }
   },
   "referee": {
@@ -547,7 +609,8 @@
       "scheduledGroup": "Matchs programmés",
       "finishedGroup": "Matchs clôturés",
       "assignedBadge": "Assigné",
-      "launchSheet": "Ouvrir la feuille terrain"
+      "launchSheet": "Ouvrir la feuille terrain",
+      "openScanner": "Scanner QR entrée"
     },
     "captainSpace": {
       "metaTitle": "Mon équipe — Street-Fut",
@@ -623,6 +686,79 @@
       "deleteAction": "Supprimer",
       "feedEmpty": "Aucun commentaire éditorial publié sur ce match.",
       "backToMedia": "Retour à l'espace média"
+    },
+    "socialStudio": {
+      "title": "Studio d'affiches sociales (next/og)",
+      "subtitle": "Générez à la volée des visuels aux couleurs de l'organisation avec logos partenaires prêts pour WhatsApp, X ou Instagram.",
+      "templateLabel": "Modèle d'affiche",
+      "formatLabel": "Format",
+      "languageLabel": "Langue du visuel",
+      "matchLabel": "Rencontre",
+      "templates": {
+        "standings": "Classement du jour",
+        "top-scorer": "Meilleurs buteurs",
+        "matchday": "Annonce Jour de match",
+        "final-score": "Score final"
+      },
+      "formats": {
+        "16:9": "Paysage 16:9 (X / WhatsApp)",
+        "1:1": "Carré 1:1 (Instagram)",
+        "9:16": "Story 9:16 (Vertical)"
+      },
+      "downloadPng": "Télécharger le PNG",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "share": "Partager",
+      "noMatches": "Générez d'abord un calendrier pour créer des affiches de match."
+    },
+    "analytics": {
+      "title": "Analyste IA & Statistiques",
+      "subtitle": "Interrogez la base de la ligue en langage naturel (intentions SQL encadrées + recherche vectorielle PostgreSQL).",
+      "questionLabel": "Votre question",
+      "questionPlaceholder": "Quelle équipe encaisse le plus de buts après la 75e minute ?",
+      "askButton": "Analyser",
+      "asking": "Analyse…",
+      "citationsTitle": "Extraits pertinents",
+      "examples": {
+        "lateGoals": "Quelle équipe encaisse le plus de buts après la 75e minute ?",
+        "suspensionRisks": "Quels joueurs sont sous menace de suspension ?",
+        "recentForm": "Résume la forme des 5 derniers matchs",
+        "discipline": "Bilan des cartons par équipe"
+      }
+    },
+    "checkin": {
+      "metaTitle": "Scanner QR billetterie — Street-Fut",
+      "title": "Contrôle d'accès QR hors-ligne",
+      "subtitle": "Préchargez le manifeste chiffré (Ed25519 + SHA-256) pour valider les billets à l'entrée du stade sans réseau 4G.",
+      "online": "En ligne",
+      "offline": "Hors-ligne",
+      "pendingCount": "{count, plural, one {# scan en attente} other {# scans en attente}}",
+      "manifestSummary": "{total} billets · {checkedIn} déjà entrés",
+      "ed25519Ready": "Clé publique Ed25519 & empreintes SHA-256 chargées localement.",
+      "noManifest": "Aucun manifeste local chargé. Préchargez les billets avant de couper le réseau.",
+      "preloadButton": "Précharger les billets hors-ligne",
+      "loadingManifest": "Chargement…",
+      "manifestLoaded": "Manifeste local mis à jour ({count} billets).",
+      "preloadRequired": "Préchargez d'abord le manifeste de billets avant de scanner.",
+      "syncNow": "Synchroniser",
+      "syncedNotice": "{count, plural, one {# scan synchronisé avec le serveur.} other {# scans synchronisés avec le serveur.}}",
+      "cameraTitle": "Scan caméra / image",
+      "startCamera": "Activer la caméra",
+      "stopCamera": "Arrêter la caméra",
+      "uploadImage": "Lire une image QR",
+      "cameraUnsupported": "Caméra indisponible dans ce navigateur. Utilisez la lecture d'image ou la saisie manuelle.",
+      "qrNotFoundInImage": "Aucun QR code détecté dans cette image.",
+      "manualTitle": "Douchette / saisie manuelle",
+      "gateLabel": "Porte / Accès",
+      "tokenLabel": "Jeton QR signé (SF1....)",
+      "verifyButton": "Vérifier le billet",
+      "results": {
+        "ACCEPTED": "Entrée validée",
+        "ALREADY_CHECKED_IN": "Déjà scanné (doublon refusé)",
+        "INVALID_SIGNATURE": "Signature QR invalide",
+        "REVOKED": "Billet révoqué",
+        "UNKNOWN_TICKET": "Billet inconnu pour ce tournoi"
+      }
     },
     "adminSpace": {
       "metaTitle": "Super-Administration — Street-Fut",
@@ -715,6 +851,11 @@
         "schedule": "Calendrier & arbitres",
         "documents": "Documents PDF",
         "discipline": "Discipline & suspensions",
+        "sponsors": "Sponsors & partenaires",
+        "ticketing": "Billetterie QR",
+        "social": "Affiches sociales",
+        "notifications": "Notifications",
+        "analytics": "Analyste IA",
         "audit": "Litiges & audit"
       },
       "teams": {
@@ -791,6 +932,85 @@
         "colStatus": "Statut",
         "colAction": "Action"
       },
+      "sponsors": {
+        "title": "Sponsors & partenaires",
+        "subtitle": "Les partenaires actifs s'affichent automatiquement sur le portail public, les affiches sociales et le pied de page de tous les PDF officiels.",
+        "empty": "Aucun sponsor enregistré pour ce tournoi.",
+        "nameLabel": "Nom du partenaire",
+        "namePlaceholder": "SportEquip Pro",
+        "tierLabel": "Palier",
+        "websiteLabel": "Site web (optionnel)",
+        "websitePlaceholder": "https://exemple.fr",
+        "scopeLabel": "Portée",
+        "scopeTournament": "Ce tournoi uniquement",
+        "scopeOrg": "Toute l'organisation",
+        "orderLabel": "Ordre d'affichage",
+        "logoLabel": "Logo (PNG, JPEG ou WebP)",
+        "uploadLogo": "Téléverser un logo",
+        "uploadingLogo": "Envoi…",
+        "logoReady": "Logo prêt",
+        "createButton": "Ajouter le sponsor",
+        "creating": "Ajout…",
+        "createdNotice": "Sponsor ajouté et portail mis à jour.",
+        "deleteButton": "Supprimer",
+        "toggleActive": "Activer / Désactiver",
+        "activeBadge": "Actif",
+        "inactiveBadge": "Inactif",
+        "globalBadge": "Global org"
+      },
+      "ticketing": {
+        "title": "Billetterie & contrôle d'accès QR",
+        "subtitle": "Créez des catégories gratuites ou à régler sur place, émettez des billets signés Ed25519 et contrôlez les entrées même hors-ligne.",
+        "openScanner": "Ouvrir le scanner QR",
+        "tierCreated": "Catégorie de billet créée.",
+        "ticketIssued": "Billet signé émis avec succès.",
+        "createTierHeading": "Nouvelle catégorie",
+        "tierNameLabel": "Nom de la catégorie",
+        "tierNamePlaceholder": "Tribune Nord",
+        "priceLabel": "Prix (€)",
+        "capacityLabel": "Capacité (optionnel)",
+        "unlimitedPlaceholder": "Illimitée",
+        "createTierButton": "Créer la catégorie",
+        "issueHeading": "Émettre un billet",
+        "tierLabel": "Catégorie",
+        "holderNameLabel": "Titulaire",
+        "holderEmailLabel": "E-mail (optionnel)",
+        "issueButton": "Émettre le billet",
+        "emptyTickets": "Aucun billet émis pour ce tournoi.",
+        "colCode": "Code",
+        "colHolder": "Titulaire",
+        "colTier": "Catégorie",
+        "colStatus": "Statut",
+        "colActions": "Actions",
+        "revokeButton": "Révoquer",
+        "statuses": {
+          "VALID": "Valide",
+          "CHECKED_IN": "Entré",
+          "REVOKED": "Révoqué"
+        }
+      },
+      "notifications": {
+        "title": "Notifications multi-canaux (pg-boss)",
+        "subtitle": "Configurez des webhooks Discord, Telegram, WhatsApp ou HMAC personnalisés pour diffuser automatiquement coups d'envoi, buts et scores finaux.",
+        "nameLabel": "Nom du canal",
+        "namePlaceholder": "Discord Officiel",
+        "typeLabel": "Type",
+        "localeLabel": "Langue",
+        "webhookUrlLabel": "URL du webhook",
+        "secretLabel": "Secret HMAC (optionnel)",
+        "secretPlaceholder": "Min. 8 caractères",
+        "createButton": "Ajouter le canal",
+        "createdNotice": "Canal de notification enregistré.",
+        "testQueued": "Notification de test placée dans la file pg-boss.",
+        "emptyChannels": "Aucun canal webhook configuré pour ce tournoi.",
+        "testButton": "Envoyer un test",
+        "deleteButton": "Supprimer",
+        "deliveriesTitle": "Historique des livraisons",
+        "colEvent": "Événement",
+        "colStatus": "Statut",
+        "colHttp": "HTTP",
+        "colError": "Détail"
+      },
       "audit": {
         "title": "Litiges et corrections post-clôture",
         "subtitle": "Toute correction après clôture est journalisée dans audit_logs.",
@@ -808,6 +1028,36 @@
         "logsEmpty": "Aucune entrée d'audit sur ce match."
       },
       "error": "Opération refusée ({detail})."
+    },
+    "apiKeys": {
+      "title": "Clés API & Serveur MCP",
+      "subtitle": "Connectez Claude Desktop, Cursor ou tout assistant compatible MCP via des clés Better Auth scopées et révocables.",
+      "nameLabel": "Nom de la clé",
+      "namePlaceholder": "Claude Desktop Commentateur",
+      "scopeLabel": "Portée",
+      "scopes": {
+        "read": "Lecture & analyse",
+        "organizer": "Organisateur (écriture)"
+      },
+      "expiryLabel": "Expiration",
+      "expiries": {
+        "d30": "30 jours",
+        "d90": "90 jours",
+        "d365": "1 an",
+        "never": "Sans expiration"
+      },
+      "createButton": "Créer",
+      "creating": "Création…",
+      "createdNotice": "Clé créée ! Copiez-la maintenant : elle ne sera plus affichée après fermeture.",
+      "copyKey": "Copier la clé",
+      "snippetTitle": "Configuration MCP (HTTP Streamable :4200/mcp)",
+      "copySnippet": "Copier le JSON",
+      "copied": "Copié",
+      "loading": "Chargement des clés…",
+      "empty": "Aucune clé API active dans cette organisation.",
+      "createdAt": "Créée le {date}",
+      "expiresAt": "Expire le {date}",
+      "revokeButton": "Révoquer"
     }
   },
   "errors": {

@@ -204,7 +204,22 @@ export class TournamentsService {
       );
     }
 
-    await this.triggerCacheRevalidation(tournament.id, tournament.slug);
+    await Promise.all([
+      this.triggerCacheRevalidation(tournament.id, tournament.slug),
+      this.jobsService?.send(
+        JOB_QUEUES.DISPATCH_NOTIFICATION,
+        {
+          eventType: 'SCHEDULE_PUBLISHED',
+          tournamentId: tournament.id,
+          tournamentSlug: tournament.slug,
+          tournamentName: tournament.name,
+          matchesCount: createdMatches.length,
+        },
+        {
+          singletonKey: `notify:schedule:${tournament.id}:${createdMatches.length}`,
+        },
+      ),
+    ]);
 
     return {
       tournamentId,

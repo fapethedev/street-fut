@@ -89,6 +89,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth-context/verify-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate a Better Auth API key and return active org membership & effective MCP scope */
+        post: operations["verifyApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List MCP/automation API keys for the current user in the active organization */
+        get: operations["listApiKeys"];
+        put?: never;
+        /** Create a scoped Better Auth API key (commentators are strictly restricted to read scope) */
+        post: operations["createApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an API key belonging to the current user in the active org */
+        delete: operations["revokeApiKey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -709,6 +761,504 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tournaments/{tournamentId}/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active sponsors (tournament-scoped and organization-wide) ordered by tier */
+        get: operations["listTournamentSponsors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{organizationId}/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active sponsors and partners for an organization */
+        get: operations["listOrganizationSponsors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create an organization-wide or tournament sponsor */
+        post: operations["createSponsor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sponsors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a sponsor */
+        delete: operations["deleteSponsor"];
+        options?: never;
+        head?: never;
+        /** Update a sponsor */
+        patch: operations["updateSponsor"];
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/ticket-tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public ticket tiers (or all tiers for organizers) */
+        get: operations["listTicketTiers"];
+        put?: never;
+        /** Create a ticket tier for a tournament */
+        post: operations["createTicketTier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ticket-tiers/{tierId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a ticket tier */
+        patch: operations["updateTicketTier"];
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/tickets/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim a free public ticket anonymously and receive a signed Ed25519 QR token */
+        post: operations["claimPublicTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/tickets/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a ticket (FREE, PAY_AT_GATE, or PAID) as an organizer */
+        post: operations["issueTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all tickets issued for a tournament */
+        get: operations["listTournamentTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{ticketId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Revoke a ticket so it is rejected during gate check-in */
+        patch: operations["revokeTicket"];
+        trace?: never;
+    };
+    "/api/tickets/{ticketId}/pass.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download printable PDF event pass containing the signed Ed25519 QR code */
+        get: operations["downloadTicketPassPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/checkin-manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the offline QR check-in manifest (Ed25519 public key + SHA-256 token hashes) */
+        get: operations["getCheckinManifest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/checkins/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently ingest offline QR check-in scans with anti-duplicate enforcement */
+        post: operations["syncTicketCheckins"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/push-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return Web Push VAPID public key when configured */
+        get: operations["getPushConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Subscribe a browser Service Worker to tournament Web Push alerts */
+        post: operations["savePushSubscription"];
+        /** Remove a Web Push subscription endpoint */
+        delete: operations["unsubscribePushSubscription"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/notification-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List webhook notification channels for a tournament */
+        get: operations["listNotificationChannels"];
+        put?: never;
+        /** Create a Discord, Telegram, WhatsApp, or HMAC custom webhook channel */
+        post: operations["createNotificationChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notification-channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a notification channel */
+        delete: operations["deleteNotificationChannel"];
+        options?: never;
+        head?: never;
+        /** Update a notification channel */
+        patch: operations["updateNotificationChannel"];
+        trace?: never;
+    };
+    "/api/notification-channels/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a test notification delivery via pg-boss */
+        post: operations["testNotificationChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/notification-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recent notification delivery attempts for a tournament */
+        get: operations["listNotificationDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/prediction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Submit or update a Pick’em score prediction before kick-off (locked once LIVE) */
+        put: operations["upsertMatchPrediction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/predictions/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List authenticated user Pick’em predictions for a tournament */
+        get: operations["listMyTournamentPredictions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/pickem-leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compute tournament Pick’em leaderboard using PostgreSQL Window Functions (RANK/DENSE_RANK) */
+        get: operations["getPickemLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/mvp-vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cast a single Man of the Match (MVP) vote during the final 10 minutes or 15 min post-match window */
+        post: operations["castMatchMvpVote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/mvp-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get live MVP voting window status and ranked player votes */
+        get: operations["getMatchMvpResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch the bilingual AI match recap for a match (nullable if pending) */
+        get: operations["getMatchRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/recap/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Regenerate bilingual FR/EN AI recap and refresh vector index */
+        post: operations["regenerateMatchRecap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tournaments/{tournamentId}/suspension-risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List currently suspended players and players one yellow card away from suspension */
+        get: operations["getTournamentSuspensionRisks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/broadcast-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prepare a commentator broadcast briefing (recent form, suspension risks, top scorers, recap) */
+        get: operations["getMatchBroadcastBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a natural-language analytics question via safe Zod-validated SQL templates and vector similarity search */
+        post: operations["askLeagueAnalytics"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}/commentary": {
         parameters: {
             query?: never;
@@ -1041,6 +1591,81 @@ export interface components {
             authorized: boolean;
             /** @example admin */
             scope: string;
+        };
+        VerifyApiKeyResponseDto: {
+            /** @example true */
+            valid: boolean;
+            /** @example ak_01J... */
+            keyId: string | null;
+            /** @example usr_01J... */
+            userId: string | null;
+            /** @example org_01J... */
+            organizationId: string | null;
+            /** @example commentator */
+            orgRole: string | null;
+            /** @enum {string|null} */
+            scope: "read" | "organizer" | null;
+            /** @example null */
+            reason: string | null;
+        };
+        ApiKeySummaryDto: {
+            /** @example ak_01J... */
+            id: string;
+            /** @example Claude Desktop Commentator */
+            name: string;
+            /** @example sfk_Ab */
+            start: string | null;
+            /** @example sfk_ */
+            prefix: string | null;
+            /** @example org_01J... */
+            organizationId: string;
+            /**
+             * @example read
+             * @enum {string}
+             */
+            scope: "read" | "organizer";
+            /** @example true */
+            enabled: boolean;
+            /** @example null */
+            expiresAt: string | null;
+            /** @example null */
+            lastRequest: string | null;
+            /** @example 2026-12-25T10:00:00.000Z */
+            createdAt: string;
+        };
+        CreateApiKeyResponseDto: {
+            /** @example ak_01J... */
+            id: string;
+            /** @example Claude Desktop Commentator */
+            name: string;
+            /** @example sfk_Ab */
+            start: string | null;
+            /** @example sfk_ */
+            prefix: string | null;
+            /** @example org_01J... */
+            organizationId: string;
+            /**
+             * @example read
+             * @enum {string}
+             */
+            scope: "read" | "organizer";
+            /** @example true */
+            enabled: boolean;
+            /** @example null */
+            expiresAt: string | null;
+            /** @example null */
+            lastRequest: string | null;
+            /** @example 2026-12-25T10:00:00.000Z */
+            createdAt: string;
+            /**
+             * @description Plaintext API key returned strictly once upon creation
+             * @example sfk_example_shown_only_once
+             */
+            key: string;
+        };
+        RevokeApiKeyResponseDto: {
+            /** @example true */
+            revoked: boolean;
         };
         HealthResponseDto: {
             /**
@@ -1871,6 +2496,228 @@ export interface components {
             /** Format: date-time */
             signedAt: string;
         };
+        SponsorDto: {
+            id: string;
+            organizationId: string;
+            tournamentId?: string | null;
+            name: string;
+            /** @enum {string} */
+            tier: "TITLE" | "GOLD" | "SILVER" | "PARTNER";
+            websiteUrl?: string | null;
+            logoMediaId?: string | null;
+            logoUrl?: string | null;
+            displayOrder: number;
+            isActive: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TicketTierDto: {
+            id: string;
+            organizationId: string;
+            tournamentId: string;
+            name: string;
+            description?: string | null;
+            priceCents: number;
+            currency: string;
+            capacity?: number | null;
+            soldCount: number;
+            isPublic: boolean;
+            isActive: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TicketDto: {
+            id: string;
+            tournamentId: string;
+            tierId: string;
+            tierName: string;
+            ticketCode: string;
+            holderName: string;
+            holderEmail?: string | null;
+            /** @enum {string} */
+            paymentStatus: "FREE" | "PAY_AT_GATE" | "PAID" | "CANCELLED";
+            paymentProvider: string;
+            paymentReference?: string | null;
+            /** @enum {string} */
+            status: "VALID" | "CHECKED_IN" | "REVOKED";
+            qrToken: string;
+            qrTokenHash: string;
+            checkedInAt?: string | null;
+            passPdfUrl: string;
+            createdAt: string;
+        };
+        ManifestTicketItemDto: {
+            id: string;
+            ticketCode: string;
+            tierName: string;
+            holderName: string;
+            /** @enum {string} */
+            status: "VALID" | "CHECKED_IN" | "REVOKED";
+            tokenHash: string;
+            checkedInAt?: string | null;
+        };
+        CheckinManifestDto: {
+            tournamentId: string;
+            tournamentName: string;
+            publicKeyPem: string;
+            issuedAt: string;
+            tickets: components["schemas"]["ManifestTicketItemDto"][];
+        };
+        CheckinSyncItemResultDto: {
+            clientScanId: string;
+            /** @enum {string} */
+            result: "ACCEPTED" | "ALREADY_CHECKED_IN" | "INVALID_SIGNATURE" | "REVOKED" | "UNKNOWN_TICKET";
+            ticketId?: string | null;
+            ticketCode?: string | null;
+            holderName?: string | null;
+            deduplicated: boolean;
+        };
+        CheckinSyncResponseDto: {
+            results: components["schemas"]["CheckinSyncItemResultDto"][];
+        };
+        PushConfigDto: {
+            enabled: boolean;
+            publicKey?: string | null;
+        };
+        NotificationChannelDto: {
+            id: string;
+            organizationId: string;
+            tournamentId?: string | null;
+            name: string;
+            /** @enum {string} */
+            type: "DISCORD" | "TELEGRAM" | "WHATSAPP" | "CUSTOM_WEBHOOK";
+            webhookUrl: string;
+            hasSigningSecret: boolean;
+            telegramChatId?: string | null;
+            whatsappPhoneNumberId?: string | null;
+            /** @enum {string} */
+            locale: "fr" | "en";
+            events: ("SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED")[];
+            isActive: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
+        NotificationDeliveryDto: {
+            id: string;
+            channelId?: string | null;
+            subscriptionId?: string | null;
+            tournamentId: string;
+            /** @enum {string} */
+            eventType: "SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED";
+            /** @enum {string} */
+            status: "SENT" | "SKIPPED" | "FAILED";
+            attempts: number;
+            httpStatus?: number | null;
+            errorMessage?: string | null;
+            deliveredAt: string;
+        };
+        MatchPredictionDto: {
+            id: string;
+            tournamentId: string;
+            matchId: string;
+            userId: string;
+            predictedHomeScore: number;
+            predictedAwayScore: number;
+            pointsAwarded?: number | null;
+            scoredAt?: string | null;
+            updatedAt: string;
+        };
+        PickemLeaderboardRowDto: {
+            rank: number;
+            denseRank: number;
+            userId: string;
+            userName: string;
+            totalPoints: number;
+            exactHits: number;
+            outcomeHits: number;
+            totalPredictions: number;
+            scoredPredictions: number;
+        };
+        TournamentPickemLeaderboardDto: {
+            tournamentId: string;
+            leaderboard: components["schemas"]["PickemLeaderboardRowDto"][];
+        };
+        MvpVoteResponseDto: {
+            recorded: boolean;
+            matchId: string;
+            playerId: string;
+        };
+        MvpVoteCandidateDto: {
+            rank: number;
+            playerId: string;
+            displayName: string;
+            jerseyNumber?: number | null;
+            teamId: string;
+            teamName: string;
+            votes: number;
+            percentage: number;
+        };
+        MatchMvpResultsDto: {
+            matchId: string;
+            votingOpen: boolean;
+            windowReason: string;
+            opensInMinutes?: number | null;
+            totalVotes: number;
+            candidates: components["schemas"]["MvpVoteCandidateDto"][];
+            winner?: components["schemas"]["MvpVoteCandidateDto"] | null;
+        };
+        MatchRecapDto: {
+            id: string;
+            matchId: string;
+            tournamentId: string;
+            /** @enum {string} */
+            locale: "fr" | "en";
+            headline: string;
+            summary: string;
+            highlights: string[];
+            /** @enum {string} */
+            provider: "deterministic" | "gemini" | "openai" | "ollama";
+            modelName: string;
+            generatedAt: string;
+        };
+        SuspensionRiskPlayerDto: {
+            playerId: string;
+            displayName: string;
+            jerseyNumber?: number | null;
+            teamId: string;
+            teamName: string;
+            yellowCards: number;
+            redCards: number;
+            yellowThreshold: number;
+            isCurrentlySuspended: boolean;
+            matchesRemaining: number;
+            atRiskNextCard: boolean;
+        };
+        MatchBroadcastBriefDto: {
+            matchId: string;
+            tournamentId: string;
+            tournamentName: string;
+            tournamentSlug: string;
+            status: string;
+            homeTeamName: string;
+            awayTeamName: string;
+            homeScore: number;
+            awayScore: number;
+            recentForm: Record<string, never>[];
+            suspensionRisks: components["schemas"]["SuspensionRiskPlayerDto"][];
+            topScorers: Record<string, never>[];
+            recap?: components["schemas"]["MatchRecapDto"] | null;
+        };
+        AnalyticsCitationDto: {
+            sourceType: string;
+            sourceId: string;
+            matchId?: string | null;
+            similarity: number;
+            snippet: string;
+        };
+        AnalyticsAskResponseDto: {
+            question: string;
+            /** @enum {string} */
+            intent: "GOALS_CONCEDED_AFTER_MINUTE" | "GOALS_SCORED_BY_PERIOD" | "TEAM_RECENT_FORM" | "PLAYERS_AT_SUSPENSION_RISK" | "DISCIPLINE_BY_TEAM" | "TOP_SCORERS_AND_ASSISTS" | "HOME_AWAY_EFFICIENCY" | "SEMANTIC_RECAP_SEARCH";
+            answer: string;
+            rows: Record<string, never>[];
+            citations: components["schemas"]["AnalyticsCitationDto"][];
+        };
         MatchCommentaryDto: {
             /** Format: uuid */
             id: string;
@@ -2247,6 +3094,123 @@ export interface operations {
             };
             /** @description Organization organizer role required */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    verifyApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    apiKey: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyApiKeyResponseDto"];
+                };
+            };
+        };
+    };
+    listApiKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeySummaryDto"][];
+                };
+            };
+        };
+    };
+    createApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * @default read
+                     * @enum {string}
+                     */
+                    scope?: "read" | "organizer";
+                    expiresInDays?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateApiKeyResponseDto"];
+                };
+            };
+            /** @description Invalid API key payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role or scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeApiKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeApiKeyResponseDto"];
+                };
+            };
+            /** @description API key not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2701,7 +3665,10 @@ export interface operations {
     generateTournamentSchedule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Organizer-scoped Better Auth API key (read keys are rejected) */
+                "x-api-key"?: string;
+            };
             path: {
                 id: string;
             };
@@ -3894,6 +4861,1069 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listTournamentSponsors: {
+        parameters: {
+            query?: {
+                includeInactive?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"][];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listOrganizationSponsors: {
+        parameters: {
+            query?: {
+                includeInactive?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"][];
+                };
+            };
+        };
+    };
+    createSponsor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tournamentId?: string | null;
+                    name: string;
+                    /**
+                     * @default PARTNER
+                     * @enum {string}
+                     */
+                    tier?: "TITLE" | "GOLD" | "SILVER" | "PARTNER";
+                    /** Format: uri */
+                    websiteUrl?: string | null;
+                    /** Format: uuid */
+                    logoMediaId?: string | null;
+                    /** @default 0 */
+                    displayOrder?: number;
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"];
+                };
+            };
+            /** @description Invalid sponsor payload */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteSponsor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        deleted?: boolean;
+                    };
+                };
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sponsor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateSponsor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tournamentId?: string | null;
+                    name?: string;
+                    /** @enum {string} */
+                    tier?: "TITLE" | "GOLD" | "SILVER" | "PARTNER";
+                    /** Format: uri */
+                    websiteUrl?: string | null;
+                    /** Format: uuid */
+                    logoMediaId?: string | null;
+                    displayOrder?: number;
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SponsorDto"];
+                };
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sponsor not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTicketTiers: {
+        parameters: {
+            query?: {
+                includeAll?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTierDto"][];
+                };
+            };
+            /** @description Tournament not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createTicketTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    /** @default 0 */
+                    priceCents?: number;
+                    /** @default EUR */
+                    currency?: string;
+                    capacity?: number | null;
+                    /** @default true */
+                    isPublic?: boolean;
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTierDto"];
+                };
+            };
+            /** @description Organizer role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTicketTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tierId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    priceCents?: number;
+                    capacity?: number | null;
+                    isPublic?: boolean;
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketTierDto"];
+                };
+            };
+            /** @description Capacity lower than issued tickets */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    claimPublicTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tierId: string;
+                    holderName: string;
+                    /** Format: email */
+                    holderEmail: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+            /** @description Tier is not free */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tier sold out */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    issueTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tierId: string;
+                    holderName: string;
+                    /** Format: email */
+                    holderEmail?: string | null;
+                    /**
+                     * @default FREE
+                     * @enum {string}
+                     */
+                    paymentStatus?: "FREE" | "PAY_AT_GATE" | "PAID";
+                    paymentReference?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+            /** @description Tier sold out */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTournamentTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"][];
+                };
+            };
+        };
+    };
+    revokeTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+        };
+    };
+    downloadTicketPassPdf: {
+        parameters: {
+            query?: {
+                token?: string;
+            };
+            header?: never;
+            path: {
+                ticketId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Binary PDF stream (application/pdf) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Valid token or organizer/referee required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCheckinManifest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckinManifestDto"];
+                };
+            };
+        };
+    };
+    syncTicketCheckins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    tournamentId: string;
+                    scans: {
+                        /** Format: uuid */
+                        clientScanId: string;
+                        token: string;
+                        /** Format: date-time */
+                        scannedAt: string;
+                        gateLabel?: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckinSyncResponseDto"];
+                };
+            };
+        };
+    };
+    getPushConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushConfigDto"];
+                };
+            };
+        };
+    };
+    savePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                    keys: {
+                        p256dh: string;
+                        auth: string;
+                    };
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                    /** Format: uuid */
+                    tournamentId?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        subscribed?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    unsubscribePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        unsubscribed?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    listNotificationChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelDto"][];
+                };
+            };
+        };
+    };
+    createNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    type: "DISCORD" | "TELEGRAM" | "WHATSAPP" | "CUSTOM_WEBHOOK";
+                    /** Format: uri */
+                    webhookUrl: string;
+                    signingSecret?: string | null;
+                    telegramChatId?: string | null;
+                    whatsappPhoneNumberId?: string | null;
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                    /**
+                     * @default [
+                     *       "SCHEDULE_PUBLISHED",
+                     *       "MATCH_STARTED",
+                     *       "GOAL_SCORED",
+                     *       "MATCH_FINISHED"
+                     *     ]
+                     */
+                    events?: ("SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED")[];
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelDto"];
+                };
+            };
+        };
+    };
+    deleteNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        deleted?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    updateNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** Format: uri */
+                    webhookUrl?: string;
+                    signingSecret?: string | null;
+                    telegramChatId?: string | null;
+                    whatsappPhoneNumberId?: string | null;
+                    /** @enum {string} */
+                    locale?: "fr" | "en";
+                    events?: ("SCHEDULE_PUBLISHED" | "MATCH_STARTED" | "GOAL_SCORED" | "MATCH_FINISHED")[];
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationChannelDto"];
+                };
+            };
+        };
+    };
+    testNotificationChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        queued?: boolean;
+                    };
+                };
+            };
+        };
+    };
+    listNotificationDeliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDeliveryDto"][];
+                };
+            };
+        };
+    };
+    upsertMatchPrediction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    predictedHomeScore: number;
+                    predictedAwayScore: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchPredictionDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Match already started or finished */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyTournamentPredictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchPredictionDto"][];
+                };
+            };
+        };
+    };
+    getPickemLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentPickemLeaderboardDto"];
+                };
+            };
+        };
+    };
+    castMatchMvpVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    playerId: string;
+                    voterFingerprint?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MvpVoteResponseDto"];
+                };
+            };
+            /** @description Player not participating in match */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Voting window closed or duplicate vote */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMatchMvpResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchMvpResultsDto"];
+                };
+            };
+        };
+    };
+    getMatchRecap: {
+        parameters: {
+            query?: {
+                locale?: "fr" | "en";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRecapDto"];
+                };
+            };
+        };
+    };
+    regenerateMatchRecap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchRecapDto"][];
+                };
+            };
+        };
+    };
+    getTournamentSuspensionRisks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tournamentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuspensionRiskPlayerDto"][];
+                };
+            };
+        };
+    };
+    getMatchBroadcastBrief: {
+        parameters: {
+            query?: {
+                locale?: "fr" | "en";
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchBroadcastBriefDto"];
+                };
+            };
+        };
+    };
+    askLeagueAnalytics: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Scoped Better Auth API key (read or organizer) */
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    question: string;
+                    /** Format: uuid */
+                    tournamentId?: string;
+                    /**
+                     * @default fr
+                     * @enum {string}
+                     */
+                    locale?: "fr" | "en";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsAskResponseDto"];
+                };
             };
         };
     };

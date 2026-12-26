@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   JOB_QUEUES,
@@ -14,6 +15,7 @@ import {
   type FinishMatchInput,
   type ListMatchesQuery,
 } from '@street-fut/shared';
+import { FanEngagementService } from '../fan-engagement/fan-engagement.service.js';
 import { JobsService } from '../jobs/jobs.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type {
@@ -108,6 +110,7 @@ export class MatchesService {
     private readonly repository: MatchesRepository,
     private readonly jobsService: JobsService,
     private readonly realtimeService: RealtimeService,
+    @Optional() private readonly fanEngagementService?: FanEngagementService,
   ) {}
 
   async listByTournament(
@@ -232,15 +235,33 @@ export class MatchesService {
     }
 
     const started = await this.repository.startMatch(matchId, userId);
-    await this.realtimeService.publish({
-      type: 'match.started',
-      tournamentId: started.tournamentId,
-      matchId: started.id,
-      status: started.status,
-      homeScore: started.homeScore,
-      awayScore: started.awayScore,
-      updatedAt: started.updatedAt.toISOString(),
-    });
+    const participants = await this.repository.findMatchParticipants(started);
+    await Promise.all([
+      this.realtimeService.publish({
+        type: 'match.started',
+        tournamentId: started.tournamentId,
+        matchId: started.id,
+        status: started.status,
+        homeScore: started.homeScore,
+        awayScore: started.awayScore,
+        updatedAt: started.updatedAt.toISOString(),
+      }),
+      this.jobsService.send(
+        JOB_QUEUES.DISPATCH_NOTIFICATION,
+        {
+          eventType: 'MATCH_STARTED',
+          tournamentId: started.tournamentId,
+          tournamentSlug: context.tournamentSlug,
+          tournamentName: context.tournamentName,
+          matchId: started.id,
+          homeTeamName: participants.homeTeam?.name ?? null,
+          awayTeamName: participants.awayTeam?.name ?? null,
+          homeScore: started.homeScore,
+          awayScore: started.awayScore,
+        },
+        { singletonKey: `notify:start:${started.id}` },
+      ),
+    ]);
     return toMatchDto(started);
   }
 
@@ -303,6 +324,26 @@ export class MatchesService {
         eventId: result.event.id,
         updatedAt: result.match.updatedAt.toISOString(),
       });
+      if (TEAM_REQUIRED_SCORING_EVENTS.has(input.type)) {
+        const participants = await this.repository.findMatchParticipants(
+          result.match,
+        );
+        await this.jobsService.send(
+          JOB_QUEUES.DISPATCH_NOTIFICATION,
+          {
+            eventType: 'GOAL_SCORED',
+            tournamentId: result.match.tournamentId,
+            tournamentSlug: context.tournamentSlug,
+            tournamentName: context.tournamentName,
+            matchId: result.match.id,
+            homeTeamName: participants.homeTeam?.name ?? null,
+            awayTeamName: participants.awayTeam?.name ?? null,
+            homeScore: result.match.homeScore,
+            awayScore: result.match.awayScore,
+          },
+          { singletonKey: `notify:event:${result.event.id}` },
+        );
+      }
     }
 
     return {
@@ -477,6 +518,14 @@ export class MatchesService {
       resolvedWinner,
     );
 
+    if (corrected.status === 'FINISHED') {
+      await this.fanEngagementService?.scoreMatchPredictions(
+        corrected.id,
+        corrected.homeScore,
+        corrected.awayScore,
+      );
+    }
+
     await this.jobsService.send(
       JOB_QUEUES.REVALIDATE_CACHE,
       {
@@ -557,7 +606,16 @@ export class MatchesService {
       input.winnerTeamId,
     );
 
+    await this.fanEngagementService?.scoreMatchPredictions(
+      result.match.id,
+      result.match.homeScore,
+      result.match.awayScore,
+    );
+
     // Enqueue cache revalidation + automatic disciplinary evaluation outside transaction
+    const participants = await this.repository.findMatchParticipants(
+      result.match,
+    );
     await Promise.all([
       this.jobsService.send(
         JOB_QUEUES.REVALIDATE_CACHE,
@@ -574,6 +632,28 @@ export class MatchesService {
           matchId: context.match.id,
         },
         { singletonKey: `discipline:match:${context.match.id}` },
+      ),
+      this.jobsService.send(
+        JOB_QUEUES.GENERATE_MATCH_RECAP,
+        {
+          matchId: context.match.id,
+        },
+        { singletonKey: `ai:recap:${context.match.id}` },
+      ),
+      this.jobsService.send(
+        JOB_QUEUES.DISPATCH_NOTIFICATION,
+        {
+          eventType: 'MATCH_FINISHED',
+          tournamentId: result.match.tournamentId,
+          tournamentSlug: context.tournamentSlug,
+          tournamentName: context.tournamentName,
+          matchId: result.match.id,
+          homeTeamName: participants.homeTeam?.name ?? null,
+          awayTeamName: participants.awayTeam?.name ?? null,
+          homeScore: result.match.homeScore,
+          awayScore: result.match.awayScore,
+        },
+        { singletonKey: `notify:finish:${result.match.id}` },
       ),
     ]);
 

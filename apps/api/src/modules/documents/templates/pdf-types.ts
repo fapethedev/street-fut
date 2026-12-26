@@ -30,6 +30,13 @@ export interface PdfSignatureItem {
   signedAt: Date;
 }
 
+export interface PdfSponsorItem {
+  name: string;
+  tier: 'TITLE' | 'GOLD' | 'SILVER' | 'PARTNER';
+  logoBuffer: Buffer | null;
+  logoFormat: 'png' | 'jpg' | null;
+}
+
 export interface MatchSheetPdfData {
   documentId: string;
   locale: AppLocale;
@@ -68,6 +75,7 @@ export interface MatchSheetPdfData {
   }>;
   absences?: PdfAbsenceItem[];
   signatures?: PdfSignatureItem[];
+  sponsors?: PdfSponsorItem[];
 }
 
 export interface PlayerLicensePdfData {
@@ -82,6 +90,7 @@ export interface PlayerLicensePdfData {
   displayName: string;
   jerseyNumber: number | null;
   licenseCode: string | null;
+  sponsors?: PdfSponsorItem[];
 }
 
 export interface BracketRoundMatchPdfItem {
@@ -106,4 +115,5 @@ export interface TournamentBracketPdfData {
     round: number;
     matches: BracketRoundMatchPdfItem[];
   }>;
+  sponsors?: PdfSponsorItem[];
 }

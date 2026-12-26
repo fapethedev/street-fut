@@ -12,6 +12,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  real,
   text,
   timestamp,
   uniqueIndex,
@@ -20,18 +21,27 @@ import {
 } from 'drizzle-orm/pg-core';
 import { organization, user } from './auth.schema.js';
 import {
+  aiProviderEnum,
   appLocaleEnum,
+  checkinResultEnum,
   commentaryKindEnum,
   documentStatusEnum,
   documentTypeEnum,
+  embeddingSourceTypeEnum,
   lineupRoleEnum,
   matchEventTypeEnum,
   matchStatusEnum,
+  notificationChannelTypeEnum,
+  notificationDeliveryStatusEnum,
+  notificationEventTypeEnum,
   playerAvailabilityStatusEnum,
   rsvpStatusEnum,
   signatureRoleEnum,
+  sponsorTierEnum,
   sportCategoryEnum,
   sportVariantEnum,
+  ticketPaymentStatusEnum,
+  ticketStatusEnum,
   tournamentFormatEnum,
   tournamentStatusEnum,
 } from './enums.js';
@@ -690,6 +700,463 @@ export const matchCommentary = pgTable(
     check(
       'match_commentary_minute_non_negative_check',
       sql`${t.minute} IS NULL OR ${t.minute} >= 0`,
+    ),
+  ],
+);
+
+export const sponsors = pgTable(
+  'sponsors',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tournamentId: uuid('tournament_id').references(() => tournaments.id, {
+      onDelete: 'cascade',
+    }),
+    name: text('name').notNull(),
+    tier: sponsorTierEnum('tier').notNull().default('PARTNER'),
+    websiteUrl: text('website_url'),
+    logoMediaId: uuid('logo_media_id').references(() => mediaAssets.id, {
+      onDelete: 'set null',
+    }),
+    displayOrder: integer('display_order').notNull().default(0),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('sponsors_org_active_order_idx').on(
+      t.organizationId,
+      t.isActive,
+      t.displayOrder,
+    ),
+    index('sponsors_tournament_active_idx').on(t.tournamentId, t.isActive),
+    index('sponsors_logo_media_idx').on(t.logoMediaId),
+    check('sponsors_display_order_non_negative_check', sql`${t.displayOrder} >= 0`),
+  ],
+);
+
+export const ticketTiers = pgTable(
+  'ticket_tiers',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    priceCents: integer('price_cents').notNull().default(0),
+    currency: text('currency').notNull().default('EUR'),
+    capacity: integer('capacity'),
+    soldCount: integer('sold_count').notNull().default(0),
+    isPublic: boolean('is_public').notNull().default(true),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('ticket_tiers_tournament_active_idx').on(t.tournamentId, t.isActive),
+    index('ticket_tiers_org_idx').on(t.organizationId),
+    check(
+      'ticket_tiers_price_non_negative_check',
+      sql`${t.priceCents} >= 0`,
+    ),
+    check(
+      'ticket_tiers_currency_iso_check',
+      sql`${t.currency} ~ '^[A-Z]{3}$'`,
+    ),
+    check(
+      'ticket_tiers_capacity_bounds_check',
+      sql`(${t.capacity} IS NULL OR (${t.capacity} >= 1 AND ${t.soldCount} <= ${t.capacity})) AND ${t.soldCount} >= 0`,
+    ),
+  ],
+);
+
+export const tickets = pgTable(
+  'tickets',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    tierId: uuid('tier_id')
+      .notNull()
+      .references(() => ticketTiers.id, { onDelete: 'restrict' }),
+    ticketCode: text('ticket_code').notNull(),
+    holderName: text('holder_name').notNull(),
+    holderEmail: text('holder_email'),
+    paymentStatus: ticketPaymentStatusEnum('payment_status')
+      .notNull()
+      .default('FREE'),
+    paymentProvider: text('payment_provider').notNull().default('free_gate'),
+    paymentReference: text('payment_reference'),
+    status: ticketStatusEnum('status').notNull().default('VALID'),
+    qrToken: text('qr_token').notNull(),
+    qrTokenHash: text('qr_token_hash').notNull(),
+    checkedInAt: timestamp('checked_in_at', {
+      withTimezone: true,
+      mode: 'date',
+    }),
+    issuedByUserId: text('issued_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('tickets_ticket_code_uidx').on(t.ticketCode),
+    uniqueIndex('tickets_qr_token_hash_uidx').on(t.qrTokenHash),
+    index('tickets_tournament_status_idx').on(t.tournamentId, t.status),
+    index('tickets_tier_id_idx').on(t.tierId),
+    index('tickets_org_idx').on(t.organizationId),
+    index('tickets_issued_by_idx').on(t.issuedByUserId),
+    check(
+      'tickets_qr_token_hash_hex_check',
+      sql`${t.qrTokenHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+  ],
+);
+
+export const ticketCheckins = pgTable(
+  'ticket_checkins',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    ticketId: uuid('ticket_id').references(() => tickets.id, {
+      onDelete: 'set null',
+    }),
+    clientScanId: uuid('client_scan_id').notNull(),
+    scannedTokenHash: text('scanned_token_hash').notNull(),
+    result: checkinResultEnum('result').notNull(),
+    scannedByUserId: text('scanned_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    gateLabel: text('gate_label'),
+    scannedAt: timestamp('scanned_at', {
+      withTimezone: true,
+      mode: 'date',
+    }).notNull(),
+    syncedAt: timestamp('synced_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('ticket_checkins_client_scan_uidx').on(t.clientScanId),
+    index('ticket_checkins_tournament_scanned_idx').on(
+      t.tournamentId,
+      t.scannedAt,
+    ),
+    index('ticket_checkins_ticket_idx').on(t.ticketId),
+    index('ticket_checkins_scanned_by_idx').on(t.scannedByUserId),
+  ],
+);
+
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id').references(() => organization.id, {
+      onDelete: 'cascade',
+    }),
+    tournamentId: uuid('tournament_id').references(() => tournaments.id, {
+      onDelete: 'cascade',
+    }),
+    userId: text('user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    endpoint: text('endpoint').notNull(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    locale: appLocaleEnum('locale').notNull().default('fr'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('push_subscriptions_endpoint_uidx').on(t.endpoint),
+    index('push_subscriptions_tournament_idx').on(t.tournamentId),
+    index('push_subscriptions_org_idx').on(t.organizationId),
+    index('push_subscriptions_user_idx').on(t.userId),
+  ],
+);
+
+export const notificationChannels = pgTable(
+  'notification_channels',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tournamentId: uuid('tournament_id').references(() => tournaments.id, {
+      onDelete: 'cascade',
+    }),
+    name: text('name').notNull(),
+    type: notificationChannelTypeEnum('type').notNull(),
+    webhookUrl: text('webhook_url').notNull(),
+    signingSecret: text('signing_secret'),
+    telegramChatId: text('telegram_chat_id'),
+    whatsappPhoneNumberId: text('whatsapp_phone_number_id'),
+    locale: appLocaleEnum('locale').notNull().default('fr'),
+    events: text('events')
+      .array()
+      .notNull()
+      .default(
+        sql`ARRAY['SCHEDULE_PUBLISHED','MATCH_STARTED','GOAL_SCORED','MATCH_FINISHED']::text[]`,
+      ),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('notification_channels_org_active_idx').on(
+      t.organizationId,
+      t.isActive,
+    ),
+    index('notification_channels_tournament_active_idx').on(
+      t.tournamentId,
+      t.isActive,
+    ),
+  ],
+);
+
+export const notificationDeliveries = pgTable(
+  'notification_deliveries',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    channelId: uuid('channel_id').references(() => notificationChannels.id, {
+      onDelete: 'set null',
+    }),
+    subscriptionId: uuid('subscription_id').references(
+      () => pushSubscriptions.id,
+      { onDelete: 'set null' },
+    ),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    eventType: notificationEventTypeEnum('event_type').notNull(),
+    status: notificationDeliveryStatusEnum('status').notNull(),
+    attempts: integer('attempts').notNull().default(1),
+    httpStatus: integer('http_status'),
+    errorMessage: text('error_message'),
+    payload: jsonb('payload').$type<Record<string, unknown> | null>(),
+    deliveredAt: timestamp('delivered_at', {
+      withTimezone: true,
+      mode: 'date',
+    })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('notification_deliveries_tournament_delivered_idx').on(
+      t.tournamentId,
+      t.deliveredAt,
+    ),
+    index('notification_deliveries_channel_idx').on(t.channelId),
+    index('notification_deliveries_subscription_idx').on(t.subscriptionId),
+    check('notification_deliveries_attempts_positive_check', sql`${t.attempts} >= 1`),
+  ],
+);
+
+export const matchPredictions = pgTable(
+  'match_predictions',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    predictedHomeScore: integer('predicted_home_score').notNull(),
+    predictedAwayScore: integer('predicted_away_score').notNull(),
+    pointsAwarded: integer('points_awarded'),
+    scoredAt: timestamp('scored_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('match_predictions_match_user_uidx').on(t.matchId, t.userId),
+    index('match_predictions_tournament_user_idx').on(t.tournamentId, t.userId),
+    index('match_predictions_match_id_idx').on(t.matchId),
+    index('match_predictions_user_id_idx').on(t.userId),
+    check(
+      'match_predictions_scores_non_negative_check',
+      sql`${t.predictedHomeScore} >= 0 AND ${t.predictedAwayScore} >= 0`,
+    ),
+    check(
+      'match_predictions_points_non_negative_check',
+      sql`${t.pointsAwarded} IS NULL OR ${t.pointsAwarded} >= 0`,
+    ),
+  ],
+);
+
+export const matchMvpVotes = pgTable(
+  'match_mvp_votes',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    voterUserId: text('voter_user_id').references(() => user.id, {
+      onDelete: 'cascade',
+    }),
+    voterFingerprint: text('voter_fingerprint'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('match_mvp_votes_match_user_uidx')
+      .on(t.matchId, t.voterUserId)
+      .where(sql`${t.voterUserId} IS NOT NULL`),
+    uniqueIndex('match_mvp_votes_match_fingerprint_uidx')
+      .on(t.matchId, t.voterFingerprint)
+      .where(sql`${t.voterFingerprint} IS NOT NULL`),
+    index('match_mvp_votes_match_player_idx').on(t.matchId, t.playerId),
+    index('match_mvp_votes_tournament_idx').on(t.tournamentId),
+    index('match_mvp_votes_player_idx').on(t.playerId),
+    check(
+      'match_mvp_votes_voter_present_check',
+      sql`${t.voterUserId} IS NOT NULL OR ${t.voterFingerprint} IS NOT NULL`,
+    ),
+  ],
+);
+
+export const matchRecaps = pgTable(
+  'match_recaps',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    matchId: uuid('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    locale: appLocaleEnum('locale').notNull(),
+    headline: text('headline').notNull(),
+    summary: text('summary').notNull(),
+    highlights: jsonb('highlights').$type<string[]>().notNull().default([]),
+    provider: aiProviderEnum('provider').notNull().default('deterministic'),
+    modelName: text('model_name').notNull().default('deterministic-v1'),
+    generatedAt: timestamp('generated_at', {
+      withTimezone: true,
+      mode: 'date',
+    })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('match_recaps_match_locale_uidx').on(t.matchId, t.locale),
+    index('match_recaps_tournament_idx').on(t.tournamentId),
+    index('match_recaps_match_id_idx').on(t.matchId),
+  ],
+);
+
+export const analyticsEmbeddings = pgTable(
+  'analytics_embeddings',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tournamentId: uuid('tournament_id')
+      .notNull()
+      .references(() => tournaments.id, { onDelete: 'cascade' }),
+    matchId: uuid('match_id').references(() => matches.id, {
+      onDelete: 'cascade',
+    }),
+    sourceType: embeddingSourceTypeEnum('source_type').notNull(),
+    sourceId: text('source_id').notNull(),
+    locale: appLocaleEnum('locale').notNull().default('fr'),
+    contentText: text('content_text').notNull(),
+    metadata: jsonb('metadata')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    /** 384-dim L2-normalized embedding stored as native PG18 real[] while awaiting pgvector image. */
+    embedding: real('embedding').array().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('analytics_embeddings_source_uidx').on(
+      t.sourceType,
+      t.sourceId,
+      t.locale,
+    ),
+    index('analytics_embeddings_tournament_idx').on(t.tournamentId, t.locale),
+    index('analytics_embeddings_org_idx').on(t.organizationId),
+    index('analytics_embeddings_match_idx').on(t.matchId),
+    check(
+      'analytics_embeddings_dimensions_check',
+      sql`cardinality(${t.embedding}) = 384`,
     ),
   ],
 );

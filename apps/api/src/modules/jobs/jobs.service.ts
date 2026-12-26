@@ -69,6 +69,8 @@ export class JobsService
       JOB_QUEUES.RECOMPUTE_ELO,
       JOB_QUEUES.REVALIDATE_CACHE,
       JOB_QUEUES.EVALUATE_DISCIPLINE,
+      JOB_QUEUES.DISPATCH_NOTIFICATION,
+      JOB_QUEUES.GENERATE_MATCH_RECAP,
     ];
 
     for (const queue of queues) {

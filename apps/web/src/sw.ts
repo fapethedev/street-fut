@@ -13,11 +13,13 @@ import {
 declare const __STREET_FUT_SW_MANIFEST__: Array<PrecacheEntry | string>;
 
 const runtimeCaching: RuntimeCaching[] = [
-  // CRITICAL: Never cache Better Auth endpoints, SSE live streams or internal revalidation
+  // CRITICAL: Never cache Better Auth endpoints, SSE live streams, internal revalidation, ticketing or notifications
   {
     matcher: ({ url }) =>
       url.pathname.startsWith('/api/auth') ||
       url.pathname.startsWith('/api/realtime') ||
+      url.pathname.startsWith('/api/tickets') ||
+      url.pathname.startsWith('/api/notifications') ||
       url.pathname.startsWith('/internal/'),
     handler: new NetworkOnly(),
   },
@@ -92,3 +94,44 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// Web Push notifications (VAPID via pg-boss NotificationDispatchWorker)
+declare const self: ServiceWorkerGlobalScope;
+
+self.addEventListener('push', (event: PushEvent) => {
+  if (!event.data) return;
+  let payload: { title?: string; body?: string; url?: string; tag?: string } =
+    {};
+  try {
+    payload = event.data.json() as typeof payload;
+  } catch {
+    payload = { title: 'Street-Fut', body: event.data.text() };
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title ?? 'Street-Fut', {
+      body: payload.body ?? '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: payload.tag ?? 'street-fut-live',
+      data: { url: payload.url ?? '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event: NotificationEvent) => {
+  event.notification.close();
+  const targetUrl =
+    (event.notification.data as { url?: string } | undefined)?.url ?? '/';
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if (client.url.includes(targetUrl) && 'focus' in client) {
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(targetUrl);
+      }),
+  );
+});

@@ -4,6 +4,55 @@ Toutes les évolutions notables de **Street-Fut** sont documentées dans ce fich
 
 ---
 
+## [1.4.0] — 2026-12-25
+
+Engagement spectateur en direct (**Pronostics Pick'em & vote Homme du Match MVP**), comptes-rendus IA bilingues générés par `pg-boss`, **analyste statistique en langage naturel** avec recherche sémantique vectorielle dans PostgreSQL 18 et **serveur MCP (`apps/mcp` avec `xmcp`)** sécurisé par des clés API Better Auth.
+
+### Nouvelles fonctionnalités
+
+- **Pronostics (Pick'em) & vote Homme du Match (`FanEngagementModule`)** :
+  - Nouvel onglet public **« Pronostics & MVP »** sur `/[locale]/tournaments/[slug]` : saisie des scores avant coup d'envoi (verrouillage automatique dès `LIVE` avec rejet `409 Conflict`), calcul automatique à la clôture et après correction (`3 pts` score exact, `1 pt` bonne issue, `0 pt` sinon), et **classement des pronostiqueurs** calculé par *Window Functions* SQL (`RANK()`, `DENSE_RANK()`).
+  - Vote **Homme du Match (MVP)** ouvert dès les 10 dernières minutes de la rencontre et jusqu'à 15 minutes après le coup de sifflet final, anti-doublon par compte ou empreinte anonyme (`409 Conflict`) et barres de résultats en direct via **SSE (`match.mvp_voted`)**.
+- **Comptes-rendus IA bilingues & analyste statistique (`AiModule`)** :
+  - Worker `pg-boss` **`ai.generate-match-recap`** générant automatiquement à la clôture un résumé journalistique **`fr` + `en`** (faits marquants : remontée au score, efficacité par période, buteur décisif, discipline, MVP) affiché dans l'onglet **« Direct Play-by-Play »**.
+  - **Analyste IA & Statistiques** dans la console organisateur (onglet **« Analyste IA »**) et `/[locale]/dashboard/media` : questions en langage naturel (`fr`/`en`) compilées vers 8 requêtes SQL paramétrées validées par Zod (**zéro SQL libre généré par LLM**) — dont *« Quelle équipe encaisse le plus de buts après la 75e minute ? »*, forme récente, discipline et menaces de suspension — complétées par une recherche cosinus sur vecteurs **384 dimensions** stockés dans `analytics_embeddings`.
+  - Fonctionnement **100 % hors-ligne sans clé IA payante** grâce à `DeterministicAiProvider` (défaut `AI_PROVIDER=deterministic`), avec adaptateurs REST natifs prêts pour **`gemini`**, **`openai`** et **`ollama`** (fallback automatique).
+- **Clés API Better Auth & serveur MCP (`@street-fut/mcp` avec `xmcp`)** :
+  - Intégration du plugin **`@better-auth/api-key`** (aligné sur `better-auth@1.7.32`), panneau **`ApiKeysPanel`** dans `/[locale]/dashboard/profile` et `/[locale]/dashboard/media` (affichage unique de la clé `sfk_*`, extrait JSON prêt à coller pour Claude Desktop / Cursor, révocation instantanée).
+  - Nouveau package monorepo **`apps/mcp`** bâti sur **`xmcp` 1.17.0** (transports Streamable HTTP **`:4200/mcp`** et **STDIO**) exposant **6 outils** typés via `@street-fut/shared` (`get-tournament-standings`, `get-team-form-summary`, `list-players-at-suspension-risk`, `prepare-match-broadcast-brief`, `ask-league-analytics`, `generate-tournament-schedule`).
+
+### Sécurité & Infrastructure
+
+- **Cloisonnement strict des clés API** : `enableSessionForAPIKeys: false`, clés `commentator` plafonnées à `scope: 'read'` (rejet `403` sur tout outil ou endpoint d'écriture), re-vérification en direct de l'appartenance active à l'organisation et révocation immédiate.
+- **Compatibilité PostgreSQL 18 de base** : conservation de l'image `docker.io/library/postgres:18.4` ; `analytics_embeddings.embedding` utilise temporairement `real[]` avec contrainte native `CHECK (cardinality(embedding) = 384)` et similarité cosinus SQL exacte (`unnest ... WITH ORDINALITY`), prêt à migrer vers `pgvector` `vector(384)` + HNSW dès disponibilité de l'image.
+
+---
+
+## [1.3.0] — 2026-12-25
+
+Sponsors & partenaires (portail public, affiches sociales et pied de page PDF), générateur automatique d'affiches **`next/og` (Satori)**, billetterie événementielle avec **QR Code Ed25519 vérifiable hors-ligne** dans la PWA Serwist et **notifications multi-canaux** via `pg-boss` (Web Push VAPID & webhooks).
+
+### Nouvelles fonctionnalités
+
+- **Sponsors & partenaires (`SponsorsModule`)** :
+  - Nouvel onglet **« Sponsors & partenaires »** dans la console organisateur avec gestion des paliers (`TITLE`, `GOLD`, `SILVER`, `PARTNER`), portée (tournoi ou organisation entière), ordre d'affichage et téléversement de logos (`SPONSOR_LOGO` via `StorageAdapter`).
+  - Affichage automatique sur le portail public **`/[locale]/tournaments/[slug]`**, sur toutes les affiches sociales `next/og` et en **pied de page des 3 documents PDF officiels** (`MATCH_SHEET`, `PLAYER_LICENSE`, `TOURNAMENT_BRACKET`) ainsi que des billets PDF.
+- **Générateur d'affiches sociales `next/og` (Satori)** :
+  - 4 route handlers **`/og/matchday/[matchId]`**, **`/og/final-score/[matchId]`**, **`/og/standings/[slug]`** et **`/og/top-scorer/[slug]`** supportant les formats **`16:9`**, **`1:1`** et **`9:16`**, multilingues `fr`/`en`, aux couleurs marque blanche et avec logos partenaires (100 % hors-ligne sans police externe).
+  - Balises `openGraph.images` / `twitter:summary_large_image` dynamiques sur les portails publics et **Studio d'affiches sociales** 1-clic (aperçu, téléchargement PNG, copie du lien, partage) intégré à `/dashboard/media` et à la console organisateur.
+- **Billetterie événementielle & scanner QR hors-ligne (`TicketingModule`)** :
+  - Gestion des catégories gratuites ou à régler sur place (derrière l'interface **`PaymentProvider`** prête pour Stripe/PayTech), **réclamation publique anonyme** de billets gratuits sur `/[locale]/tournaments/[slug]` et billet imprimable **`pass.pdf`** avec QR code PNG.
+  - Jetons compacts **`SF1.*`** signés en **Ed25519** (clé publique SPKI embarquée dans le manifeste hors-ligne), scanner PWA **`/[locale]/dashboard/checkin/[tournamentId]`** (caméra `jsqr`, lecture d'image ou douchette/saisie manuelle), vérification et détection anti-doublon **100 % hors-ligne** dans IndexedDB, puis synchronisation par lots idempotente (`FOR UPDATE` PostgreSQL) au retour du réseau.
+- **Notifications multi-canaux via `pg-boss` (`NotificationsModule`)** :
+  - Worker asynchrone **`notification.dispatch`** déclenché à chaque publication de calendrier, coup d'envoi, point/but et fin de match.
+  - Support **Web Push natif (VAPID)** avec écouteurs `push` / `notificationclick` dans le Service Worker Serwist et bouton d'abonnement public, plus webhooks **Discord Embeds**, **Telegram**, **WhatsApp Business** et **HMAC personnalisé** (`X-Street-Fut-Signature`) avec journalisation `notification_deliveries`.
+
+### Sécurité & Fiabilité
+
+- **Contrôle strict & zéro fuite** : exclusion `/og/*` dans `src/proxy.ts`, blocage SSRF des webhooks privés/non-HTTPS en production, réservation atomique de capacité des billets (`CHECK` + `UPDATE` conditionnel `409 Conflict`), masquage des sponsors inactifs aux appels anonymes, et import `namespace` de `web-push` compatible Node 24 ESM.
+
+---
+
 ## [1.2.0] — 2026-12-25
 
 Logistique de club d'avant-match (RSVP & feuilles de présence), moteur disciplinaire et suspensions automatiques, signatures numériques tactiles injectées dans les feuilles PDF et **Live Ticker éditorial Play-by-Play** en temps réel.

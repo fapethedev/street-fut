@@ -7,6 +7,9 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { AnalyticsAssistantPanel } from '@/components/dashboard/analytics-assistant-panel';
+import { ApiKeysPanel } from '@/components/dashboard/api-keys-panel';
+import { SocialPosterStudio } from '@/components/social/social-poster-studio';
 import { Link } from '@/i18n/navigation';
 import { createBrowserApiClient } from '@/lib/api-client';
 import { extractApiErrorMessage } from '@/lib/utils';
@@ -14,6 +17,7 @@ import { extractApiErrorMessage } from '@/lib/utils';
 interface MediaHubProps {
   locale: AppLocale;
   organizationId: string;
+  canCreateOrganizerKey?: boolean;
 }
 
 function TournamentMatchesQuickLinks({
@@ -64,7 +68,11 @@ function TournamentMatchesQuickLinks({
   );
 }
 
-export function MediaHub({ locale, organizationId }: MediaHubProps) {
+export function MediaHub({
+  locale,
+  organizationId,
+  canCreateOrganizerKey = false,
+}: MediaHubProps) {
   const t = useTranslations('dashboard.mediaSpace');
   const tTournaments = useTranslations('tournaments');
   const tCommon = useTranslations('common.table');
@@ -107,47 +115,71 @@ export function MediaHub({ locale, organizationId }: MediaHubProps) {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2" data-testid="media-hub">
-      {tournaments.map((tournament) => (
-        <article
-          key={tournament.id}
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-2xs"
-        >
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="default">
-                {tTournaments(`formats.${tournament.format}`)}
-              </Badge>
-              <Badge variant="outline">
-                {tTournaments(`sports.variants.${tournament.sportVariant}`)}
-              </Badge>
-              <Badge variant="secondary">
-                {tTournaments(`statuses.${tournament.status}`)}
-              </Badge>
-            </div>
-            <h2 className="text-lg font-extrabold text-foreground">
-              {tournament.name}
-            </h2>
-            <p className="font-mono text-xs text-muted-foreground">
-              /{tournament.slug}
-            </p>
-          </div>
-
-          <TournamentMatchesQuickLinks
-            locale={locale}
-            tournamentId={tournament.id}
-          />
-
-          <Link
-            href={`/tournaments/${tournament.slug}`}
-            className={buttonVariants({ size: 'sm' })}
+    <div className="space-y-6" data-testid="media-hub">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {tournaments.map((tournament) => (
+          <article
+            key={tournament.id}
+            className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-2xs"
           >
-            <Radio className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            {t('openLivePortal')}
-            <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </article>
-      ))}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant="default">
+                  {tTournaments(`formats.${tournament.format}`)}
+                </Badge>
+                <Badge variant="outline">
+                  {tTournaments(`sports.variants.${tournament.sportVariant}`)}
+                </Badge>
+                <Badge variant="secondary">
+                  {tTournaments(`statuses.${tournament.status}`)}
+                </Badge>
+              </div>
+              <h2 className="text-lg font-extrabold text-foreground">
+                {tournament.name}
+              </h2>
+              <p className="font-mono text-xs text-muted-foreground">
+                /{tournament.slug}
+              </p>
+            </div>
+
+            <TournamentMatchesQuickLinks
+              locale={locale}
+              tournamentId={tournament.id}
+            />
+
+            <Link
+              href={`/tournaments/${tournament.slug}`}
+              className={buttonVariants({ size: 'sm' })}
+            >
+              <Radio className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              {t('openLivePortal')}
+              <ExternalLink className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </article>
+        ))}
+      </div>
+
+      {tournaments[0] && (
+        <SocialPosterStudio
+          locale={locale}
+          tournamentId={tournaments[0].id}
+          tournamentSlug={tournaments[0].slug}
+          tournamentName={tournaments[0].name}
+        />
+      )}
+
+      {tournaments[0] && (
+        <AnalyticsAssistantPanel
+          locale={locale}
+          tournamentId={tournaments[0].id}
+        />
+      )}
+
+      <ApiKeysPanel
+        locale={locale}
+        organizationId={organizationId}
+        canCreateOrganizerKey={canCreateOrganizerKey}
+      />
     </div>
   );
 }

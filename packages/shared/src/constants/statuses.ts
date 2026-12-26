@@ -83,6 +83,8 @@ export const JOB_QUEUES = {
   RECOMPUTE_ELO: 'standings.recompute-elo',
   REVALIDATE_CACHE: 'web.revalidate-cache',
   EVALUATE_DISCIPLINE: 'discipline.evaluate-match',
+  DISPATCH_NOTIFICATION: 'notification.dispatch',
+  GENERATE_MATCH_RECAP: 'ai.generate-match-recap',
 } as const;
 
 export type JobQueueName = (typeof JOB_QUEUES)[keyof typeof JOB_QUEUES];
@@ -116,3 +118,81 @@ export const COMMENTARY_KINDS = [
   'HIGHLIGHT',
 ] as const;
 export type CommentaryKind = (typeof COMMENTARY_KINDS)[number];
+
+export const SPONSOR_TIERS = ['TITLE', 'GOLD', 'SILVER', 'PARTNER'] as const;
+export type SponsorTier = (typeof SPONSOR_TIERS)[number];
+
+export const TICKET_PAYMENT_STATUSES = [
+  'FREE',
+  'PAY_AT_GATE',
+  'PAID',
+  'CANCELLED',
+] as const;
+export type TicketPaymentStatus = (typeof TICKET_PAYMENT_STATUSES)[number];
+
+export const TICKET_STATUSES = ['VALID', 'CHECKED_IN', 'REVOKED'] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export const CHECKIN_RESULTS = [
+  'ACCEPTED',
+  'ALREADY_CHECKED_IN',
+  'INVALID_SIGNATURE',
+  'REVOKED',
+  'UNKNOWN_TICKET',
+] as const;
+export type CheckinResult = (typeof CHECKIN_RESULTS)[number];
+
+export const NOTIFICATION_CHANNEL_TYPES = [
+  'DISCORD',
+  'TELEGRAM',
+  'WHATSAPP',
+  'CUSTOM_WEBHOOK',
+] as const;
+export type NotificationChannelType =
+  (typeof NOTIFICATION_CHANNEL_TYPES)[number];
+
+export const NOTIFICATION_EVENT_TYPES = [
+  'SCHEDULE_PUBLISHED',
+  'MATCH_STARTED',
+  'GOAL_SCORED',
+  'MATCH_FINISHED',
+] as const;
+export type NotificationEventType = (typeof NOTIFICATION_EVENT_TYPES)[number];
+
+export const NOTIFICATION_DELIVERY_STATUSES = [
+  'SENT',
+  'SKIPPED',
+  'FAILED',
+] as const;
+export type NotificationDeliveryStatus =
+  (typeof NOTIFICATION_DELIVERY_STATUSES)[number];
+
+export const AI_PROVIDERS = [
+  'deterministic',
+  'gemini',
+  'openai',
+  'ollama',
+] as const;
+export type AiProviderName = (typeof AI_PROVIDERS)[number];
+
+export const EMBEDDING_SOURCE_TYPES = [
+  'MATCH_RECAP',
+  'COMMENTARY',
+  'MATCH_SUMMARY',
+] as const;
+export type EmbeddingSourceType = (typeof EMBEDDING_SOURCE_TYPES)[number];
+
+export const ANALYTICS_INTENTS = [
+  'GOALS_CONCEDED_AFTER_MINUTE',
+  'GOALS_SCORED_BY_PERIOD',
+  'TEAM_RECENT_FORM',
+  'PLAYERS_AT_SUSPENSION_RISK',
+  'DISCIPLINE_BY_TEAM',
+  'TOP_SCORERS_AND_ASSISTS',
+  'HOME_AWAY_EFFICIENCY',
+  'SEMANTIC_RECAP_SEARCH',
+] as const;
+export type AnalyticsIntent = (typeof ANALYTICS_INTENTS)[number];
+
+export const API_KEY_SCOPES = ['read', 'organizer'] as const;
+export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];

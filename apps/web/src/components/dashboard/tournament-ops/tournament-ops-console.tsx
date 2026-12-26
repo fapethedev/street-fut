@@ -7,14 +7,29 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { AnalyticsAssistantPanel } from '@/components/dashboard/analytics-assistant-panel';
+import { SocialPosterStudio } from '@/components/social/social-poster-studio';
 import { DisciplinePanel } from './discipline-panel';
 import { DisputesAuditPanel } from './disputes-audit-panel';
 import { DocumentsCenterPanel } from './documents-center-panel';
+import { NotificationsPanel } from './notifications-panel';
 import { ScheduleRefereesPanel } from './schedule-referees-panel';
+import { SponsorsPanel } from './sponsors-panel';
 import { TeamsRosterPanel } from './teams-roster-panel';
+import { TicketingPanel } from './ticketing-panel';
 
 type TournamentDetailDto = components['schemas']['TournamentDetailDto'];
-type OpsTab = 'teams' | 'schedule' | 'documents' | 'discipline' | 'audit';
+type OpsTab =
+  | 'teams'
+  | 'schedule'
+  | 'documents'
+  | 'discipline'
+  | 'sponsors'
+  | 'ticketing'
+  | 'social'
+  | 'notifications'
+  | 'analytics'
+  | 'audit';
 
 interface TournamentOpsConsoleProps {
   locale: AppLocale;
@@ -37,6 +52,11 @@ export function TournamentOpsConsole({
     'schedule',
     'documents',
     'discipline',
+    'sponsors',
+    'ticketing',
+    'social',
+    'notifications',
+    'analytics',
     'audit',
   ];
 
@@ -129,6 +149,29 @@ export function TournamentOpsConsole({
         )}
         {activeTab === 'discipline' && (
           <DisciplinePanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'sponsors' && (
+          <SponsorsPanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'ticketing' && (
+          <TicketingPanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'social' && (
+          <SocialPosterStudio
+            locale={locale}
+            tournamentId={tournament.id}
+            tournamentSlug={tournament.slug}
+            tournamentName={tournament.name}
+          />
+        )}
+        {activeTab === 'notifications' && (
+          <NotificationsPanel locale={locale} tournamentId={tournament.id} />
+        )}
+        {activeTab === 'analytics' && (
+          <AnalyticsAssistantPanel
+            locale={locale}
+            tournamentId={tournament.id}
+          />
         )}
         {activeTab === 'audit' && (
           <DisputesAuditPanel locale={locale} tournamentId={tournament.id} />

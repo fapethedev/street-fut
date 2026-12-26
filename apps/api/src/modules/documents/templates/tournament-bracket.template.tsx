@@ -1,6 +1,7 @@
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { formatPdfDateTime, getPdfMessages } from '../i18n/pdf-messages.js';
 import type { TournamentBracketPdfData } from './pdf-types.js';
+import { PdfSponsorsStrip } from './sponsors-footer.js';
 
 const styles = StyleSheet.create({
   page: {
@@ -214,6 +215,8 @@ export function TournamentBracketDocument({
             ))}
           </View>
         )}
+
+        <PdfSponsorsStrip sponsors={data.sponsors} title={m.partnersTitle} />
 
         <View style={styles.footer} fixed>
           <Text>

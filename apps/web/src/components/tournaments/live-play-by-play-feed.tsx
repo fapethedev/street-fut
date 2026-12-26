@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { createBrowserApiClient } from '@/lib/api-client';
+import { MatchRecapCard } from './match-recap-card';
 
 type PublicMatch = components['schemas']['MatchDto'];
 type PublicTeam = components['schemas']['TeamDto'];
@@ -172,6 +173,10 @@ export function LivePlayByPlayFeed({
           </select>
         </div>
       </div>
+
+      {activeMatchId && (
+        <MatchRecapCard locale={locale} matchId={activeMatchId} />
+      )}
 
       {merged.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">

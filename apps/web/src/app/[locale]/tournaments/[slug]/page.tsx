@@ -38,6 +38,8 @@ export async function generateMetadata({
     ? (tournament.description ?? t('metaDescription', { name: tournament.name }))
     : t('metaDescription', { name: slug });
 
+  const ogImageUrl = `/og/standings/${encodeURIComponent(slug)}?locale=${locale}&format=16:9`;
+
   return {
     title,
     description,
@@ -53,6 +55,13 @@ export async function generateMetadata({
       description,
       type: 'website',
       locale: locale === 'fr' ? 'fr_FR' : 'en_US',
+      images: [{ url: ogImageUrl, width: 1200, height: 675, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImageUrl],
     },
   };
 }
