@@ -22,7 +22,8 @@ description: Conventions de tests d'intégration backend Vitest + Testcontainers
 3. **Conventions Vitest ESM**
    - Utiliser `vi.fn()` / `vi.spyOn()`, jamais `jest.fn()`.
    - Imports relatifs avec extension `.js`.
-   - Conserver des tests unitaires rapides (`*.spec.ts`) sans Docker pour les utilitaires purs (env schema, locale parser, algorithme Round-Robin, seeding bracket, parité des fichiers `messages/fr.json` & `messages/en.json`).
+   - Conserver des tests unitaires rapides (`*.spec.ts`) sans Docker pour les utilitaires purs (env schema, locale parser, algorithme Round-Robin, seeding bracket, parité des fichiers `messages/fr.json` & `messages/en.json`, parseurs CSV/XLSX sans SheetJS, helper TLS `pg-connection.util`, `EmailWorker` Resend/SMTP, `VercelBlobStorageAdapter`).
+   - **Ports Playwright** : `apps/web/playwright.config.ts` conserve `:4000` par défaut (CI) et accepte `PLAYWRIGHT_API_PORT=4100` quand `:4000` est déjà occupé (en buildant `@street-fut/web` avec `API_INTERNAL_URL=http://127.0.0.1:4100`, puis en restaurant obligatoirement le build par défaut sur `http://localhost:4000/api/:path*`).
 
 ## Frontend & E2E : Playwright (`apps/web/e2e/`)
 

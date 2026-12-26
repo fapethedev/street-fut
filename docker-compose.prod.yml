@@ -1,0 +1,197 @@
+name: street-fut-prod
+
+# Mode 2 — Production Docker Compose (Dokploy, Coolify, Portainer, VPS Docker/Podman).
+# Zero Redis: 100% PostgreSQL 18 (self-hosted service below, or external managed PG via DATABASE_URL).
+# Optional profiles:
+#   --profile edge    : adds Caddy reverse proxy (auto TLS on bare VPS; skip on Dokploy/Coolify)
+#   --profile backup  : adds daily pg_dump custom backup container
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-docker.io/library/postgres:18.4}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-street_fut}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-street_fut}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/docker/api.Dockerfile
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-street_fut}}
+      DATABASE_DIRECT_URL: ${DATABASE_DIRECT_URL:-}
+      PG_SSL: ${PG_SSL:-auto}
+      PG_SSL_REJECT_UNAUTHORIZED: ${PG_SSL_REJECT_UNAUTHORIZED:-true}
+    entrypoint: ['sh', '-c']
+    command: ['cd /app/apps/api && pnpm exec drizzle-kit migrate']
+    networks:
+      - internal
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/docker/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      RUN_MIGRATIONS_ON_STARTUP: 'false'
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-street_fut}}
+      DATABASE_DIRECT_URL: ${DATABASE_DIRECT_URL:-}
+      PG_SSL: ${PG_SSL:-auto}
+      PG_SSL_REJECT_UNAUTHORIZED: ${PG_SSL_REJECT_UNAUTHORIZED:-true}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is required}
+      WEB_APP_URL: ${WEB_APP_URL:?WEB_APP_URL is required}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
+      PGBOSS_ENABLED: ${PGBOSS_ENABLED:-true}
+      PGBOSS_MODE: ${PGBOSS_MODE:-worker}
+      REALTIME_ENABLED: ${REALTIME_ENABLED:-true}
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS:-false}
+      # Email — Resend recommended in production (auto-selected when RESEND_API_KEY is set)
+      EMAIL_DRIVER: ${EMAIL_DRIVER:-auto}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@street-fut.local}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_API_URL: ${RESEND_API_URL:-https://api.resend.com/emails}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@street-fut.local}
+      # Media storage — postgres (default), s3, or vercel-blob
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-postgres}
+      BLOB_READ_WRITE_TOKEN: ${BLOB_READ_WRITE_TOKEN:-}
+      VERCEL_BLOB_ACCESS: ${VERCEL_BLOB_ACCESS:-public}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      # Optional ticketing Ed25519 keys, Web Push VAPID & AI provider
+      TICKET_SIGNING_PRIVATE_KEY: ${TICKET_SIGNING_PRIVATE_KEY:-}
+      TICKET_SIGNING_PUBLIC_KEY: ${TICKET_SIGNING_PUBLIC_KEY:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:no-reply@street-fut.local}
+      AI_PROVIDER: ${AI_PROVIDER:-deterministic}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://localhost:11434}
+    expose:
+      - '4000'
+    networks:
+      - internal
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/web.Dockerfile
+      args:
+        API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:4000}
+        NEXT_PUBLIC_APP_URL: ${WEB_APP_URL:?WEB_APP_URL is required}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:4000}
+      NEXT_PUBLIC_APP_URL: ${WEB_APP_URL:?WEB_APP_URL is required}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
+    expose:
+      - '3000'
+    networks:
+      - internal
+
+  mcp:
+    build:
+      context: .
+      dockerfile: deploy/docker/mcp.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      MCP_PORT: 4200
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:4000}
+    expose:
+      - '4200'
+    networks:
+      - internal
+
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    profiles: ['edge']
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+      - mcp
+    environment:
+      CADDY_DOMAIN: ${CADDY_DOMAIN:-localhost}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal
+
+  pg-backup:
+    image: ${POSTGRES_IMAGE:-docker.io/library/postgres:18.4}
+    profiles: ['backup']
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-street_fut}}
+      DATABASE_DIRECT_URL: ${DATABASE_DIRECT_URL:-}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: ${RETENTION_DAYS:-14}
+    volumes:
+      - postgres_backups:/backups
+      - ./deploy/scripts/backup-postgres.sh:/usr/local/bin/backup-postgres.sh:ro
+    entrypoint: ['sh', '-c']
+    command: ['while true; do /usr/local/bin/backup-postgres.sh; sleep 86400; done']
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+  postgres_backups:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
+    driver: bridge

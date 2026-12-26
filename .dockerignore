@@ -1,0 +1,35 @@
+# Dependencies & caches
+node_modules
+**/node_modules
+.pnpm-store
+.turbo
+**/.turbo
+.next
+**/.next
+.vercel
+**/.vercel
+.xmcp
+**/.xmcp
+dist
+**/dist
+coverage
+**/coverage
+playwright-report
+test-results
+
+# Git & local secrets
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Generated SW (rebuilt inside web.Dockerfile)
+apps/web/public/sw.js
+apps/web/public/sw.js.map
+
+# Logs & IDE
+*.log
+.vscode
+.idea
+.DS_Store

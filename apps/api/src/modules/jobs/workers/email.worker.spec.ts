@@ -96,7 +96,8 @@ describe('EmailWorker localized rendering', () => {
       const headers = init?.headers as Record<string, string>;
       expect(headers.authorization).toBe('Bearer re_test_key');
       expect(headers['idempotency-key']).toHaveLength(48);
-      const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      const rawBody = typeof init?.body === 'string' ? init.body : '';
+      const body = JSON.parse(rawBody) as Record<string, unknown>;
       expect(body.from).toBe('Street-Fut <noreply@street-fut.example>');
       expect(body.reply_to).toBe('support@street-fut.example');
       expect(body.to).toEqual(['ref@street-fut.local']);
