@@ -4,6 +4,32 @@ Toutes les évolutions notables de **Street-Fut** sont documentées dans ce fich
 
 ---
 
+## [1.5.0] — 2026-12-26
+
+Import/export de masse **CSV & Excel (`.xlsx`)** validé par Zod, **gestion des saisons, clonage inter-saisons & archives ZIP** (`pg-boss`), **Resend** pour les e-mails de production (Docker & Vercel), adaptateurs Cloud (**PostgreSQL SSL générique / `DATABASE_DIRECT_URL`**, **Vercel Blob Storage**) et **3 modes de déploiement** complets (`Dockerfiles`, `Docker Compose`, `100 % Vercel`).
+
+### Nouvelles fonctionnalités
+
+- **Importateur / Exportateur CSV & Excel (`ImportExportModule`)** :
+  - Nouvel onglet **« Import / Export »** dans la console organisateur : modèles téléchargeables localisés (`fr`/`en`), glisser-déposer `.csv` (détection auto `,` / `;` + BOM UTF-8) et `.xlsx` (bibliothèques modernes **`read-excel-file`** / **`write-excel-file`**, zéro dépendance SheetJS vulnérable).
+  - Prévisualisation ligne par ligne (table **TanStack Table v9**), mapping de colonnes configurable, détection des doublons intra-fichier/base et validation **Zod** (`@street-fut/shared`), suivie d'un **commit atomique en transaction PostgreSQL** journalisé dans `audit_logs`.
+  - Exports effectifs protégés contre l'**injection de formules CSV** (`=`, `+`, `-`, `@`).
+- **Saisons, clonage d'effectifs & archives ZIP (`pg-boss`)** :
+  - Nouvelle page dédiée **`/[locale]/dashboard/archives`** (organisateurs uniquement) et rattachement optionnel des tournois aux saisons (`seasons`, `season_archives`, migration `0009_seasons_and_archives.sql`).
+  - **Clonage inter-saisons** des équipes et joueurs avec remise automatique des disponibilités à **`AVAILABLE`** et choix de conservation ou réinitialisation de l'ELO à `1000`.
+  - Worker **`archive.build-bundle`** générant en arrière-plan un bundle **`.zip`** (`fflate`) complet : `manifest.json` (empreintes SHA-256), `snapshot.json`, exports `csv/*.csv`, classeur multi-onglets `xlsx/*.xlsx` et tous les PDF officiels `READY`.
+- **Transport e-mail production Resend & adaptateurs Cloud** :
+  - **Resend** natif dans `EmailWorker` (`EMAIL_DRIVER=auto|resend|smtp`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, en-tête **`Idempotency-Key`** anti-doublon `pg-boss`) fonctionnant **sur Vercel ET dans toutes les versions dockerisées** ; **Mailpit** reste utilisé automatiquement en dev local et un fallback SMTP TLS authentifié reste disponible.
+  - Support générique PostgreSQL managé (`DATABASE_DIRECT_URL` pour migrations, `pg-boss` et `LISTEN/NOTIFY` ; TLS piloté strictement par `sslmode=` ou `PG_SSL`, sans liste d'hôtes codée en dur).
+  - Nouvel adaptateur **`VercelBlobStorageAdapter`** (`STORAGE_DRIVER=vercel-blob` via `@vercel/blob`) aux côtés de `postgres` et `s3`.
+  - Mode **`pg-boss` `serverless`** (`supervise: false`, `waitUntil` via `@vercel/functions`, et endpoint **`/api/internal/jobs/drain`** protégé par `CRON_SECRET` pour Vercel Cron).
+- **3 modes de déploiement (`web`, `api`, `mcp`)** :
+  - **Mode 1 — Dockerfiles individuels** : `deploy/docker/{web,api,mcp}.Dockerfile` + presets **Railway** (`deploy/railway.*.json`), **Fly.io** (`deploy/fly.*.toml`), **DigitalOcean App Platform** (`deploy/do-app-spec.yaml`) et **Dokploy (mode App)**.
+  - **Mode 2 — Docker Compose** : `docker-compose.prod.yml` (compatible **Dokploy**, **Coolify**, **Portainer**, VPS) avec profils optionnels `edge` (Caddy TLS) et `backup` (`pg_dump --format=custom`).
+  - **Mode 3 — 100 % Vercel** : `apps/{web,api,mcp}/vercel.json` + `apps/api/src/vercel.ts` (**NestJS Fluid Compute**) + `xmcp build --vercel` + variante optionnelle **Vercel Services** (`deploy/vercel/services.vercel.json`), documentés dans [deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md).
+
+---
+
 ## [1.4.0] — 2026-12-25
 
 Engagement spectateur en direct (**Pronostics Pick'em & vote Homme du Match MVP**), comptes-rendus IA bilingues générés par `pg-boss`, **analyste statistique en langage naturel** avec recherche sémantique vectorielle dans PostgreSQL 18 et **serveur MCP (`apps/mcp` avec `xmcp`)** sécurisé par des clés API Better Auth.

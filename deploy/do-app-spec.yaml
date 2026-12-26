@@ -1,0 +1,64 @@
+name: street-fut
+region: fra
+
+databases:
+  - name: street-fut-db
+    engine: PG
+    version: "18"
+    production: true
+
+services:
+  - name: api
+    dockerfile_path: deploy/docker/api.Dockerfile
+    source_dir: /
+    http_port: 4000
+    instance_count: 1
+    health_check:
+      http_path: /api/ready
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: RUN_MIGRATIONS_ON_STARTUP
+        value: "true"
+      - key: DATABASE_URL
+        scope: RUN_AND_BUILD_TIME
+        value: ${street-fut-db.DATABASE_URL}
+      - key: EMAIL_DRIVER
+        value: auto
+      - key: PGBOSS_MODE
+        value: worker
+      - key: RESEND_API_KEY
+        type: SECRET
+      - key: BETTER_AUTH_SECRET
+        type: SECRET
+      - key: REVALIDATE_SECRET
+        type: SECRET
+
+  - name: web
+    dockerfile_path: deploy/docker/web.Dockerfile
+    source_dir: /
+    http_port: 3000
+    instance_count: 1
+    health_check:
+      http_path: /fr
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: API_INTERNAL_URL
+        scope: RUN_AND_BUILD_TIME
+        value: http://api:4000
+      - key: REVALIDATE_SECRET
+        type: SECRET
+
+  - name: mcp
+    dockerfile_path: deploy/docker/mcp.Dockerfile
+    source_dir: /
+    http_port: 4200
+    instance_count: 1
+    health_check:
+      http_path: /health
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: API_INTERNAL_URL
+        value: http://api:4000

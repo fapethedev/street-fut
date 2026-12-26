@@ -140,7 +140,7 @@ export async function parseTabularFile(
     rows = parsed.rows;
   }
 
-  if (headers.length === 0 || headers.every((h) => h.length === 0)) {
+  if (headers.every((h) => h.length === 0)) {
     throw new BadRequestException('Import file must contain a header row');
   }
   if (rows.length > MAX_IMPORT_ROWS) {

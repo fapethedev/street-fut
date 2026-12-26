@@ -112,7 +112,12 @@ export function parseCsv(rawContent: string): ParsedCsvResult {
  */
 export function sanitizeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
-  let str = String(value);
+  let str =
+    typeof value === 'string'
+      ? value
+      : typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint'
+        ? String(value)
+        : JSON.stringify(value);
   if (/^[=+\-@\t\r]/.test(str)) {
     str = `'${str}`;
   }
